@@ -1,4 +1,4 @@
-// ECharts theme — 双主题图表默认（暗 Obsidian Blue / 亮 Paper），经 `applyTheme()` 合入每个 option。
+// ECharts theme — "Ink & Newsprint" 双主题（暗 Deep Warm Charcoal / 亮 FT Newsprint Cream）。
 // COLORS/PALETTE 等颜色随主题切换：全部经 chartTheme() 按当前主题即时取值（调用方为纯函数，
 // 页面 option computed 依赖 themeVersion 触发重建）。
 
@@ -6,64 +6,64 @@ import { isLight } from '@/stores/theme'
 
 const DARK = {
   colors: {
-    bg: '#070b12',
-    card: '#101a2b',
-    grid: 'rgba(148,163,184,0.06)',
-    gridHi: 'rgba(148,163,184,0.10)',
-    border: 'rgba(148,163,184,0.14)',
-    text: '#e8eef7',
-    text2: '#9baac0',
-    text3: '#7c8da5',
-    text4: '#7f90a4',
-    accent: '#5b8cff',
-    accentHi: '#7fa6ff',
-    accentInk: '#06122b',
-    accentSoft: 'rgba(91,140,255,0.14)',
-    up: '#34d399',
-    down: '#f87171',
-    warn: '#fbbf24',
-    info: '#60a5fa',
-    tooltipBg: 'rgba(12,19,34,0.92)',
-    zoomTrack: 'rgba(148,163,184,0.05)',
-    zoomFill: 'rgba(91,140,255,0.14)',
-    zoomHandle: '#5b8cff',
-    zoomMove: 'rgba(91,140,255,0.35)',
-    zoomDataLine: 'rgba(148,163,184,0.25)',
-    zoomDataArea: 'rgba(148,163,184,0.08)',
-    pointer: 'rgba(91,140,255,0.35)',
+    bg: '#111110',
+    card: '#1c1b19',
+    grid: 'rgba(235, 229, 218, 0.06)',
+    gridHi: 'rgba(235, 229, 218, 0.11)',
+    border: 'rgba(235, 229, 218, 0.14)',
+    text: '#efece6',
+    text2: '#b5b0a6',
+    text3: '#948e84',
+    text4: '#8a857b',
+    accent: '#49a6ad',
+    accentHi: '#68bcc2',
+    accentInk: '#0b1718',
+    accentSoft: 'rgba(73, 166, 173, 0.13)',
+    up: '#46b889',
+    down: '#e06c65',
+    warn: '#dfa34d',
+    info: '#7ba4d9',
+    tooltipBg: 'rgba(20, 19, 17, 0.94)',
+    zoomTrack: 'rgba(235, 229, 218, 0.045)',
+    zoomFill: 'rgba(73, 166, 173, 0.14)',
+    zoomHandle: '#49a6ad',
+    zoomMove: 'rgba(73, 166, 173, 0.35)',
+    zoomDataLine: 'rgba(181, 176, 166, 0.25)',
+    zoomDataArea: 'rgba(181, 176, 166, 0.07)',
+    pointer: 'rgba(73, 166, 173, 0.38)',
   },
-  palette: ['#5b8cff', '#a78bfa', '#fbbf24', '#34d399', '#f87171', '#60a5fa', '#fb923c', '#f472b6'],
+  palette: ['#49a6ad', '#dfa34d', '#7ba4d9', '#46b889', '#e06c65', '#c098e6', '#e69b6c', '#9ec56e'],
 }
 
 const LIGHT = {
   colors: {
-    bg: '#f6f7f9',
-    card: '#ffffff',
-    grid: 'rgba(100,116,139,0.12)',
-    gridHi: 'rgba(100,116,139,0.18)',
-    border: '#e3e8ef',
-    text: '#0f172a',
-    text2: '#334155',
-    text3: '#475569',
-    text4: '#64748b',
-    accent: '#2f5bff',
-    accentHi: '#1e40af',
-    accentInk: '#ffffff',
-    accentSoft: 'rgba(47,91,255,0.10)',
-    up: '#059669',
-    down: '#dc2626',
-    warn: '#b45309',
-    info: '#2563eb',
-    tooltipBg: 'rgba(255,255,255,0.96)',
-    zoomTrack: 'rgba(100,116,139,0.08)',
-    zoomFill: 'rgba(47,91,255,0.10)',
-    zoomHandle: '#2f5bff',
-    zoomMove: 'rgba(47,91,255,0.30)',
-    zoomDataLine: 'rgba(100,116,139,0.35)',
-    zoomDataArea: 'rgba(100,116,139,0.10)',
-    pointer: 'rgba(47,91,255,0.35)',
+    bg: '#f6f2eb',
+    card: '#fcfaf6',
+    grid: 'rgba(38, 33, 27, 0.08)',
+    gridHi: 'rgba(38, 33, 27, 0.14)',
+    border: 'rgba(38, 33, 27, 0.15)',
+    text: '#1c1a17',
+    text2: '#433e37',
+    text3: '#635d54',
+    text4: '#6c665d',
+    accent: '#0d6e75',
+    accentHi: '#095257',
+    accentInk: '#fcfaf6',
+    accentSoft: 'rgba(13, 110, 117, 0.10)',
+    up: '#187953',
+    down: '#c0392b',
+    warn: '#a86412',
+    info: '#2d5f9a',
+    tooltipBg: 'rgba(252, 250, 246, 0.96)',
+    zoomTrack: 'rgba(38, 33, 27, 0.06)',
+    zoomFill: 'rgba(13, 110, 117, 0.12)',
+    zoomHandle: '#0d6e75',
+    zoomMove: 'rgba(13, 110, 117, 0.30)',
+    zoomDataLine: 'rgba(99, 93, 84, 0.30)',
+    zoomDataArea: 'rgba(99, 93, 84, 0.08)',
+    pointer: 'rgba(13, 110, 117, 0.35)',
   },
-  palette: ['#2f5bff', '#7c3aed', '#b45309', '#047857', '#dc2626', '#2563eb', '#c2410c', '#db2777'],
+  palette: ['#0d6e75', '#a86412', '#2d5f9a', '#187953', '#c0392b', '#6d4c9c', '#b8532a', '#4f7a28'],
 }
 
 export type ChartTheme = { colors: typeof DARK.colors; palette: string[] }
@@ -78,7 +78,7 @@ export const baseAxis = (extra: Record<string, unknown> = {}) => ({
   axisLine: { lineStyle: { color: chartTheme().colors.border } },
   axisTick: { show: false },
   axisLabel: { color: chartTheme().colors.text3, fontSize: 11 },
-  splitLine: { show: true, lineStyle: { color: chartTheme().colors.grid } },
+  splitLine: { show: true, lineStyle: { color: chartTheme().colors.grid, type: 'dashed' as const } },
   ...extra,
 })
 
@@ -178,6 +178,8 @@ const applyDateFormat = (merged: Record<string, any>) => {
   const fmt = (ax: any) => {
     if (!ax || ax.type !== 'category' || !Array.isArray(ax.data) || !ax.data.length) return
     if (!/^\d{4}-\d{2}-\d{2}/.test(String(ax.data[0]))) return
+    // 日期类目轴一律关闭纵向 splitLine（避免 >8 年 interval:0 画出密集竖栅格）
+    ax.splitLine = { ...(ax.splitLine || {}), show: false }
     ax.axisLabel = {
       ...(ax.axisLabel || {}),
       formatter: axisDateFormatter(ax.data),
@@ -196,11 +198,14 @@ const applyDateFormat = (merged: Record<string, any>) => {
 // (e.g. scatter trigger:'item') keeps the theme's colors/confine.
 export function applyTheme(option: Record<string, any>): Record<string, any> {
   const C = chartTheme().colors
+  const seriesCount = Array.isArray(option.series) ? option.series.filter((s: any) => s?.name).length : 0
+  const legendHidden = option.legend?.show === false
+  const topSpace = legendHidden ? 36 : (seriesCount >= 4 && seriesCount <= 6 ? 62 : seriesCount > 6 ? 48 : 42)
   const base = {
     backgroundColor: 'transparent',
     color: chartTheme().palette,
     textStyle: { color: C.text2, fontFamily: 'inherit', fontSize: 12 },
-    grid: { left: 52, right: 24, top: 32, bottom: 60 },   // +bottom room for the dataZoom slider
+    grid: { left: 52, right: 24, top: topSpace, bottom: 60 },   // +bottom room for dataZoom, +top clears 1–2 row legends
     tooltip: {
       trigger: 'axis',
       confine: true,        // keep tooltip inside the chart container (fix: clipped tooltips)
@@ -233,7 +238,16 @@ export function applyTheme(option: Record<string, any>): Record<string, any> {
   }
   const merged: Record<string, any> = { ...base, ...option }
   merged.tooltip = { ...base.tooltip, ...(option.tooltip || {}) }
-  merged.legend = { ...base.legend, ...(option.legend || {}) }
+  merged.legend = {
+    ...base.legend,
+    ...(seriesCount > 6 && !option.legend?.type ? {
+      type: 'scroll',
+      pageIconColor: C.text2,
+      pageIconInactiveColor: C.text4,
+      pageTextStyle: { color: C.text3, fontSize: 10 },
+    } : {}),
+    ...(option.legend || {}),
+  }
   merged.dataZoom = option.dataZoom ?? dataZoomForCategory(option)
   // force the date header (no H:M:S) in axis tooltips + the crosshair axis label
   if (merged.tooltip?.trigger === 'axis' && !option.tooltip?.formatter) {

@@ -1,61 +1,95 @@
-"""Versioned macro expansion score.
+"""Versioned macro expansion score (v3: institutional 3-axis model).
 
-The former composite added four categorical cycle phases on a [-4, +4] scale.
-It was removed because it discarded magnitude, data freshness and the fact that
-several frameworks share the same underlying indicators.
+v3 keeps a transparent 0–100 headline score (50 = neutral) while addressing the
+distortion modes found in v2:
 
-This module is the v1 replacement used by the overview.  It is deliberately
-transparent and rule-based:
-
-* five non-overlapping pillars: growth, credit, external demand, fiscal and
-  housing;
-* debt, inflation and property imbalance are a separate pressure score instead
-  of being treated as bullish growth;
-* every available sub-indicator is mapped to 0–100 with documented ranges;
-* missing inputs are excluded from the score and reduce confidence;
-* the result carries its version so old and new history are never mixed.
-
-This is an expert-weighted v1.  Weights and mappings live at module scope and
-must be frozen when a scored history row is written.
+1. **Coincident-led weighting aligned with Conference Board CEI/LEI & Goldman CAI**:
+   * Axis 1 (`domestic_activity`, 65%): coincident domestic growth (53%) + housing (12%),
+     bringing in retail sales, non-manufacturing PMI and survey unemployment so
+     domestic demand is measured rather than proxied solely by annual GDP & industry.
+   * Axis 2 (`policy_credit`, 20%): leading/counter-cyclical credit (14%, including
+     real lending rate) + fiscal impulse (6%). Because China's policy credit is
+     counter-cyclical, capping its headline weight at 20% and surfacing the three
+     axes explicitly prevents policy easing/tightening from masking real activity.
+   * Axis 3 (`external_price`, 15%): external demand (10%) + directional price
+     temperature (5%, distinguishing deflationary chill from overheating).
+2. **Smooth sigmoid & causal rolling robust Z-scores**:
+   Replaces hard-clipped linear ranges (which pinned external demand at 100 and
+   drifted M2-M1 spread's neutral point to +4pp). Time-varying trend series use a
+   strictly causal 60-month rolling median / MAD z-score -> sigmoid.
+3. **Decoupled reliability vs. divergence**:
+   ``data_reliability`` measures coverage and freshness purely; ``divergence``
+   measures cross-pillar dispersion explicitly; ``price_regime`` names deflation vs.
+   reflation vs. overheating.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import sqlite3
 from datetime import datetime
 from typing import Iterable
 
+import numpy as np
 import pandas as pd
 
+from analysis.debt_basis import upgrade_legacy_basis
 from analysis.real_estate import analyze_real_estate
 
-SCORE_VERSION = "macro-expansion-v1"
+SCORE_VERSION = "macro-expansion-v3"
 
 COMPONENT_WEIGHTS = {
-    "growth": 0.30,
-    "credit": 0.25,
-    "external": 0.15,
-    "fiscal": 0.10,
-    "housing": 0.20,
+    "growth": 0.53,
+    "housing": 0.12,
+    "credit": 0.14,
+    "fiscal": 0.06,
+    "external": 0.10,
+    "price": 0.05,
 }
 
 COMPONENT_LABELS = {
-    "growth": "实体增长",
-    "credit": "信用条件",
-    "external": "外需",
-    "fiscal": "财政姿态",
+    "growth": "实体活动",
     "housing": "房地产",
+    "credit": "信用条件",
+    "fiscal": "财政姿态",
+    "external": "外需",
+    "price": "价格温度",
 }
 
-# Expected freshness half-life in months.  Annual/quarterly series are allowed to
-# age more before they materially reduce confidence.
+AXIS_SPEC = (
+    {
+        "key": "domestic_activity",
+        "label": "国内实体活动",
+        "role": "同步基本面",
+        "weight": 0.65,
+        "components": ("growth", "housing"),
+    },
+    {
+        "key": "policy_credit",
+        "label": "政策与信用动能",
+        "role": "前瞻逆周期",
+        "weight": 0.20,
+        "components": ("credit", "fiscal"),
+    },
+    {
+        "key": "external_price",
+        "label": "外需与价格环境",
+        "role": "外生与物价",
+        "weight": 0.15,
+        "components": ("external", "price"),
+    },
+)
+
+# Expected freshness half-life in months. Annual/quarterly/slow series age more
+# gently before materially reducing data reliability.
 FRESHNESS_HALF_LIFE = {
     "growth": 3.0,
-    "credit": 2.0,
-    "external": 2.0,
-    "fiscal": 3.0,
     "housing": 2.0,
+    "credit": 2.0,
+    "fiscal": 3.0,
+    "external": 2.0,
+    "price": 2.0,
 }
 
 
@@ -64,23 +98,82 @@ def _clip(value: float, lo: float = 0.0, hi: float = 100.0) -> float:
 
 
 def _scale(value: float | None, low: float, high: float) -> float | None:
-    """Map ``low..high`` to ``0..100`` (the range may be descending)."""
+    """Linearly map ``low..high`` to ``0..100`` (still used for bounded stress indices)."""
     if value is None or pd.isna(value) or high == low:
         return None
     return _clip((float(value) - low) / (high - low) * 100.0)
 
 
-def _read_table(db_path: str, table: str) -> pd.DataFrame:
-    """Read an optional table without making a missing table fatal.
+def _sigmoid(
+    value: float | None,
+    center: float,
+    half_width: float,
+    *,
+    invert: bool = False,
+) -> float | None:
+    """Smooth economic-anchor mapping: ``center`` -> 50, ``±half_width`` -> 73.1 / 26.9."""
+    if value is None or pd.isna(value) or half_width <= 0:
+        return None
+    z = (float(value) - center) / half_width
+    if invert:
+        z = -z
+    z = max(-40.0, min(40.0, z))
+    return 100.0 / (1.0 + math.exp(-z))
 
-    The signal endpoint must stay usable with old/fresh databases.  Tests also
-    construct intentionally minimal schemas, so callers must not assume every
-    optional column exists.
+
+def _causal_robust_z_sigmoid(
+    df: pd.DataFrame,
+    col: str,
+    *,
+    window_months: int = 60,
+    min_periods: int = 24,
+    invert: bool = False,
+    k: float = 0.75,
+) -> tuple[float | None, float | None, str | None]:
+    """Latest value, strictly causal rolling median/MAD sigmoid score, and as_of date.
+
+    Uses only observations in ``[latest_date - window_months, latest_date]``.
+    Returns ``(val, None, as_of)`` if sample count < ``min_periods`` so callers
+    can apply a documented anchor fallback on short test/bootstrapped DBs.
     """
+    if df.empty or col not in df.columns or "date" not in df.columns:
+        return None, None, None
+    sub = df[["date", col]].dropna(subset=[col]).copy()
+    if sub.empty:
+        return None, None, None
+    sub["_dt"] = pd.to_datetime(sub["date"], errors="coerce")
+    sub = sub.dropna(subset=["_dt"]).sort_values("_dt")
+    if sub.empty:
+        return None, None, None
+    latest_row = sub.iloc[-1]
+    latest_val = float(latest_row[col])
+    latest_dt = latest_row["_dt"]
+    as_of = str(latest_row["date"])[:10]
+
+    cutoff = latest_dt - pd.DateOffset(months=window_months)
+    hist = sub.loc[sub["_dt"] >= cutoff, col].astype(float).to_numpy()
+    if len(hist) < min_periods:
+        return latest_val, None, as_of
+
+    med = float(np.median(hist))
+    mad = float(np.median(np.abs(hist - med))) * 1.4826
+    scale = mad if mad > 1e-6 else float(np.std(hist))
+    if scale <= 1e-6:
+        return latest_val, 50.0, as_of
+    z = (latest_val - med) / scale
+    if invert:
+        z = -z
+    z = max(-40.0, min(40.0, k * z))
+    return latest_val, 100.0 / (1.0 + math.exp(-z)), as_of
+
+
+def _read_table(db_path: str, table: str) -> pd.DataFrame:
+    """Read an optional table without making a missing table fatal."""
     try:
         conn = sqlite3.connect(db_path)
         try:
-            return pd.read_sql(f"SELECT * FROM {table}", conn)
+            frame = pd.read_sql(f"SELECT * FROM {table}", conn)
+            return upgrade_legacy_basis(frame, conn) if table == "derived_quarterly" else frame
         finally:
             conn.close()
     except (sqlite3.Error, pd.errors.DatabaseError):
@@ -101,8 +194,8 @@ def _month_gap(latest: str | None, frontier: str | None) -> int | None:
     if not latest or not frontier:
         return None
     try:
-        a = datetime.fromisoformat(latest[:10])
-        b = datetime.fromisoformat(frontier[:10])
+        a = datetime.fromisoformat(latest[:7] + "-01")
+        b = datetime.fromisoformat(frontier[:7] + "-01")
     except ValueError:
         return None
     return max(0, (b.year - a.year) * 12 + b.month - a.month)
@@ -118,8 +211,15 @@ def _avg_parts(parts: Iterable[dict]) -> tuple[float | None, list[dict]]:
     return score, usable
 
 
-def _part(name: str, label: str, value, score, weight: float,
-          unit: str, as_of: str | None) -> dict:
+def _part(
+    name: str,
+    label: str,
+    value,
+    score,
+    weight: float,
+    unit: str,
+    as_of: str | None,
+) -> dict:
     return {
         "name": name,
         "label": label,
@@ -127,7 +227,7 @@ def _part(name: str, label: str, value, score, weight: float,
         "score": None if score is None else round(float(score), 1),
         "weight": weight,
         "unit": unit,
-        "as_of": as_of,
+        "as_of": as_of + "-01" if as_of and len(as_of) == 7 else as_of,
     }
 
 
@@ -139,7 +239,7 @@ def _component(key: str, parts: list[dict]) -> dict:
         "label": COMPONENT_LABELS[key],
         "score": None if score is None else round(score, 1),
         "weight": weight,
-        "contribution": 0.0 if score is None else round((score - 50.0) * weight, 2),
+        "contribution": None,  # calculated after effective pillar weights are known
         "available": score is not None,
         "parts": parts,
         "as_of": max((p["as_of"] for p in usable if p["as_of"]), default=None),
@@ -153,8 +253,12 @@ def _label(score: float | None) -> str:
         return "明显收缩"
     if score < 42:
         return "偏弱"
+    if score < 49:
+        return "接近中性，略偏弱"
+    if score <= 51:
+        return "接近中性"
     if score < 55:
-        return "弱复苏 · 结构分化"
+        return "接近中性，略偏强"
     if score < 68:
         return "温和扩张"
     if score < 82:
@@ -162,20 +266,32 @@ def _label(score: float | None) -> str:
     return "强扩张"
 
 
+def _price_regime(cpi: float | None, ppi: float | None) -> str:
+    if cpi is None:
+        return "未知"
+    if cpi < 0.0 or (cpi < 0.5 and ppi is not None and ppi < 0.0):
+        return "通缩压力"
+    if cpi < 1.2:
+        return "偏冷低通胀"
+    if cpi <= 3.0:
+        return "温和通胀"
+    return "过热压力"
+
+
 def _price_pressure(cpi: float | None, ppi: float | None) -> float | None:
     parts: list[float] = []
     if cpi is not None:
         parts.append(_clip(abs(cpi - 2.0) * 32.0))
     if cpi is not None and ppi is not None:
-        # A widening upstream/downstream gap squeezes margins even when CPI itself
-        # is low.  Positive gaps are penalised; a large PPI deflation gap also
-        # signals weak pricing power.
         parts.append(_clip(abs(ppi - cpi) * 14.0))
     return sum(parts) / len(parts) if parts else None
 
 
-def _property_stress(new_yoy: float | None, used_yoy: float | None,
-                     breadth: float | None) -> float | None:
+def _property_stress(
+    new_yoy: float | None,
+    used_yoy: float | None,
+    breadth: float | None,
+) -> float | None:
     parts: list[float] = []
     if new_yoy is not None:
         parts.append(_scale(new_yoy, -5.0, 2.0))
@@ -189,38 +305,114 @@ def _property_stress(new_yoy: float | None, used_yoy: float | None,
 def _freshness(components: list[dict], frontier: str | None) -> float:
     vals: list[tuple[float, float]] = []
     for comp in components:
-        if not comp["available"]:
-            continue
-        age = _month_gap(comp["as_of"], frontier)
-        if age is None:
-            continue
-        half_life = FRESHNESS_HALF_LIFE[comp["key"]]
-        vals.append((comp["weight"], math.exp(-age / half_life)))
+        for part in comp["parts"]:
+            if part["score"] is None:
+                continue
+            age = _month_gap(part["as_of"], frontier)
+            half_life = FRESHNESS_HALF_LIFE[comp["key"]]
+            vals.append(
+                (comp["weight"] * part["weight"], 0.5 ** (age / half_life) if age is not None else 0.0)
+            )
     if not vals:
         return 0.0
     return sum(w * f for w, f in vals) / sum(w for w, _ in vals)
 
 
 def _agreement(components: list[dict]) -> float:
-    rows = [(c["weight"], c["score"]) for c in components
-            if c["available"] and c["score"] is not None]
+    rows = [(c["weight"], c["score"]) for c in components if c["available"] and c["score"] is not None]
     if not rows:
         return 0.0
     mean = sum(w * s for w, s in rows) / sum(w for w, _ in rows)
     variance = sum(w * (s - mean) ** 2 for w, s in rows) / sum(w for w, _ in rows)
-    # 20 points of weighted dispersion is already substantial disagreement.
     return _clip(1.0 - math.sqrt(variance) / 35.0, 0.0, 1.0)
 
 
 def _pos_neg(components: list[dict]) -> tuple[list[str], list[str]]:
     usable = [c for c in components if c["available"]]
-    positive = sorted(usable, key=lambda c: c["score"] - 50.0, reverse=True)
-    negative = sorted(usable, key=lambda c: c["score"] - 50.0)
-    pos = [f"{c['label']} {c['score']:.1f}/100" for c in positive[:2]
-           if c["score"] > 52]
-    neg = [f"{c['label']} {c['score']:.1f}/100" for c in negative[:2]
-           if c["score"] < 48]
+    positive = sorted((c for c in usable if c["score"] > 52), key=lambda c: c["contribution"], reverse=True)
+    negative = sorted((c for c in usable if c["score"] < 48), key=lambda c: c["contribution"])
+    pos = [f"{c['label']} {c['score']:.1f}/100" for c in positive[:2]]
+    neg = [f"{c['label']} {c['score']:.1f}/100" for c in negative[:2]]
     return pos, neg
+
+
+def _build_axes(components_by_key: dict[str, dict], avail_weight: float) -> dict[str, dict]:
+    axes: dict[str, dict] = {}
+    for spec in AXIS_SPEC:
+        members = [components_by_key[k] for k in spec["components"] if k in components_by_key]
+        avail_members = [c for c in members if c["available"] and c["score"] is not None]
+        raw_w = sum(c["weight"] for c in avail_members)
+        if avail_members and raw_w > 0 and avail_weight > 0:
+            ax_score = round(sum(c["score"] * c["weight"] for c in avail_members) / raw_w, 1)
+            ax_contrib = round(sum(float(c["contribution"] or 0.0) for c in avail_members), 2)
+            ax_as_of = max((c["as_of"] for c in avail_members if c["as_of"]), default=None)
+        else:
+            ax_score = None
+            ax_contrib = None
+            ax_as_of = None
+        axes[spec["key"]] = {
+            "key": spec["key"],
+            "label": spec["label"],
+            "role": spec["role"],
+            "weight": spec["weight"],
+            "score": ax_score,
+            "contribution": ax_contrib,
+            "available": ax_score is not None,
+            "component_keys": list(spec["components"]),
+            "as_of": ax_as_of,
+        }
+    return axes
+
+
+def _previous_period(db_path: str, frontier: str | None, score: float | None, components=()):
+    """Latest snapshot of the closest *earlier observation month* on this version."""
+    if not frontier or score is None:
+        return None
+    conn = sqlite3.connect(db_path)
+    try:
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(signal_history)")}
+        if not {"data_as_of", "macro_score", "score_version", "ts"} <= columns:
+            return None
+        snapshot_col = "component_snapshot" if "component_snapshot" in columns else "NULL"
+        row = conn.execute(
+            f"""
+            SELECT substr(data_as_of,1,7), macro_score, ts, {snapshot_col} FROM signal_history
+            WHERE score_version=? AND macro_score IS NOT NULL
+              AND length(data_as_of)>=7 AND substr(data_as_of,1,7) < ?
+            ORDER BY substr(data_as_of,1,7) DESC, ts DESC, rowid DESC LIMIT 1
+            """,
+            (SCORE_VERSION, frontier[:7]),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            prior = json.loads(row[3]) if row[3] else {}
+        except (ValueError, TypeError):
+            prior = {}
+        changes = {}
+        for current in components:
+            before = prior.get(current["key"]) if isinstance(prior, dict) else None
+            if not isinstance(before, dict) or not all(
+                isinstance(item.get(k), (float, int)) and math.isfinite(item[k])
+                for item in (before, current)
+                for k in ("score", "contribution")
+            ):
+                continue
+            changes[current["key"]] = {
+                "previous_score": before["score"],
+                "score_change": round(current["score"] - before["score"], 1),
+                "previous_contribution": before["contribution"],
+                "contribution_change": round(current["contribution"] - before["contribution"], 2),
+            }
+        return dict(
+            period=row[0],
+            score=row[1],
+            snapshot_at=row[2],
+            change=round(round(score, 1) - row[1], 1),
+            components=changes,
+        )
+    finally:
+        conn.close()
 
 
 def compute_macro_score(
@@ -230,17 +422,42 @@ def compute_macro_score(
     inventory_df: pd.DataFrame,
     debt_df: pd.DataFrame,
 ) -> dict:
-    """Build the versioned expansion/pressure/confidence result.
-
-    ``*_df`` are the already-computed cycle frames.  Reusing them avoids reading
-    the same tables twice and keeps the score aligned with the page's visible
-    cycle classifiers.
-    """
+    """Build the versioned v3 expansion / 3-axis / pressure / reliability result."""
     monthly = _read_table(db_path, "derived_monthly")
+    demand = _read_table(db_path, "domestic_demand")
+    pmi_tbl = _read_table(db_path, "pmi")
     fiscal = _read_table(db_path, "fiscal")
     external = _read_table(db_path, "external_demand")
 
-    # ── growth ──────────────────────────────────────────────────────────────
+    # ── 1. growth (0.53) ────────────────────────────────────────────────────
+    pmi_source = monthly if "pmi_official" in monthly else inventory_df
+    pmi, pmi_as_of = _latest(pmi_source, "pmi_official")
+
+    pmi_nm_source = monthly if "pmi_non_mfg" in monthly else pmi_tbl
+    pmi_nm, pmi_nm_as_of = _latest(pmi_nm_source, "pmi_non_mfg")
+
+    ip_source = monthly if ("ip_yoy" in monthly and monthly["ip_yoy"].notna().any()) else inventory_df
+    ip_val, ip_score, ip_as_of = _causal_robust_z_sigmoid(ip_source, "ip_yoy", window_months=60, min_periods=24)
+    if ip_val is not None and ip_score is None:
+        i_last = inventory_df.iloc[-1] if not inventory_df.empty else None
+        if i_last is not None and pd.notna(i_last.get("ip_yoy")) and pd.notna(i_last.get("ip_trend")):
+            ip_gap_fb = float(i_last["ip_yoy"]) - float(i_last["ip_trend"])
+            ip_score = _sigmoid(ip_gap_fb, 0.0, 2.0)
+        else:
+            ip_score = _sigmoid(ip_val, 5.0, 2.5)
+
+    retail_val, retail_score, retail_as_of = _causal_robust_z_sigmoid(
+        demand, "retail_yoy", window_months=60, min_periods=24
+    )
+    if retail_val is not None and retail_score is None:
+        retail_score = _sigmoid(retail_val, 5.0, 4.0)
+
+    unemp_val, unemp_score, unemp_as_of = _causal_robust_z_sigmoid(
+        demand, "unemployment_rate", window_months=60, min_periods=18, invert=True
+    )
+    if unemp_val is not None and unemp_score is None:
+        unemp_score = _sigmoid(unemp_val, 5.2, 0.5, invert=True)
+
     m_last = merrill_df.iloc[-1] if not merrill_df.empty else None
     gdp_gap = None
     gdp_as_of = None
@@ -248,72 +465,29 @@ def compute_macro_score(
         gdp_gap = float(m_last["gdp_yoy"]) - float(m_last["gdp_trend"])
         gdp_as_of = str(m_last["date"])[:10]
 
-    i_last = inventory_df.iloc[-1] if not inventory_df.empty else None
-    pmi = float(i_last["pmi_used"]) if i_last is not None and pd.notna(i_last.get("pmi_used")) else None
-    pmi_as_of = str(i_last["date"])[:10] if i_last is not None else None
-    ip_gap = None
-    if i_last is not None and pd.notna(i_last.get("ip_yoy")) and pd.notna(i_last.get("ip_trend")):
-        ip_gap = float(i_last["ip_yoy"]) - float(i_last["ip_trend"])
+    growth = _component(
+        "growth",
+        [
+            _part("pmi", "官方制造业 PMI", pmi, _sigmoid(pmi, 50.0, 2.0), 0.22, "点", pmi_as_of),
+            _part("pmi_non_mfg", "官方非制造业 PMI", pmi_nm, _sigmoid(pmi_nm, 51.0, 3.0), 0.16, "点", pmi_nm_as_of),
+            _part("ip_yoy", "工业增加值同比", ip_val, ip_score, 0.22, "%", ip_as_of),
+            _part("retail_yoy", "社零当月同比", retail_val, retail_score, 0.22, "%", retail_as_of),
+            _part("unemployment", "城镇调查失业率", unemp_val, unemp_score, 0.10, "%", unemp_as_of),
+            _part("gdp_gap", "GDP 相对潜在增长", gdp_gap, _sigmoid(gdp_gap, 0.0, 1.5), 0.08, "pp", gdp_as_of),
+        ],
+    )
 
-    growth = _component("growth", [
-        _part("gdp_gap", "GDP 相对潜在增长", gdp_gap, _scale(gdp_gap, -2.0, 2.0),
-              0.35, "pp", gdp_as_of),
-        _part("pmi", "官方制造业 PMI", pmi, _scale(pmi, 45.0, 55.0),
-              0.35, "点", pmi_as_of),
-        _part("ip_gap", "工业增加值相对趋势", ip_gap, _scale(ip_gap, -3.0, 3.0),
-              0.30, "pp", pmi_as_of),
-    ])
-
-    # ── credit ──────────────────────────────────────────────────────────────
-    c_last = credit_df.iloc[-1] if not credit_df.empty else None
-    impulse = float(c_last["credit_impulse"]) if c_last is not None and pd.notna(c_last.get("credit_impulse")) else None
-    credit_as_of = str(c_last["date"])[:10] if c_last is not None else None
-    spread, spread_as_of = _latest(monthly, "m2_m1_spread")
-    sf_yoy, sf_as_of = _latest(monthly, "sf_stock_yoy")
-    loan_yoy, loan_as_of = _latest(monthly, "loan_stock_yoy")
-    credit = _component("credit", [
-        _part("credit_impulse", "M2 信贷脉冲", impulse, _scale(impulse, -3.0, 3.0),
-              0.40, "pp", credit_as_of),
-        _part("m2_m1_spread", "M2-M1 剪刀差", spread, _scale(spread, 10.0, -2.0),
-              0.20, "pp", spread_as_of),
-        _part("sf_flow_yoy", "12个月社融增量同比", sf_yoy, _scale(sf_yoy, -20.0, 20.0),
-              0.20, "%", sf_as_of),
-        _part("loan_flow_yoy", "12个月新增贷款同比", loan_yoy, _scale(loan_yoy, -30.0, 20.0),
-              0.20, "%", loan_as_of),
-    ])
-
-    # ── external ────────────────────────────────────────────────────────────
-    export_3m = None
-    export_as_of = None
-    if not external.empty and "exports_yoy" in external.columns:
-        ex = external.dropna(subset=["exports_yoy"]).sort_values("date").tail(3)
-        if not ex.empty:
-            export_3m = float(ex["exports_yoy"].mean())
-            export_as_of = str(ex.iloc[-1]["date"])[:10]
-    ism, ism_as_of = _latest(external, "us_ism_pmi")
-    external_comp = _component("external", [
-        _part("exports_3m", "出口同比（近3月均值）", export_3m, _scale(export_3m, -10.0, 30.0),
-              0.55, "%", export_as_of),
-        _part("us_ism", "美国 ISM 制造业 PMI", ism, _scale(ism, 45.0, 55.0),
-              0.45, "点", ism_as_of),
-    ])
-
-    # ── fiscal ──────────────────────────────────────────────────────────────
-    rev, rev_as_of = _latest(fiscal, "revenue_cum_yoy")
-    spend, spend_as_of = _latest(fiscal, "expenditure_cum_yoy")
-    spend_minus_rev = spend - rev if spend is not None and rev is not None else None
-    fiscal_comp = _component("fiscal", [
-        _part("fiscal_impulse", "支出同比−收入同比", spend_minus_rev,
-              _scale(spend_minus_rev, -10.0, 10.0), 1.0, "pp",
-              max((d for d in (rev_as_of, spend_as_of) if d), default=None)),
-    ])
-
-    # ── housing ─────────────────────────────────────────────────────────────
+    # ── 2. housing (0.12) ───────────────────────────────────────────────────
     assessment = analyze_real_estate(db_path).get("assessment", {})
-    new_mom = assessment.get("price_mom_12m")
+    new_mom = assessment.get("price_mom_12m") if assessment.get("price_momentum_available") else None
     new_mom_score = (
-        assessment.get("price_momentum_score")
-        if assessment.get("price_momentum_available") else None
+        _sigmoid(new_mom, 100.0, 0.45)
+        if new_mom is not None
+        else (
+            float(assessment["price_momentum_score"])
+            if assessment.get("price_momentum_available") and assessment.get("price_momentum_score") is not None
+            else None
+        )
     )
     hp = _read_table(db_path, "house_price")
     used_mom = None
@@ -322,8 +496,10 @@ def compute_macro_score(
     breadth_as_of = None
     if not hp.empty and {"date", "new_mom"}.issubset(hp.columns):
         by_date = hp.groupby("date", dropna=True)
-        agg = by_date.agg(new_mom=("new_mom", "mean"),
-                          breadth_new=("new_mom", lambda s: float((s > 100).mean())))
+        agg = by_date.agg(
+            new_mom=("new_mom", "mean"),
+            breadth_new=("new_mom", lambda s: s.dropna().gt(100).mean()),
+        )
         if "used_mom" in hp.columns:
             agg["used_mom"] = by_date["used_mom"].mean()
             used_series = agg["used_mom"].dropna()
@@ -334,34 +510,119 @@ def compute_macro_score(
         if not breadth_series.empty:
             breadth = float(breadth_series.iloc[-1])
             breadth_as_of = str(breadth_series.index[-1])[:10]
-    housing = _component("housing", [
-        _part("new_price_momentum", "新房环比12月均值", new_mom,
-              float(new_mom_score) if new_mom_score is not None else _scale(new_mom, 99.0, 101.0),
-              0.35, "指数", assessment.get("as_of_price")),
-        _part("used_price_momentum", "二手房环比12月均值", used_mom,
-              _scale(used_mom, 99.0, 101.0), 0.35, "指数", used_as_of),
-        _part("new_price_breadth", "新房环比上涨城市占比", breadth,
-              _clip(breadth * 100.0) if breadth is not None else None,
-              0.30, "%", breadth_as_of),
-    ])
 
-    components = [growth, credit, external_comp, fiscal_comp, housing]
+    housing = _component(
+        "housing",
+        [
+            _part("new_price_momentum", "新房环比12月均值", new_mom, new_mom_score, 0.35, "指数", assessment.get("as_of_price")),
+            _part("used_price_momentum", "二手房环比12月均值", used_mom, _sigmoid(used_mom, 100.0, 0.50), 0.35, "指数", used_as_of),
+            _part(
+                "new_price_breadth",
+                "新房环比上涨城市占比",
+                None if breadth is None else breadth * 100.0,
+                _clip(breadth * 100.0) if breadth is not None else None,
+                0.30,
+                "%",
+                breadth_as_of,
+            ),
+        ],
+    )
+
+    # ── 3. credit (0.14) ────────────────────────────────────────────────────
+    c_last = credit_df.iloc[-1] if not credit_df.empty else None
+    impulse = float(c_last["credit_impulse"]) if c_last is not None and pd.notna(c_last.get("credit_impulse")) else None
+    credit_as_of = str(c_last["date"])[:10] if c_last is not None else None
+    spread, spread_as_of = _latest(monthly, "m2_m1_spread")
+    sf_yoy, sf_as_of = _latest(monthly, "sf_stock_yoy")
+    loan_yoy, loan_as_of = _latest(monthly, "loan_stock_yoy")
+    real_rate_val, real_rate_score, real_rate_as_of = _causal_robust_z_sigmoid(
+        monthly, "real_rate", window_months=60, min_periods=24, invert=True
+    )
+    if real_rate_val is not None and real_rate_score is None:
+        real_rate_score = _sigmoid(real_rate_val, 2.0, 1.5, invert=True)
+
+    credit = _component(
+        "credit",
+        [
+            _part("credit_impulse", "M2 信贷脉冲", impulse, _sigmoid(impulse, 0.0, 1.5), 0.30, "pp", credit_as_of),
+            _part("m2_m1_spread", "M2-M1 剪刀差", spread, _sigmoid(spread, 2.0, 4.0, invert=True), 0.20, "pp", spread_as_of),
+            _part("sf_flow_yoy", "12个月社融增量同比", sf_yoy, _sigmoid(sf_yoy, 0.0, 12.0), 0.20, "%", sf_as_of),
+            _part("loan_flow_yoy", "12个月新增贷款同比", loan_yoy, _sigmoid(loan_yoy, 0.0, 15.0), 0.15, "%", loan_as_of),
+            _part("real_rate", "实际利率", real_rate_val, real_rate_score, 0.15, "%", real_rate_as_of),
+        ],
+    )
+
+    # ── 4. fiscal (0.06) ────────────────────────────────────────────────────
+    joint = fiscal.reindex(columns=["date", "revenue_cum_yoy", "expenditure_cum_yoy"]).dropna().sort_values("date")
+    last_fiscal = joint.iloc[-1] if not joint.empty else None
+    spend_minus_rev = (
+        float(last_fiscal["expenditure_cum_yoy"] - last_fiscal["revenue_cum_yoy"])
+        if last_fiscal is not None
+        else None
+    )
+    fiscal_comp = _component(
+        "fiscal",
+        [
+            _part(
+                "fiscal_impulse",
+                "财政收支累计增速差",
+                spend_minus_rev,
+                _sigmoid(spend_minus_rev, 0.0, 6.0),
+                1.0,
+                "pp",
+                str(last_fiscal["date"])[:10] if last_fiscal is not None else None,
+            ),
+        ],
+    )
+
+    # ── 5. external (0.10) ──────────────────────────────────────────────────
+    export_3m = None
+    export_as_of = None
+    if not external.empty and "exports_yoy" in external.columns:
+        ex = external.dropna(subset=["exports_yoy"]).sort_values("date").tail(3)
+        if len(ex) == 3 and _month_gap(str(ex.iloc[0]["date"]), str(ex.iloc[-1]["date"])) == 2:
+            export_3m = float(ex["exports_yoy"].mean())
+            export_as_of = str(ex.iloc[-1]["date"])[:10]
+    ism, ism_as_of = _latest(external, "us_ism_pmi")
+    external_comp = _component(
+        "external",
+        [
+            _part("exports_3m", "出口同比（近3月均值）", export_3m, _sigmoid(export_3m, 5.0, 10.0), 0.55, "%", export_as_of),
+            _part("us_ism", "美国 ISM 制造业 PMI", ism, _sigmoid(ism, 50.0, 4.0), 0.45, "点", ism_as_of),
+        ],
+    )
+
+    # ── 6. price (0.05) ─────────────────────────────────────────────────────
+    cpi, cpi_as_of = _latest(monthly, "cpi_yoy")
+    ppi, ppi_as_of = _latest(monthly, "ppi_yoy")
+    price_comp = _component(
+        "price",
+        [
+            _part("cpi_yoy", "CPI 同比", cpi, _sigmoid(cpi, 1.8, 1.5), 0.55, "%", cpi_as_of),
+            _part("ppi_yoy", "PPI 同比", ppi, _sigmoid(ppi, 0.5, 3.5), 0.45, "%", ppi_as_of),
+        ],
+    )
+
+    components = [growth, housing, credit, fiscal_comp, external_comp, price_comp]
     available = [c for c in components if c["available"]]
     avail_weight = sum(c["weight"] for c in available)
-    score = (
-        sum(c["score"] * c["weight"] for c in available) / avail_weight
-        if avail_weight else None
-    )
-    coverage = avail_weight
+    score = sum(c["score"] * c["weight"] for c in available) / avail_weight if avail_weight else None
+    for c in available:
+        c["contribution"] = round((c["score"] - 50.0) * c["weight"] / avail_weight, 2)
+
+    comp_map = {c["key"]: c for c in components}
+    axes = _build_axes(comp_map, avail_weight)
+
+    coverage = sum(c["weight"] * p["weight"] for c in available for p in c["parts"] if p["score"] is not None)
     frontier = max((c["as_of"] for c in available if c["as_of"]), default=None)
     fresh = _freshness(components, frontier)
     agreement = _agreement(components)
-    # Disagreement must materially reduce confidence: a fully covered but highly
-    # contradictory cross-section is not a high-confidence regime.
+
+    data_reliability = round(_clip(100.0 * coverage * (0.35 + 0.65 * fresh)), 1)
+    divergence = round(_clip(100.0 - agreement * 100.0), 1)
     confidence = 100.0 * coverage * (0.25 + 0.35 * fresh + 0.40 * agreement)
 
-    cpi, _ = _latest(monthly, "cpi_yoy")
-    ppi, _ = _latest(monthly, "ppi_yoy")
+    # ── Pressure sub-scores ─────────────────────────────────────────────────
     pressure_price = _price_pressure(cpi, ppi)
     pressure_credit_parts = [
         _clip(-impulse / 3.0 * 100.0) if impulse is not None else None,
@@ -382,12 +643,12 @@ def compute_macro_score(
     pressure_debt = sum(debt_known) / len(debt_known) if debt_known else None
     new_yoy = None
     used_yoy = None
-    if not hp.empty and "used_yoy" in hp.columns:
+    if not hp.empty and {"new_yoy", "used_yoy"}.intersection(hp.columns):
         latest_hp = hp.sort_values("date").iloc[-1]["date"]
         row = hp[hp["date"] == latest_hp]
         if not row.empty:
-            new_yoy = float(row["new_yoy"].mean()) - 100.0 if "new_yoy" in row else None
-            used_yoy = float(row["used_yoy"].mean()) - 100.0 if "used_yoy" in row else None
+            new_yoy = float(row["new_yoy"].mean()) - 100.0 if "new_yoy" in row and row["new_yoy"].notna().any() else None
+            used_yoy = float(row["used_yoy"].mean()) - 100.0 if "used_yoy" in row and row["used_yoy"].notna().any() else None
     pressure_housing = _property_stress(new_yoy, used_yoy, breadth)
     pressure_parts = [
         (pressure_price, 0.30),
@@ -396,27 +657,33 @@ def compute_macro_score(
         (pressure_housing, 0.20),
     ]
     pressure_total = sum(w for v, w in pressure_parts if v is not None)
-    pressure = (
-        sum(v * w for v, w in pressure_parts if v is not None) / pressure_total
-        if pressure_total else None
-    )
+    pressure = sum(v * w for v, w in pressure_parts if v is not None) / pressure_total if pressure_total else None
 
     pos, neg = _pos_neg(components)
     warnings: list[str] = []
-    caixin_raw = _read_table(db_path, "pmi")
-    _, caixin_as_of = _latest(caixin_raw, "pmi_caixin")
+    _, caixin_as_of = _latest(pmi_tbl, "pmi_caixin")
     frontier_dt = frontier
     if caixin_as_of and frontier_dt and (_month_gap(caixin_as_of, frontier_dt) or 0) > 2:
-        warnings.append("财新 PMI 已超过两个数据月未更新，本次不计入扩张度")
-    if export_as_of and frontier_dt and (_month_gap(export_as_of, frontier_dt) or 0) > 1:
-        warnings.append("进出口最新完整数据早于 ISM，外需分项使用最近可得月份")
+        warnings.append("民间制造业 PMI 滞后超过两个月，仅作旁证；模型使用官方制造业 PMI")
+    if export_as_of and ism_as_of and (_month_gap(export_as_of, ism_as_of) or 0) > 1:
+        warnings.append("出口三个月均值早于美国 ISM 超过一个月，外需两项对照各自观测期")
     if any(not c["available"] for c in components):
         warnings.append("部分一级维度无可用数据，分数按已覆盖维度重算")
+    elif coverage < 1.0 - 1e-9:
+        warnings.append("部分底层指标缺失，维度内按可用子项重算")
 
     return {
         "version": SCORE_VERSION,
         "score": None if score is None else round(score, 1),
-        "label": _label(score),
+        "label": _label(None if score is None else round(score, 1)),
+        "structure": (
+            "维度不足，不能判断分歧"
+            if len(available) < 2
+            else "强弱分化"
+            if pos and neg
+            else "未见明显反向维度"
+        ),
+        "comparison": _previous_period(db_path, frontier, score, components),
         "pressure": None if pressure is None else round(pressure, 1),
         "pressure_components": {
             "price": None if pressure_price is None else round(pressure_price, 1),
@@ -424,15 +691,20 @@ def compute_macro_score(
             "debt": None if pressure_debt is None else round(pressure_debt, 1),
             "housing": None if pressure_housing is None else round(pressure_housing, 1),
         },
+        "price_regime": _price_regime(cpi, ppi),
+        "data_reliability": data_reliability,
+        "divergence": divergence,
         "confidence": round(_clip(confidence), 1),
         "freshness": round(fresh * 100.0, 1),
         "agreement": round(agreement * 100.0, 1),
         "coverage": round(coverage * 100.0, 1),
+        "dimension_coverage": round(avail_weight * 100.0, 1),
         "as_of": frontier,
-        "components": {c["key"]: c for c in components},
+        "axes": axes,
+        "components": comp_map,
         "positives": pos,
         "negatives": neg,
         "warnings": warnings,
         "weights": dict(COMPONENT_WEIGHTS),
-        "method": "expert-weighted robust score; 50=neutral; five non-overlapping pillars",
+        "method": "macro-expansion-v3: 3-axis (65% domestic / 20% policy-credit / 15% external-price), smooth sigmoid + 60m causal robust Z; 50=neutral",
     }

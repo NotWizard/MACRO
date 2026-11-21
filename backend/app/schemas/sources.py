@@ -5,6 +5,13 @@ from typing import Literal
 from pydantic import BaseModel
 
 
+class FieldChange(BaseModel):
+    previous: str | None
+    latest: str | None
+    advanced: bool
+    revised: bool
+
+
 class SourceHealth(BaseModel):
     table: str
     channel: str
@@ -14,6 +21,8 @@ class SourceHealth(BaseModel):
     consecutive_failures: int = 0
     last_success: str | None = None
     warning: str | None = None
+    attempted: bool = False
+    changes: dict[str, FieldChange] | None = None
 
 
 class SourcesHealth(BaseModel):

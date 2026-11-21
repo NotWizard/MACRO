@@ -78,13 +78,17 @@ onScopeDispose(clearHide)
    align-middle 按拉丁 x-height 对齐会偏低 ~0.15em）。
    vertical-align 负补偿把图标视觉中心对齐到汉字视觉中心（基线上方 ~0.4em）。 */
 .tip-trigger {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
   appearance: none;
   border: 0;
   padding: 0;
   background: transparent;
   line-height: 0;               /* 触发盒高度 = 图标高度，不随父行高膨胀 */
-  vertical-align: -0.14em;
+  vertical-align: middle;
 }
 .tip-icon {
   display: block;

@@ -186,6 +186,40 @@ def table_distinct_keys(conn, table, key=None):
         return 0
 
 
+def observation_changes(previous, current, key):
+    """Compare non-null observations by grain (date + city for prices).
+
+    A single field can BOTH acquire a new period and revise history. A later
+    empty row isn't an advance; same-period backfills and withdrawals count.
+    """
+    def indexed(frame):
+        if frame.empty or not set(key).issubset(frame):
+            return {}
+        f = frame.assign(date=pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d"))
+        f = f.drop_duplicates(key, keep="last").set_index(key)
+        return {c: f[c].dropna() for c in f if pd.api.types.is_numeric_dtype(f[c])}
+
+    old, new = indexed(previous), indexed(current)
+    empty = pd.Series(dtype=float)
+    changes = {}
+    for col in sorted(old.keys() | new.keys()):
+        a, b = old.get(col, empty), new.get(col, empty)
+        prior = a.index.get_level_values(0).max() if len(a) else None
+        latest = b.index.get_level_values(0).max() if len(b) else None
+        history = b[b.index.get_level_values(0) <= prior] if prior and len(b) else b.iloc[:0]
+        revised = False
+        if len(a):
+            if not len(history):
+                revised = True
+            else:
+                left, right = a.align(history)
+                revised = not left.eq(right).all()
+        changes[col] = {"previous": prior, "latest": latest,
+                        "advanced": bool(latest and (prior is None or latest > prior)),
+                        "revised": bool(revised)}
+    return changes
+
+
 def table_distinct_dates(conn, table):
     """Distinct date count in a table (0 if absent / no date col)."""
     return table_distinct_keys(conn, table, key=["date"])
@@ -409,9 +443,10 @@ def _preserve_live_tables(staging_path=STAGING_PATH, db_path=DB_PATH):
                 (t,)).fetchone()
             if not ddl:
                 continue  # live 还没有这张表（fresh install）
-            conn.execute(f"DROP TABLE IF EXISTS [{t}]")
+            # Unqualified DROP resolves to attached live when staging predates the table.
+            conn.execute(f"DROP TABLE IF EXISTS main.[{t}]")
             conn.execute(ddl[0])
-            conn.execute(f'INSERT INTO [{t}] SELECT * FROM live.[{t}]')
+            conn.execute(f'INSERT INTO main.[{t}] SELECT * FROM live.[{t}]')
         conn.commit()
     finally:
         conn.close()

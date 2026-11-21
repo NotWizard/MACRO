@@ -28,9 +28,21 @@ export interface MacroScoreComponent {
   label: string
   score: number | null
   weight: number
-  contribution: number
+  contribution: number | null
   available: boolean
   parts: MacroScorePart[]
+  as_of: string | null
+}
+
+export interface MacroScoreAxis {
+  key: string
+  label: string
+  role: string
+  weight: number
+  score: number | null
+  contribution: number | null
+  available: boolean
+  component_keys: string[]
   as_of: string | null
 }
 
@@ -38,13 +50,22 @@ export interface MacroScore {
   version: string
   score: number | null
   label: string
+  structure: string
+  comparison: { period: string; score: number; snapshot_at: string; change: number
+    components: Record<string, { previous_score: number; score_change: number; previous_contribution: number; contribution_change: number }>
+  } | null
   pressure: number | null
   pressure_components: Record<string, number | null>
+  price_regime?: string
+  data_reliability?: number
+  divergence?: number
   confidence: number
   freshness: number
   agreement: number
   coverage: number
+  dimension_coverage: number
   as_of: string | null
+  axes?: Record<string, MacroScoreAxis>
   components: Record<string, MacroScoreComponent>
   positives: string[]
   negatives: string[]
@@ -75,6 +96,8 @@ export interface RefreshResult {
 }
 
 export interface SourceHealth {
+  attempted?: boolean
+  changes?: Record<string, {previous: string | null; latest: string | null; advanced: boolean; revised: boolean}> | null
   table: string
   channel: string
   ok: boolean
@@ -86,7 +109,7 @@ export interface SourceHealth {
 }
 
 export interface SourcesHealth {
-  status: 'green' | 'yellow' | 'red'
+  status: 'green' | 'yellow' | 'red' | 'unknown'
   updated_at: string | null
   sources: SourceHealth[]
 }

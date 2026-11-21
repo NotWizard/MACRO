@@ -189,6 +189,13 @@ def test_templates_reset_removes_override(monkeypatch):
     assert json.loads(ai_config.CONFIG_PATH.read_text())["templates"] == {}
 
 
+def test_copy_of_default_follows_future_defaults():
+    result = client.put(f"{API}/templates", json={"templates": {
+        "credit": commentary.DEFAULT_TEMPLATES["credit"], "debt": "自己的判断规则"}})
+    assert result.status_code == 200
+    assert result.json()["overrides"] == {"debt": "自己的判断规则"}
+
+
 def test_templates_unknown_key_400():
     assert client.put(f"{API}/templates", json={"templates": {"bogus": "x"}}).status_code == 400
 

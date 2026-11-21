@@ -1,15 +1,10 @@
 <script setup lang="ts">
-// CRCL 监控 — 储备金主业与金融服务转型；估值和组合告警以公司整体为口径。
-//
-// 刷新状态住在 stores/refresh（FE-H4）：本页曾自持 refreshing/progress + 裸 fetch
-// SSE，导致顶栏 🔄 与日期预设在本页是死控件、离开页面时 reader 循环继续写已销毁
-// 组件的 ref、返回本页还能再启动一次并发采集。现在统一走 refresh.stream(false,'crcl')，
-// 顶栏按 route.meta.refreshKind 呈现，本页只读状态。
 import { ref, markRaw, computed, watch } from 'vue'
 import EChart from '@/components/charts/EChart.vue'
 import GraphCard from '@/components/layout/GraphCard.vue'
 import MetricTile from '@/components/layout/MetricTile.vue'
 import PageState from '@/components/layout/PageState.vue'
+import ChartTip from '@/components/controls/ChartTip.vue'
 import { buildMultiLine } from '@/components/charts/options'
 import { applyTheme, baseAxis, chartTheme } from '@/design/echarts.theme'
 import { api } from '@/api/client'
@@ -22,315 +17,343 @@ const refresh = useRefreshStore()
 const logsOpen = ref(false)
 const eventsExpanded = ref(false)
 
-const METRIC_KEYS = 'crcl_close,usdc_circ,stablecoin_total,treasury_3m,treasury_6m,treasury_1y,arc_tvl,arc_stablecoins,arc_dex_volume'
+type TabId = 'overview' | 'reserve' | 'transition' | 'events'
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'overview', label: '总览与估值拆解' },
+  { id: 'reserve', label: '第一曲线 · 储备与竞争' },
+  { id: 'transition', label: '第二曲线 · 转型证据' },
+  { id: 'events', label: '里程碑与告警' },
+]
+function initialTab(): TabId {
+  const h = location.hash
+  if (h === '#crcl-reserve') return 'reserve'
+  if (h === '#crcl-transition') return 'transition'
+  if (h === '#crcl-alerts') return 'events'
+  return 'overview'
+}
+const activeTab = ref<TabId>(initialTab())
+const eventFilter = ref<'all' | 'regulatory' | 'commercial' | 'macro'>('all')
 
-// ---------- data loading ----------
+// 估值与利率敏感度情景参数
+const rateDeltaBp = ref(0)       // -100 | -50 | 0 | 25 | 50
+const multipleX = ref(15)        // 8 | 12 | 15 | 20
+const deductOpex = ref(true)     // 是否扣减最近季报年化 OpEx
+
+const METRIC_KEYS = 'crcl_close,btc_close,usdc_circ,usdt_circ,stablecoin_total,treasury_3m,treasury_6m,treasury_1y,arc_tvl,arc_stablecoins,arc_dex_volume'
+
 const { state, data, error, errorText, loading, retry: load } = useAsyncData(async (signal) => {
+  const unavailable: string[] = []
+  let firstError: unknown
+  async function part<T>(label: string, promise: Promise<T>): Promise<T | null> {
+    try { return await promise }
+    catch (err) {
+      if (signal.aborted) throw err
+      firstError ??= err
+      unavailable.push(label)
+      return null
+    }
+  }
   const [ov, mt, ev, al, lg, fu] = await Promise.all([
-    api.getCrclOverview({ signal }),
-    api.getCrclMetrics(METRIC_KEYS, { signal }),
-    api.getCrclEvents({ signal }),
-    api.getCrclAlerts({ signal }),
-    api.getCrclLogs(60, { signal }),
-    api.getCrclFundamentals({ signal }),
+    part('估值与采集摘要', api.getCrclOverview({ signal })),
+    part('日频指标', api.getCrclMetrics(METRIC_KEYS, { signal })),
+    part('里程碑', api.getCrclEvents({ signal })),
+    part('告警明细', api.getCrclAlerts({ signal })),
+    part('采集日志', api.getCrclLogs(60, { signal })),
+    part('季度财报', api.getCrclFundamentals({ signal })),
   ])
+  if (unavailable.length === 6) throw firstError
+  if (ev && 'error' in ev) unavailable.push('里程碑（校验失败）')
   return {
     overview: ov,
-    metrics: markRaw(mt.metrics),
-    events: ev.events,
-    eventsUpdatedAt: ev.updated_at,
-    rules: al.rules,
-    logs: lg.logs,
+    metrics: markRaw(mt?.metrics ?? {}),
+    events: ev?.events ?? [],
+    eventsUpdatedAt: ev?.updated_at,
+    rules: al?.rules,
+    logs: lg?.logs ?? [],
     fundamentals: fu,
+    unavailable,
   }
-}, { watch: [() => refresh.crclRefreshedAt] })   // 采集完成 → 自动重取
+}, { watch: [() => refresh.crclRefreshedAt] })
 
-// 直接打开书签时，浏览器的第一次锚点定位可能早于异步渲染。
 watch(data, () => {
-  const id = location.hash.slice(1)
-  if (['crcl-curves', 'crcl-reserve', 'crcl-transition'].includes(id)) {
-    document.getElementById(id)?.scrollIntoView()
-  }
+  const h = location.hash
+  if (h === '#crcl-reserve') activeTab.value = 'reserve'
+  else if (h === '#crcl-transition') activeTab.value = 'transition'
+  else if (h === '#crcl-alerts') activeTab.value = 'events'
 }, { flush: 'post', once: true })
 
 const overview = computed(() => data.value?.overview ?? null)
 const metrics = computed<Record<string, CrclMetric>>(() => data.value?.metrics ?? {})
 const events = computed(() => data.value?.events ?? [])
-const reserveEvents = computed(() => events.value.filter((event) => event.category === '宏观' || event.category === '财报').slice().reverse())
-const transitionEvents = computed(() => events.value.filter((event) => event.category !== '宏观' && event.category !== '财报'))
-const pastEvents = computed(() => transitionEvents.value.filter((event) => event.status !== '计划').slice().reverse())
-const upcomingEvents = computed(() => transitionEvents.value.filter((event) => event.status === '计划'))
-const eventGroups = computed(() => [
-  { title: '最近进展', items: eventsExpanded.value ? pastEvents.value : pastEvents.value.slice(0, 5) },
-  { title: '未来节点', items: upcomingEvents.value },
-].filter((group) => group.items.length))
+const filteredEvents = computed(() => {
+  const rows = events.value.slice().reverse()
+  if (eventFilter.value === 'regulatory') return rows.filter(e => e.category === '监管' || e.category === '检查点')
+  if (eventFilter.value === 'commercial') return rows.filter(e => e.category === '里程碑' || e.category === '合作')
+  if (eventFilter.value === 'macro') return rows.filter(e => e.category === '宏观' || e.category === '财报')
+  return rows
+})
+const visibleEvents = computed(() => eventsExpanded.value ? filteredEvents.value : filteredEvents.value.slice(0, 12))
 const eventsUpdatedAt = computed(() => data.value?.eventsUpdatedAt ?? null)
 const rules = computed(() => data.value?.rules ?? [])
 const logs = computed(() => data.value?.logs ?? [])
 const fundamentals = computed(() => data.value?.fundamentals ?? null)
 
-// 采集状态只读自 store：跨路由持久，回到本页不会再启一次并发采集
 const collecting = computed(() => refresh.running && refresh.kind === 'crcl')
-// 后端可达但库里还没有任何采集结果（≠ 后端不可达）
 const isEmpty = computed(() =>
-  !overview.value?.last_run && !fundamentals.value?.quarters?.length && !events.value.length &&
+  !data.value?.unavailable.length && !fundamentals.value?.error && !overview.value?.last_run && !Object.keys(overview.value?.snapshots ?? {}).length &&
+  !fundamentals.value?.quarters?.length && !fundamentals.value?.second_curve && !events.value.length &&
   Object.values(metrics.value).every((m) => !m.points?.length))
 
-// ---------- formatting ----------
-const fmtNum = (v: number | null | undefined, digits = 2) =>
-  v == null ? '—' : v.toFixed(digits)
-const fmtTs = (ts: string | null | undefined) =>
-  ts ? ts.replace('T', ' ').replace('Z', '') : '—'
+const fmtNum = (v: number | null | undefined, digits = 2) => v == null ? '—' : v.toFixed(digits)
+const fmtTs = (ts: string | null | undefined) => ts ? ts.replace('T', ' ').replace('Z', '') : '—'
 
-// ---------- 同比 / 环比 delta ----------
 interface TileDelta { text: string; dir?: 'up' | 'down' | 'flat' }
 
-/** 序列最新值相对 ~daysBack 天前的变化 %；数据不足返回 null。 */
 function seriesDelta(pts: CrclPoint[] | undefined, daysBack: number): number | null {
   if (!pts || pts.length < 2) return null
   const last = pts[pts.length - 1]
   const target = new Date(last.date).getTime() - daysBack * 86400000
-  // Parse each point once and carry the running best's distance, instead of
-  // re-parsing best.date every iteration (this loops the full ~3187-pt series).
   let best = pts[0]
   let bestDiff = Math.abs(new Date(best.date).getTime() - target)
   for (const pt of pts) {
     const diff = Math.abs(new Date(pt.date).getTime() - target)
-    if (diff < bestDiff) {
-      best = pt
-      bestDiff = diff
-    }
+    if (diff < bestDiff) { best = pt; bestDiff = diff }
   }
-  if (best.value <= 0) return null
+  if (best.value <= 0 || bestDiff > 7 * 86400000) return null
   return (last.value / best.value - 1) * 100
 }
 const pctChip = (label: string, v: number | null): TileDelta =>
-  v == null
-    ? { text: `${label} —` }
-    : { text: `${label} ${v >= 0 ? '+' : ''}${v.toFixed(1)}%`, dir: v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat' }
+  v == null ? { text: `${label} —` } : { text: `${label} ${v >= 0 ? '+' : ''}${v.toFixed(1)}%`, dir: v > 0.05 ? 'up' : v < -0.05 ? 'down' : 'flat' }
 
-const priceSeries = computed(() => metrics.value.crcl_close?.points ?? [])
-const priceDod = computed(() => {
-  const s = priceSeries.value
-  if (s.length < 2) return null
-  return (s[s.length - 1].value / s[s.length - 2].value - 1) * 100
-})
-const priceDeltas = computed<TileDelta[]>(() => [
-  pctChip('日环比', priceDod.value),
-  pctChip('同比', seriesDelta(priceSeries.value, 365)),
-])
-const usdcDeltas = computed<TileDelta[]>(() => [
-  pctChip('同比', seriesDelta(metrics.value.usdc_circ?.points, 365)),
-  pctChip('季环比', seriesDelta(metrics.value.usdc_circ?.points, 90)),
-])
-const totalDeltas = computed<TileDelta[]>(() => [
-  pctChip('同比', seriesDelta(metrics.value.stablecoin_total?.points, 365)),
-  pctChip('季环比', seriesDelta(metrics.value.stablecoin_total?.points, 90)),
-])
-const peDeltas = computed<TileDelta[]>(() => [
-  { text: `构成：TTM ${fmtNum(valuation.value.trailing_pe, 1)} / 前瞻 ${fmtNum(valuation.value.forward_pe, 1)}` },
-])
-const prevQ = computed(() => {
-  const qs = fundamentals.value?.quarters ?? []
-  return qs.length >= 2 ? qs[qs.length - 2] : null
-})
-const num = (q: Record<string, number | string | null> | null, k: string): number | null => {
+const num = (q: Record<string, number | string | null> | null | undefined, k: string): number | null => {
   const v = q?.[k]
   return typeof v === 'number' ? v : null
 }
-// 注意：num() 返回 number|null，必须显式 `!= null` —— 直接当布尔用会把合法的 0
-// 当成缺失（0 是有意义的基数/份额值）。
-const revenueDeltas = computed<TileDelta[]>(() => [
-  pctChip('同比', num(latestQ.value, 'total_revenue_yoy_pct')),
-  pctChip('环比', num(latestQ.value, 'total_revenue_qoq_pct') ??
-    (num(latestQ.value, 'total_revenue_m') != null && num(prevQ.value, 'total_revenue_m') != null
-      ? (num(latestQ.value, 'total_revenue_m')! / num(prevQ.value, 'total_revenue_m')! - 1) * 100
-      : null)),
-])
+
+const quarters = computed(() => fundamentals.value?.quarters ?? [])
+const latestQ = computed(() => quarters.value.length ? quarters.value[quarters.value.length - 1] : null)
+const prevQ = computed(() => {
+  const qs = quarters.value
+  const latest = qs.at(-1), prior = qs.at(-2)
+  if (!latest || !prior) return null
+  const ord = (p: unknown) => typeof p === 'string' && /^\d{4}Q[1-4]$/.test(p) ? Number(p.slice(0, 4)) * 4 + Number(p.slice(-1)) : NaN
+  return ord(latest.period) - ord(prior.period) === 1 ? prior : null
+})
+
+function priorDisclosure(key: string, scale: number, digits: number, unit: string): TileDelta {
+  const prior = num(prevQ.value, key)
+  return { text: prior == null ? '上季无可比值' : `${prevQ.value?.period}：${fmtNum(prior * scale, digits)}${unit}` }
+}
 function quarterMoney(key: string): number | null {
   const amount = num(latestQ.value, key)
   return amount == null ? null : amount / 100
 }
+
+const priceSeries = computed(() => metrics.value.crcl_close?.points ?? [])
+const priceDod = computed(() => {
+  const s = priceSeries.value
+  return s.length >= 2 ? (s[s.length - 1].value / s[s.length - 2].value - 1) * 100 : null
+})
+const priceDeltas = computed<TileDelta[]>(() => [pctChip('日环比', priceDod.value), pctChip('同比', seriesDelta(priceSeries.value, 365))])
+const usdcDeltas = computed<TileDelta[]>(() => {
+  const list: TileDelta[] = [pctChip('同比', seriesDelta(metrics.value.usdc_circ?.points, 365)), pctChip('季环比', seriesDelta(metrics.value.usdc_circ?.points, 90))]
+  if (stableSnap.value.usdc_share_pct != null) list.push({ text: `市占 ${stableSnap.value.usdc_share_pct}%` })
+  return list
+})
+
+const valuation = computed(() => (overview.value?.snapshots?.valuation ?? {}) as Record<string, number | null>)
+const stableSnap = computed(() => (overview.value?.snapshots?.stablecoins ?? {}) as Record<string, number | string | null>)
+const latestDailyAmount = (key: string) => {
+  const v = metrics.value[key]?.points.at(-1)?.value ?? stableSnap.value[key]
+  return v == null ? null : Number(v) / 1e8
+}
+
 const reserveShare = computed(() => {
   const reserve = quarterMoney('reserve_revenue_m'), total = quarterMoney('total_revenue_m')
   return reserve != null && total != null && total > 0 ? reserve / total * 100 : null
 })
+const reserveYoy = computed(() => num(latestQ.value, 'reserve_revenue_yoy_pct'))
 const adjustedShare = computed(() => num(latestQ.value, 'adjusted_nonreserve_share_pct'))
-const filingBreakdownSource = computed(() => {
-  const source = latestQ.value?.revenue_breakdown_source
-  return typeof source === 'string' && source.startsWith('https://') ? source : null
-})
-const subscriptionRevenueWan = computed(() => {
-  const amount = num(latestQ.value, 'subscription_services_revenue_m')
-  return amount == null ? null : amount * 100
-})
-const transactionRevenueWan = computed(() => {
-  const amount = num(latestQ.value, 'transaction_revenue_m')
-  return amount == null ? null : amount * 100
-})
 const adjustedOtherIncome = computed(() => {
   const other = quarterMoney('other_revenue_m'), oneOff = quarterMoney('nonreserve_one_off_m') ?? 0
   return other != null && (oneOff === 0 || oneOff <= other) ? other - oneOff : null
-})
-const adjustedShareTip = computed(() => {
-  const other = quarterMoney('other_revenue_m'), total = quarterMoney('total_revenue_m')
-  const oneOff = quarterMoney('nonreserve_one_off_m') ?? 0
-  const remaining = adjustedOtherIncome.value, share = adjustedShare.value
-  if (share == null) return '其他收入和总收入（含储备收入）各扣除同一笔已标注的一次性收入，再计算占比。本期暂无可用结果。'
-
-  const money = (amount: number) => amount.toLocaleString('zh-CN', { maximumFractionDigits: 5, useGrouping: false })
-  const period = latestQ.value?.period
-  const heading = `${period} · 金额单位：亿美元`
-  if (oneOff === 0) {
-    const inputs = other != null && total != null ? `\n其他收入 ${money(other)} ÷ 总收入（含储备收入）${money(total)}。` : ''
-    return `${heading}\n本期未标注一次性收入，不作扣除。${inputs}\n沿用财报披露占比 ${fmtNum(share)}%。`
-  }
-  if (other == null || total == null || remaining == null) return '本期缺少展示计算过程所需的金额；卡片沿用已有占比。'
-
-  const denominator = money(total - oneOff)
-  return [
-    heading,
-    `分子：其他收入 ${money(other)} − 一次性收入 ${money(oneOff)} = ${money(remaining)}`,
-    `分母：总收入（含储备收入）${money(total)} − 同一笔 ${money(oneOff)} = ${denominator}`,
-    `占比：${money(remaining)} ÷ ${denominator} × 100% ≈ ${fmtNum(share)}%`,
-    '',
-    '这笔一次性收入原本计入了其他收入，也包含在总收入里，所以两边都扣除。这不是经常性服务收入占比。',
-  ].join('\n')
 })
 const nonreserveDeltas = computed<TileDelta[]>(() => {
   const share = num(latestQ.value, 'nonreserve_share_pct'), oneOff = quarterMoney('nonreserve_one_off_m')
   return [
     ...(share == null ? [] : [{ text: `披露占比 ${fmtNum(share)}%` }]),
-    ...(oneOff != null && oneOff > 0 ? [{ text: `含一次性收入 ${fmtNum(oneOff, 3)} 亿美元` }] : []),
+    ...(oneOff != null && oneOff > 0 ? [{ text: `含一次性 ${fmtNum(oneOff, 2)} 亿` }] : []),
   ]
 })
-const consensusEPS = computed(() => num(latestQ.value, 'eps_consensus'))
+const filingBreakdownSource = computed(() => {
+  const s = latestQ.value?.revenue_breakdown_source
+  return typeof s === 'string' && s.startsWith('https://') ? s : null
+})
+const subscriptionRevenueWan = computed(() => {
+  const v = num(latestQ.value, 'subscription_services_revenue_m')
+  return v == null ? null : v * 100
+})
+const transactionRevenueWan = computed(() => {
+  const v = num(latestQ.value, 'transaction_revenue_m')
+  return v == null ? null : v * 100
+})
 const annualizedCpnTpv = computed(() => {
-  const value = num(latestQ.value, 'cpn_tpv_annualized_b')
-  return value == null ? null : value * 10
+  const v = num(latestQ.value, 'cpn_tpv_annualized_b')
+  return v == null ? null : v * 10
 })
 const cpnInstDeltas = computed<TileDelta[]>(() => {
-  const v = num(latestQ.value, 'cpn_institutions_qoq') ??
-    (num(latestQ.value, 'cpn_institutions') != null && num(prevQ.value, 'cpn_institutions') != null
-      ? num(latestQ.value, 'cpn_institutions')! - num(prevQ.value, 'cpn_institutions')!
-      : null)
+  const v = num(latestQ.value, 'cpn_institutions') != null && num(prevQ.value, 'cpn_institutions') != null
+    ? num(latestQ.value, 'cpn_institutions')! - num(prevQ.value, 'cpn_institutions')! : null
   return [v == null ? { text: '环比 —' } : { text: `环比 ${v >= 0 ? '+' : ''}${v.toFixed(0)} 家`, dir: v > 0 ? 'up' : v < 0 ? 'down' : 'flat' }]
 })
 const arcDisclosure = computed(() => fundamentals.value?.arc)
 const secondCurve = computed(() => fundamentals.value?.second_curve)
 const arcGas = computed(() => secondCurve.value?.arc_gas?.at(-1))
 const arcGasReference = computed(() => {
-  const ref = secondCurve.value?.arc_gas_reference
-  return ref && !secondCurve.value?.arc_gas?.some(row => row.month === ref.month) ? ref : null
+  const r = secondCurve.value?.arc_gas_reference
+  return r && !secondCurve.value?.arc_gas?.some(row => row.month === r.month) ? r : null
 })
 const arcRwa = computed(() => secondCurve.value?.arc_rwa)
 const b2bPayments = computed(() => secondCurve.value?.b2b_payments)
 const institutionEvidence = computed(() => (secondCurve.value?.institutions ?? []).slice().sort((a, b) => b.as_of.localeCompare(a.as_of)))
-const arcCards = [
-  { key: 'arc_tvl', label: 'DeFi 锁仓量', tip: 'DefiLlama 计入 Arc 上已跟踪 DeFi 协议的锁仓价值，不是全链资产。' },
-  { key: 'arc_stablecoins', label: '链上稳定币市值', tip: 'DefiLlama 统计的 Arc 上美元锚定稳定币市值；与锁仓量有交集，不应相加。' },
-  { key: 'arc_dex_volume', label: 'DEX 日成交量', tip: '按 UTC 已结束自然日统计的 Arc 去中心化交易所成交额，不等同于全链转账量。' },
-]
-const arcPoint = (key: string) => metrics.value[key]?.points.at(-1)
-function arcValue(key: string) {
-  const p = arcPoint(key)
-  return p ? p.value / 1e8 : null
-}
-const eurcDeltas = computed<TileDelta[]>(() => [
-  pctChip('环比', num(latestQ.value, 'eurc_circ_qoq_pct') ??
-    (num(latestQ.value, 'eurc_circ_m') != null && num(prevQ.value, 'eurc_circ_m') != null
-      ? (num(latestQ.value, 'eurc_circ_m')! / num(prevQ.value, 'eurc_circ_m')! - 1) * 100
-      : null)),
-])
 
-// ---------- KPI ----------
-const valuation = computed(() => (overview.value?.snapshots?.valuation ?? {}) as Record<string, number | null>)
-const stableSnap = computed(() => (overview.value?.snapshots?.stablecoins ?? {}) as Record<string, number | string | null>)
-const peSpread = computed(() => {
-  const t = valuation.value.trailing_pe, f = valuation.value.forward_pe
-  return t != null && f != null ? f - t : null
+const reserveState = computed(() => reserveShare.value == null ? '缺少可比的储备与总收入' : reserveShare.value > 50 ? '储备收入仍占多数' : '储备收入占比已低于 50%')
+const transitionState = computed(() => {
+  if (!latestQ.value) return '暂无季报数据'
+  const recurring = num(latestQ.value, 'recurring_service_revenue_m')
+  if (recurring != null) return recurring > 0 ? '已单列经常性服务收入' : '经常性服务收入披露为零'
+  if ((annualizedCpnTpv.value ?? 0) > 0) return '已见支付放量，经常性服务收入尚未单列'
+  if ((num(latestQ.value, 'cpn_institutions') ?? 0) > 0) return '机构已接入，持续付费尚未单列'
+  return '尚无可核验的持续收入证据'
 })
-const triggeredRules = computed(() => overview.value?.alert_summary.triggered ?? [])
 
-// ---------- chart options ----------
-function lineOption(m: CrclMetric | undefined, opts: { area?: boolean; unit?: string; divisor?: number; markLineY?: number } = {}) {
-  if (!m?.points.length) return null
-  const dates = m.points.map((p) => p.date)
-  const div = opts.divisor ?? 1
-  const vals = m.points.map((p) => +(p.value / div).toFixed(4))
+// ---------- 论点核心：利率敏感度 & 平台转型期权估值拆解 ----------
+const thesisModel = computed(() => {
+  const usdcB = latestDailyAmount('usdc_circ') // 亿美元
+  const mcapB = valuation.value.market_cap != null ? valuation.value.market_cap / 1e8 : null
+  const baseYield = num(latestQ.value, 'reserve_return_rate_pct') ?? (metrics.value.treasury_3m?.points.at(-1)?.value ?? null)
+  const distRatio = num(latestQ.value, 'distribution_cost_ratio_pct')
+  const qOpex = num(latestQ.value, 'operating_expenses_m')
+  const annualOpexB = qOpex != null ? (qOpex * 4) / 100 : null
+  if (usdcB == null || baseYield == null || distRatio == null) return null
+
+  const scenarioYield = Math.max(0, baseYield + rateDeltaBp.value / 100)
+  const grossReserveRevB = usdcB * (scenarioYield / 100)
+  const netAfterDistB = grossReserveRevB * (1 - distRatio / 100)
+  const annualBaseEarningsB = deductOpex.value && annualOpexB != null ? netAfterDistB - annualOpexB : netAfterDistB
+  const reserveImpliedValueB = Math.max(0, annualBaseEarningsB) * multipleX.value
+  const optionPremiumB = mcapB != null ? mcapB - reserveImpliedValueB : null
+  const optionSharePct = mcapB != null && mcapB > 0 && optionPremiumB != null ? (optionPremiumB / mcapB) * 100 : null
+  const per25bpGrossB = usdcB * 0.0025
+  const per25bpNetB = per25bpGrossB * (1 - distRatio / 100)
+
+  return {
+    usdcB, mcapB, baseYield, scenarioYield, distRatio, annualOpexB,
+    grossReserveRevB, netAfterDistB, annualBaseEarningsB,
+    reserveImpliedValueB, optionPremiumB, optionSharePct,
+    per25bpGrossB, per25bpNetB,
+  }
+})
+
+// ---------- 第二曲线待披露追踪清单（消除空大卡片） ----------
+const pendingDisclosures = computed(() => {
+  const q = latestQ.value
+  const rows: { name: string; status: string; nextCheck: string }[] = []
+  if (num(q, 'recurring_service_revenue_m') == null) {
+    rows.push({ name: '经常性服务收入', status: '当季财报未单列（不以其他收入扣除一次性替代）', nextCheck: '下一季财报 / 10-Q 附注单列订阅与稳定运维收入' })
+  }
+  if (num(q, 'cpn_quarter_tpv_b') == null) {
+    rows.push({ name: 'CPN 整季实际支付量', status: `仅披露季末30天年化（${annualizedCpnTpv.value != null ? fmtNum(annualizedCpnTpv.value, 0) + '亿美元' : '—'}）`, nextCheck: '财报披露完整财季 TPV 与活跃交易机构数' })
+  }
+  if (num(q, 'mint_active_enterprises_90d') == null) {
+    rows.push({ name: 'Circle Mint 90天活跃企业', status: '尚未披露去重生产主体数量', nextCheck: '管理层披露去重企业客户数与交易留存' })
+  }
+  if (!b2bPayments.value) {
+    rows.push({ name: 'B2B 贸易与商户结算占比', status: '暂无同口径已分类支付样本', nextCheck: '取得同源同期去重支付样本拆解' })
+  }
+  if (!arcGas.value) {
+    rows.push({
+      name: 'Arc 主网完整月度手续费',
+      status: arcGasReference.value ? `已有 ${arcGasReference.value.month} 日均参考（${arcGasReference.value.average_daily_usdc.toLocaleString()} USDC/日）` : '精确月合计待链上回执核验',
+      nextCheck: '按 UTC 完整月汇总主网 gasUsed × effectiveGasPrice 及 Circle 归属',
+    })
+  }
+  return rows
+})
+
+// ---------- 告警汇总 ----------
+const triggeredRules = computed(() => rules.value.length ? rules.value.filter(r => r.status === 'triggered') : overview.value?.alert_summary?.triggered ?? [])
+const alertsKnown = computed(() => rules.value.length > 0 || (overview.value?.alert_summary?.rule_count ?? 0) > 0)
+const alertsHeadline = computed(() => {
+  if (!alertsKnown.value) return '告警状态暂不可用'
+  if (triggeredRules.value.length) return `已触发 ${triggeredRules.value.length} 条：` + triggeredRules.value.map(r => r.message).join('；')
+  const evaluated = rules.value.filter(r => r.status === 'ok').length
+  return evaluated < rules.value.length ? `${evaluated} 条已评估未触发 · ${rules.value.length - evaluated} 条待验证/未到期` : '已评估规则均未触发'
+})
+
+// ---------- 图表配置 ----------
+const themeColors = () => chartTheme().colors
+
+const usdcShareOpt = themedOption(() => {
+  const usdc = metrics.value.usdc_circ?.points ?? []
+  const total = metrics.value.stablecoin_total?.points ?? []
+  if (!usdc.length || !total.length) return null
+  const totMap = new Map(total.map(p => [p.date, p.value]))
+  const dates: string[] = []
+  const usdcVals: number[] = []
+  const shareVals: (number | null)[] = []
+  for (const p of usdc) {
+    dates.push(p.date)
+    usdcVals.push(+(p.value / 1e8).toFixed(2))
+    const tot = totMap.get(p.date)
+    shareVals.push(tot && tot > 0 ? +((p.value / tot) * 100).toFixed(2) : null)
+  }
   return markRaw(applyTheme({
+    legend: { show: true },
+    grid: { left: 54, right: 48, top: 40, bottom: 60 },
     xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false, splitLine: { show: false } }) },
-    yAxis: {
-      type: 'value', ...baseAxis({ name: opts.unit ?? m.unit, scale: true }),
-    },
-    series: [{
-      name: `${m.label} (${opts.unit ?? m.unit})`, type: 'line', symbol: 'none', smooth: false,
-      data: vals,
-      itemStyle: { color: themeColors().accent },
-      lineStyle: { color: themeColors().accent, width: 2 },
-      ...(opts.area ? { areaStyle: { opacity: 0.1 } } : {}),
-      ...(opts.markLineY != null ? {
-        markLine: {
-          silent: true, symbol: 'none',
-          data: [{ yAxis: opts.markLineY }],
-          lineStyle: { color: themeColors().warn, type: 'dashed', width: 1.5 },
-          label: { formatter: String(opts.markLineY), color: themeColors().warn, fontSize: 10 },
-        },
-      } : {}),
-    }],
+    yAxis: [
+      { type: 'value', ...baseAxis({ name: '亿美元', scale: true }) },
+      { type: 'value', ...baseAxis({ name: '市占率 %', scale: true, splitLine: { show: false } }) },
+    ],
+    series: [
+      { name: 'USDC 流通量 (亿美元)', type: 'line', symbol: 'none', connectNulls: true, yAxisIndex: 0, data: usdcVals, itemStyle: { color: themeColors().accent }, lineStyle: { color: themeColors().accent, width: 2 } },
+      { name: 'USDC 市场份额 (%)', type: 'line', symbol: 'none', connectNulls: true, yAxisIndex: 1, data: shareVals, itemStyle: { color: themeColors().up }, lineStyle: { color: themeColors().up, width: 2 } },
+    ],
   }))
-}
+})
 
-const priceOpt = themedOption(() => lineOption(metrics.value.crcl_close, { unit: '美元' }))
-const usdcOpt = themedOption(() => lineOption(metrics.value.usdc_circ, { unit: '亿美元', divisor: 1e8 }))
-const totalOpt = themedOption(() => lineOption(metrics.value.stablecoin_total, { unit: '亿美元', divisor: 1e8 }))
-const arcSizeOpt = themedOption(() => {
+const competitionOpt = themedOption(() => {
   const byDate = new Map<string, Record<string, string | number>>()
-  for (const key of ['arc_tvl', 'arc_stablecoins']) {
-    for (const p of metrics.value[key]?.points ?? []) {
+  for (const [k, div] of [['usdc_circ', 1e8], ['usdt_circ', 1e8], ['stablecoin_total', 1e8]] as const) {
+    for (const p of metrics.value[k]?.points ?? []) {
+      if (p.date < '2018-09-11') continue
       const row = byDate.get(p.date) ?? { date: p.date }
-      row[key] = p.value / 1e8
+      row[k] = +(p.value / div).toFixed(2)
       byDate.set(p.date, row)
     }
   }
-  const rows = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, row]) => row)
+  const rows = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, r]) => r)
   return rows.length ? buildMultiLine(rows, [
-    { col: 'arc_tvl', name: 'DeFi 锁仓量' },
-    { col: 'arc_stablecoins', name: '链上稳定币市值' },
-  ], '亿美元') : null
+    { col: 'usdc_circ', name: 'USDC' },
+    { col: 'usdt_circ', name: 'USDT' },
+    { col: 'stablecoin_total', name: '全链稳定币总盘' },
+  ], '亿美元', undefined, '荣枯线', { connectNulls: true }) : null
 })
-const arcDexOpt = themedOption(() => lineOption(metrics.value.arc_dex_volume, { area: true, unit: '亿美元', divisor: 1e8 }))
-const reserveRevenueOpt = themedOption(() => {
-  const points = (fundamentals.value?.quarters ?? []).flatMap(q => {
-    const value = num(q, 'reserve_revenue_m')
-    return value == null ? [] : [{ date: String(q.period), value: value / 100 }]
-  })
-  if (!points.length) return null
-  return markRaw(applyTheme({
-    ...(points.length <= 8 ? { dataZoom: [], grid: { left: 42, right: 18, top: 32, bottom: 28 } } : {}),
-    xAxis: { type: 'category', data: points.map(p => p.date), ...baseAxis({ splitLine: { show: false } }) },
-    yAxis: { type: 'value', ...baseAxis({ name: '亿美元' }) },
-    series: [{ type: 'bar', name: '储备收入（亿美元）', data: points.map(p => p.value), barMaxWidth: 46,
-      itemStyle: { color: themeColors().accent } }],
-  }))
-})
-// 6M / 1Y 曲线配色（3M 用 accent）——treasuryOpt 内引用，声明须在其之前（否则一旦
-// 该 computed 变为 eager 求值就会命中 TDZ ReferenceError）。
-// 主题化：1 号色 = accent，2 号色 = warn（暗亮两套自动跟换）
-const themeColors = () => chartTheme().colors
+
 const treasuryOpt = themedOption(() => {
   const m3 = metrics.value.treasury_3m, m6 = metrics.value.treasury_6m, m12 = metrics.value.treasury_1y
   if (!m3 || !m6 || !m12) return null
   const dates = m3.points.map((p) => p.date)
   const byDate = (m: CrclMetric) => new Map(m.points.map((p) => [p.date, p.value]))
   const v6 = byDate(m6), v12 = byDate(m12)
-  const mk = (name: string, data: Array<number | null>, color: string) => ({
-    name: `${name} (%)`, type: 'line', symbol: 'none', data,
+  const mk = (name: string, pts: Array<number | null>, color: string) => ({
+    name: `${name} (%)`, type: 'line', symbol: 'none', connectNulls: true, data: pts,
     itemStyle: { color }, lineStyle: { color, width: 1.8 },
   })
   return markRaw(applyTheme({
     legend: { show: true },
-    xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false }) },
+    xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false, splitLine: { show: false } }) },
     yAxis: { type: 'value', ...baseAxis({ name: '%', scale: true }) },
     series: [
       mk('3M', m3.points.map((p) => p.value), themeColors().accent),
@@ -340,58 +363,91 @@ const treasuryOpt = themedOption(() => {
   }))
 })
 
-// ---------- alerts ----------
+const crclBtcOpt = themedOption(() => {
+  const crcl = metrics.value.crcl_close?.points ?? []
+  const btc = metrics.value.btc_close?.points ?? []
+  if (!crcl.length) return null
+  const btcMap = new Map(btc.map(p => [p.date, p.value]))
+  const dates = crcl.map(p => p.date)
+  return markRaw(applyTheme({
+    legend: { show: true },
+    grid: { left: 54, right: 54, top: 40, bottom: 60 },
+    xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false, splitLine: { show: false } }) },
+    yAxis: [
+      { type: 'value', ...baseAxis({ name: 'CRCL (美元)', scale: true }) },
+      { type: 'value', ...baseAxis({ name: 'BTC (美元)', scale: true, splitLine: { show: false } }) },
+    ],
+    series: [
+      { name: 'CRCL 收盘价', type: 'line', symbol: 'none', yAxisIndex: 0, data: crcl.map(p => +p.value.toFixed(2)), itemStyle: { color: themeColors().accent }, lineStyle: { color: themeColors().accent, width: 2 } },
+      { name: 'BTC-USD', type: 'line', symbol: 'none', yAxisIndex: 1, connectNulls: true, data: dates.map(d => { const v = btcMap.get(d); return v != null ? +v.toFixed(0) : null }), itemStyle: { color: themeColors().warn }, lineStyle: { color: themeColors().warn, width: 1.6, type: 'dashed' } },
+    ],
+  }))
+})
+
+const arcSizeOpt = themedOption(() => {
+  const byDate = new Map<string, Record<string, string | number>>()
+  for (const key of ['arc_tvl', 'arc_stablecoins']) {
+    for (const p of metrics.value[key]?.points ?? []) {
+      const row = byDate.get(p.date) ?? { date: p.date }
+      row[key] = +(p.value / 1e8).toFixed(3)
+      byDate.set(p.date, row)
+    }
+  }
+  const rows = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, row]) => row)
+  return rows.length ? buildMultiLine(rows, [
+    { col: 'arc_tvl', name: 'DeFi 锁仓量' },
+    { col: 'arc_stablecoins', name: '链上稳定币市值' },
+  ], '亿美元', undefined, '荣枯线', { connectNulls: true }) : null
+})
+
+const arcDexOpt = themedOption(() => {
+  const m = metrics.value.arc_dex_volume
+  if (!m?.points.length) return null
+  return markRaw(applyTheme({
+    xAxis: { type: 'category', data: m.points.map(p => p.date), ...baseAxis({ boundaryGap: false, splitLine: { show: false } }) },
+    yAxis: { type: 'value', ...baseAxis({ name: '亿美元', scale: true }) },
+    series: [{
+      name: 'Arc DEX 日成交量 (亿美元)', type: 'line', symbol: 'none',
+      data: m.points.map(p => +(p.value / 1e8).toFixed(4)),
+      itemStyle: { color: themeColors().accent }, lineStyle: { color: themeColors().accent, width: 2 }, areaStyle: { opacity: 0.1 },
+    }],
+  }))
+})
+
 const LEVEL_STYLE: Record<string, { ring: string; badge: string; label: string }> = {
-  yellow: { ring: 'border-warn', badge: 'bg-amber-500/15 text-warn', label: '黄色警报' },
-  red: { ring: 'border-down', badge: 'bg-red-500/15 text-down', label: '红色警报' },
+  yellow: { ring: 'border-warn', badge: 'bg-warn-soft text-warn', label: '黄色警报' },
+  red: { ring: 'border-down', badge: 'bg-down-soft text-down', label: '红色警报' },
   confirm: { ring: 'border-up', badge: 'bg-up-soft text-up', label: '确认信号' },
 }
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
-  triggered: { text: '已触发', cls: 'bg-red-500/20 text-red-300' },
-  ok: { text: '正常', cls: 'bg-up-soft text-up' },
-  insufficient_data: { text: '数据不足', cls: 'bg-slate-500/20 text-slate-400' },
-  not_evaluated: { text: '未评估', cls: 'bg-slate-500/20 text-slate-400' },
+  triggered: { text: '已触发', cls: 'bg-down-soft text-down' },
+  ok: { text: '未触发', cls: 'bg-card text-text-2 border border-border' },
+  not_due: { text: '未到检查点', cls: 'bg-card text-text-2 border border-border' },
+  insufficient_data: { text: '数据不足', cls: 'bg-warn-soft text-warn' },
+  not_evaluated: { text: '未评估', cls: 'bg-card text-text-3 border border-border' },
 }
 const CATEGORY_CLS: Record<string, string> = {
-  '财报': 'bg-indigo-500/15 text-indigo-300',
-  '监管': 'bg-amber-500/15 text-warn',
-  '宏观': 'bg-cyan-500/15 text-cyan-300',
+  '财报': 'bg-accent-soft text-accent',
+  '监管': 'bg-warn-soft text-warn',
+  '宏观': 'bg-surface text-info border border-border',
   '里程碑': 'bg-up-soft text-up',
-  '合作': 'bg-purple-500/15 text-purple-300',
-  '检查点': 'bg-red-500/15 text-red-300',
+  '合作': 'bg-surface text-text-2 border border-border',
+  '检查点': 'bg-down-soft text-down',
 }
 const EVENT_STATUS_CLS: Record<string, string> = {
-  '已发生': 'text-text-4', '进行中': 'text-info', '待观察': 'text-warn',
-  '待验证': 'text-emerald-400', '计划': 'text-text-3',
+  '已发生': 'text-text-4', '进行中': 'text-info', '待观察': 'text-warn', '待验证': 'text-up', '计划': 'text-text-3',
 }
-
-const latestQ = computed(() => {
-  const qs = fundamentals.value?.quarters ?? []
-  return qs.length ? qs[qs.length - 1] : null
-})
 </script>
 
 <template>
-  <div class="p-4 sm:p-6">
-    <!-- header -->
-    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
-      <div class="min-w-0">
-        <h1 class="text-xl font-bold text-text">CRCL 监控体系</h1>
-        <p class="text-xs text-text-3 mt-1 leading-relaxed">
-          储备金主业靠什么赚钱？金融服务新业务有没有形成持续收入？
-        </p>
+  <div class="p-4 sm:p-6 max-w-[1640px] mx-auto space-y-5">
+    <header class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 pb-3 border-b border-border-subtle">
+      <h1 class="font-editorial text-2xl font-bold text-text">CRCL (Circle) 投资论点监控</h1>
+      <div class="flex items-center gap-3 text-xs text-text-3 tnum" role="status" aria-live="polite">
+        <span v-if="latestQ">最近季报 {{ latestQ.period }}</span>
+        <span>{{ collecting ? `采集中 ${(refresh.progress * 100).toFixed(0)}%` : `采集（UTC）${overview?.last_run ? fmtTs(overview.last_run.ts) : '—'}` }}</span>
       </div>
-      <!-- 采集入口只有一个：顶栏「🔄 采集 CRCL」（route.meta.refreshKind='crcl'）。
-           这里只做只读状态显示，不再是第二个语义不同的刷新按钮。 -->
-      <div class="sm:shrink-0 sm:text-right" role="status" aria-live="polite">
-        <div class="text-xs text-text-3">
-          {{ collecting ? `采集中 ${(refresh.progress * 100).toFixed(0)}%` : `最近采集（UTC） ${overview?.last_run ? fmtTs(overview.last_run.ts) : '—'}` }}
-        </div>
-        <div v-if="collecting" class="w-28 h-1 bg-border rounded mt-1.5 overflow-hidden sm:ml-auto">
-          <div class="h-full bg-accent transition-all" :style="{ width: `${refresh.progress * 100}%` }" />
-        </div>
-      </div>
-    </div>
+    </header>
 
     <PageState
       :state="state"
@@ -399,356 +455,381 @@ const latestQ = computed(() => {
       :has-data="data != null"
       :empty="isEmpty"
       empty-title="CRCL 库暂无采集记录"
-      empty-hint="后端已连接，但 crcl_monitor.db 里还没有指标。点击顶栏「🔄 采集 CRCL」执行一次采集。"
+      empty-hint="点击顶栏「采集 CRCL」启动采集。"
       min-height="320px"
       @retry="load"
     >
       <p v-if="fundamentals?.error" role="alert" class="mb-4 rounded-xl border border-border bg-card p-3 text-sm text-down">
-        Circle 财报或第二曲线资料暂不可用：{{ fundamentals.error }}
+        Circle 财报资料校验失败：{{ fundamentals.error }}
       </p>
-      <nav id="crcl-curves" tabindex="-1" aria-label="Circle 业务曲线" class="grid gap-2 sm:grid-cols-2 mb-6 scroll-mt-20">
-        <a href="#crcl-reserve" class="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 text-sm font-semibold hover:bg-card-hover hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">
-          <span><span class="text-accent mr-2">第一曲线</span>储备金主业</span>
-          <svg aria-hidden="true" class="size-4 shrink-0 text-text-3" viewBox="0 0 16 16" fill="none"><path d="M8 3v10m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
-        <a href="#crcl-transition" class="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 text-sm font-semibold hover:bg-card-hover hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">
-          <span><span class="text-accent mr-2">第二曲线</span>金融服务转型</span>
-          <svg aria-hidden="true" class="size-4 shrink-0 text-text-3" viewBox="0 0 16 16" fill="none"><path d="M8 3v10m-4-4 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </a>
+      <p v-if="data?.unavailable.length" role="alert" class="mb-3 text-sm text-warn">
+        部分接口暂不可用：{{ data.unavailable.join('、') }}。
+        <button type="button" class="underline ml-1" @click="load">重试</button>
+      </p>
+
+      <!-- 4-Tab 导航栏 -->
+      <nav class="flex flex-wrap gap-1.5 rounded-xl border border-border bg-surface p-1" role="tablist" aria-label="CRCL 监控分区">
+        <button
+          v-for="t in TABS" :key="t.id" type="button" role="tab"
+          :aria-selected="activeTab === t.id"
+          class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-150"
+          :class="activeTab === t.id ? 'bg-accent-soft text-accent' : 'text-text-3 hover:text-text hover:bg-hover-wash'"
+          @click="activeTab = t.id"
+        >{{ t.label }}</button>
       </nav>
 
-      <section id="crcl-reserve" tabindex="-1" aria-labelledby="crcl-reserve-title" class="scroll-mt-20 mb-8 space-y-5">
-        <header class="border-b border-border pb-3">
-          <h2 id="crcl-reserve-title" class="text-lg font-bold text-text">第一曲线 · 储备金主业</h2>
-          <p class="mt-1 text-sm text-text-3">看稳定币流通规模、储备收益率与分发成本如何支撑当期收入。</p>
-        </header>
-        <div class="space-y-4">
-          <section aria-labelledby="crcl-income">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
-              <h3 id="crcl-income" class="text-sm font-semibold text-text">储备收入与规模</h3>
-              <span v-if="latestQ" class="text-xs text-text-3">财报 · {{ latestQ.period }}</span>
+      <Transition name="editorial-fade" mode="out-in">
+      <!-- ── TAB 1: 总览与估值拆解 ────────────────────────────────────────── -->
+      <div v-if="activeTab === 'overview'" key="overview" class="space-y-5">
+        <div class="grid gap-3 md:grid-cols-2">
+          <article class="flex flex-col justify-between rounded-xl border border-border bg-card p-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-3">
+                <span>第一曲线 · 储备金主业</span>
+                <span class="tnum">{{ latestQ?.period ?? '—' }}</span>
+              </div>
+              <p class="mt-1.5 text-base font-semibold text-text">{{ reserveState }}</p>
+              <p v-if="reserveShare != null" class="mt-1 text-sm text-text-2 tnum">
+                储备收入 {{ fmtNum(quarterMoney('reserve_revenue_m')) }} 亿美元（占总收入 {{ fmtNum(reserveShare, 1) }}%<span v-if="reserveYoy != null"> · 同比 {{ reserveYoy >= 0 ? '+' : '' }}{{ fmtNum(reserveYoy, 1) }}%</span>）
+              </p>
             </div>
-            <div class="grid grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-4 gap-3">
-              <MetricTile label="季度储备收入" :value="quarterMoney('reserve_revenue_m')" suffix="亿美元" :digits="2" accent
-                :deltas="[pctChip('同比', num(latestQ, 'reserve_revenue_yoy_pct')), { text: `占总收入 ${reserveShare == null ? '—' : `${reserveShare.toFixed(1)}%`}` }]"
-                tip="财报单季 Reserve Income，未扣分发与交易成本。" />
-              <MetricTile label="USDC 最新流通量" :deltas="usdcDeltas" :value="stableSnap.usdc_circ != null ? Number(stableSnap.usdc_circ) / 1e8 : null" suffix="亿美元" :digits="1"
-                :period="metrics.usdc_circ?.points.at(-1)?.date" tip="DefiLlama 最新全链日值，非财报季末余额或季度日均。" />
-              <MetricTile label="季度平均 USDC 流通量" :value="num(latestQ, 'usdc_circ_avg_b') == null ? null : num(latestQ, 'usdc_circ_avg_b')! * 10" suffix="亿美元" :digits="1"
-                tip="使用公司披露的单季日均，不用期末或最新一日的数值替代。" />
-              <MetricTile label="季度储备收益率" :value="num(latestQ, 'reserve_return_rate_pct')" suffix="%" :digits="1"
-                tip="Circle 财报披露的储备收益率；不同于美债报价，也不是扣除分发费用后的净收益率。" />
-            </div>
-          </section>
+            <button type="button" class="mt-3 w-fit text-xs font-medium text-accent hover:underline" @click="activeTab = 'reserve'">
+              查看多季经营表与竞争曲线 →
+            </button>
+          </article>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <GraphCard title="季度储备收入" height="240px" tip="每期取 Circle 财报单季实绩，单位亿美元。">
-              <EChart v-if="reserveRevenueOpt" :option="reserveRevenueOpt" height="240px" />
-              <p v-else class="py-4 text-sm text-text-3">暂无已核实的财报数据。</p>
-            </GraphCard>
-            <GraphCard title="USDC 流通量" height="240px" :loading="loading" :error="errorText" @retry="load"
-              tip="DefiLlama 全链日频序列。流通量同比是告警规则 y_usdc_growth 的输入（阈值 15%）。">
-              <EChart v-if="usdcOpt" :option="usdcOpt" height="240px" />
-            </GraphCard>
+          <article class="flex flex-col justify-between rounded-xl border border-border bg-card p-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs text-text-3">
+                <span>第二曲线 · 金融服务转型</span>
+                <span class="tnum">{{ latestQ?.period ?? '—' }}</span>
+              </div>
+              <p class="mt-1.5 text-base font-semibold text-text">{{ transitionState }}</p>
+              <p class="mt-1 text-sm text-text-2 tnum">
+                <span v-if="adjustedShare != null">剔除一次性后非储备占比 {{ fmtNum(adjustedShare) }}%</span>
+                <span v-if="annualizedCpnTpv != null"> · CPN 30天年化 {{ fmtNum(annualizedCpnTpv, 0) }} 亿美元</span>
+              </p>
+            </div>
+            <button type="button" class="mt-3 w-fit text-xs font-medium text-accent hover:underline" @click="activeTab = 'transition'">
+              查看第二曲线证据与待核清单 →
+            </button>
+          </article>
+        </div>
+
+        <!-- 6 张核心有值 KPI 瓦 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          <MetricTile label="CRCL 收盘价" :deltas="priceDeltas" :value="priceSeries.at(-1)?.value ?? null" suffix="美元" :digits="2" :period="priceSeries.at(-1)?.date" />
+          <MetricTile label="市值" :value="valuation.market_cap != null ? valuation.market_cap / 1e8 : null" suffix="亿美元" :digits="1" tip="Yahoo Finance 最新市值快照。" />
+          <MetricTile label="前瞻 P/E" :value="valuation.forward_pe ?? null" suffix="倍" :digits="1"
+            :deltas="valuation.trailing_pe != null ? [{ text: `TTM P/E ${fmtNum(valuation.trailing_pe, 1)}倍` }] : []"
+            tip="前瞻 P/E 基于一致预期盈利，TTM P/E 基于过去四季实现盈利（含一次性项目）；两者差不等于预期修正。" />
+          <MetricTile label="USDC 最新流通量" :deltas="usdcDeltas" :value="latestDailyAmount('usdc_circ')" suffix="亿美元" :digits="1" :period="metrics.usdc_circ?.points.at(-1)?.date" tip="DefiLlama 全链实时流通量与市占率。" />
+          <MetricTile label="季度储备收入" :value="quarterMoney('reserve_revenue_m')" suffix="亿美元" :digits="2" accent
+            :deltas="[pctChip('同比', num(latestQ, 'reserve_revenue_yoy_pct')), priorDisclosure('reserve_revenue_m', 0.01, 2, '亿')]" />
+          <MetricTile label="调整后非储备占比" :value="adjustedShare" suffix="%" :digits="2" :deltas="nonreserveDeltas"
+            tip="从其他收入和总收入中同时扣除已标注的一次性收入（如 2026Q3 ARC 预售 $181.8M）。" />
+        </div>
+
+        <!-- 论点核心：利率敏感度 & 期权估值拆解模型 -->
+        <section v-if="thesisModel" class="card-elevated rounded-xl border border-border bg-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+            <div>
+              <h2 class="font-editorial text-base font-semibold text-text">
+                估值拆解与利率敏感度测算
+                <ChartTip text="依据 CRCL 论点核心公式（当前市值 = 储备利息业务估值 + 平台化期权溢价），采用当前 USDC 规模、最近季报储备收益率与分发成本率进行情景拆解；属静态敏感度参考，不作盈利预测。" />
+              </h2>
+              <p class="text-xs text-text-3 mt-0.5 tnum">
+                基准输入：USDC {{ fmtNum(thesisModel.usdcB, 1) }} 亿美元 · 基准收益率 {{ fmtNum(thesisModel.baseYield, 2) }}% · 分发成本率 {{ fmtNum(thesisModel.distRatio, 1) }}%
+                <span v-if="thesisModel.annualOpexB != null"> · 年化营业费用 {{ fmtNum(thesisModel.annualOpexB, 2) }} 亿美元</span>
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="flex items-center gap-1 rounded-lg border border-border p-0.5" role="group" aria-label="利率情景偏移">
+                <span class="px-2 text-text-3">利率</span>
+                <button v-for="bp in [-100, -50, 0, 25, 50]" :key="bp" type="button"
+                  class="rounded px-2 py-1 tnum transition-colors"
+                  :class="rateDeltaBp === bp ? 'bg-accent-soft text-accent font-medium' : 'text-text-3 hover:text-text'"
+                  @click="rateDeltaBp = bp">{{ bp === 0 ? '当前' : (bp > 0 ? `+${bp}bp` : `${bp}bp`) }}</button>
+              </div>
+              <div class="flex items-center gap-1 rounded-lg border border-border p-0.5" role="group" aria-label="主业估值倍数">
+                <span class="px-2 text-text-3">主业倍数</span>
+                <button v-for="mx in [8, 12, 15, 20]" :key="mx" type="button"
+                  class="rounded px-2 py-1 tnum transition-colors"
+                  :class="multipleX === mx ? 'bg-accent-soft text-accent font-medium' : 'text-text-3 hover:text-text'"
+                  @click="multipleX = mx">{{ mx }}x</button>
+              </div>
+              <label v-if="thesisModel.annualOpexB != null" class="flex items-center gap-1.5 text-text-2 cursor-pointer">
+                <input v-model="deductOpex" type="checkbox" class="accent-accent"> 扣除年化 OpEx
+              </label>
+            </div>
           </div>
 
-          <section aria-labelledby="crcl-valuation">
-            <h3 id="crcl-valuation" class="text-sm font-semibold text-text mb-2">公司整体 · 估值、盈利与成本</h3>
-            <div class="grid grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-3 gap-3">
-              <MetricTile label="CRCL 收盘价" :deltas="priceDeltas" :value="priceSeries.at(-1)?.value ?? null" suffix="美元" :digits="2"
-                :period="priceSeries.at(-1)?.date" tip="日环比指较上一个交易日。" />
-              <MetricTile label="市值" :value="valuation.market_cap != null ? valuation.market_cap / 1e8 : null" suffix="亿美元" :digits="1"
-                tip="Yahoo Finance 市值快照，不一定与最近收盘价同一时点。" />
-              <MetricTile label="P/E（前瞻 − TTM）" :deltas="peDeltas" :value="peSpread" suffix="倍" :digits="1"
-                tip="Yahoo Finance 前瞻与过去 12 个月市盈率之差。一次性项目会影响 TTM，差值不单独构成盈利下滑的证据。" />
-              <MetricTile label="稀释 EPS" :value="num(latestQ, 'eps_actual')" :digits="2" suffix="美元"
-                :period="latestQ?.period == null ? null : String(latestQ.period)"
-                :deltas="[{ text: consensusEPS == null ? '一致预期未核实' : `一致预期 ${consensusEPS.toFixed(2)} 美元` }]"
-                tip="公司整体 GAAP 稀释每股收益，不是储备金业务单独 EPS。" />
-              <MetricTile label="季度总收入" :deltas="revenueDeltas" :value="quarterMoney('total_revenue_m')" suffix="亿美元" :digits="2"
-                :period="latestQ?.period == null ? null : String(latestQ.period)"
-                :tip="`含储备收入。\n\n来源：${latestQ?.source ?? '—'}`" />
-              <MetricTile label="分发与交易成本率" :value="num(latestQ, 'distribution_cost_ratio_pct')" suffix="%" :digits="2"
-                tip="季报中的分发、交易及其他成本 ÷ 总收入；不等同于支付给单个渠道的分成。" />
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 tnum">
+            <div class="rounded-xl border border-border bg-surface/60 p-3">
+              <div class="text-[11px] text-text-3">情景年化毛储备收入</div>
+              <div class="mt-1 text-lg font-bold text-text">{{ fmtNum(thesisModel.grossReserveRevB, 2) }} <span class="text-xs font-normal text-text-3">亿美元</span></div>
+              <div class="mt-0.5 text-[11px] text-text-3">收益率 {{ fmtNum(thesisModel.scenarioYield, 2) }}% · ±25bp ≈ ±{{ fmtNum(thesisModel.per25bpGrossB, 2) }} 亿</div>
             </div>
-          </section>
-          <section aria-labelledby="crcl-stablecoin-context">
-            <h3 id="crcl-stablecoin-context" class="text-sm font-semibold text-text mb-2">流通规模对照</h3>
-            <div class="grid grid-cols-1 min-[460px]:grid-cols-2 gap-3">
-              <MetricTile label="EURC 流通量" :value="stableSnap.eurc_circ != null ? Number(stableSnap.eurc_circ) / 1e8 : null" suffix="亿欧元" :digits="2"
-                :deltas="eurcDeltas" tip="卡片为 DefiLlama 最新流通量；环比比较来自最近两期可比财报。" />
-              <MetricTile label="稳定币总市值" :deltas="totalDeltas" :value="stableSnap.stablecoin_total != null ? Number(stableSnap.stablecoin_total) / 1e8 : null" suffix="亿美元" :digits="0"
-                tip="全链美元锚定稳定币市值，作为行业对照，不是 Circle 收入。" />
+            <div class="rounded-xl border border-border bg-surface/60 p-3">
+              <div class="text-[11px] text-text-3">{{ deductOpex && thesisModel.annualOpexB != null ? '扣分发与 OpEx 后年化基准' : '扣分发成本后年化净贡献' }}</div>
+              <div class="mt-1 text-lg font-bold" :class="thesisModel.annualBaseEarningsB >= 0 ? 'text-text' : 'text-down'">
+                {{ fmtNum(thesisModel.annualBaseEarningsB, 2) }} <span class="text-xs font-normal text-text-3">亿美元</span>
+              </div>
+              <div class="mt-0.5 text-[11px] text-text-3">扣分发净贡献 {{ fmtNum(thesisModel.netAfterDistB, 2) }} 亿 · ±25bp ≈ ±{{ fmtNum(thesisModel.per25bpNetB, 2) }} 亿</div>
             </div>
-          </section>
+            <div class="rounded-xl border border-border bg-surface/60 p-3">
+              <div class="text-[11px] text-text-3">储备主业估算价值 ({{ multipleX }}x)</div>
+              <div class="mt-1 text-lg font-bold text-accent">{{ fmtNum(thesisModel.reserveImpliedValueB, 1) }} <span class="text-xs font-normal text-text-3">亿美元</span></div>
+              <div class="mt-0.5 text-[11px] text-text-3">{{ thesisModel.mcapB ? `占当前市值 ${fmtNum(Math.min(100, thesisModel.reserveImpliedValueB / thesisModel.mcapB * 100), 1)}%` : '—' }}</div>
+            </div>
+            <div class="rounded-xl border border-border bg-surface/60 p-3">
+              <div class="text-[11px] text-text-3">市值隐含第二曲线期权</div>
+              <div class="mt-1 text-lg font-bold" :class="(thesisModel.optionPremiumB ?? 0) >= 0 ? 'text-warn' : 'text-up'">
+                {{ thesisModel.optionPremiumB == null ? '—' : fmtNum(thesisModel.optionPremiumB, 1) }} <span class="text-xs font-normal text-text-3">亿美元</span>
+              </div>
+              <div class="mt-0.5 text-[11px] text-text-3">
+                {{ thesisModel.optionSharePct == null ? '—' : `隐含期权占比 ${fmtNum(thesisModel.optionSharePct, 1)}%（相对 ${fmtNum(thesisModel.mcapB, 1)} 亿市值）` }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 紧凑告警汇总条 -->
+        <button
+          type="button"
+          class="w-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-left text-xs hover:border-border-hi transition-colors"
+          @click="activeTab = 'events'"
+        >
+          <span class="font-medium text-text">告警规则状态：{{ alertsHeadline }}</span>
+          <span class="text-accent">查看全部规则与里程碑 →</span>
+        </button>
+      </div>
+
+      <!-- ── TAB 2: 第一曲线 · 储备与竞争 ──────────────────────────────────── -->
+      <div v-else-if="activeTab === 'reserve'" key="reserve" class="space-y-5">
+        <!-- 多季经营拆解横向表 -->
+        <section v-if="quarters.length" class="card-elevated rounded-xl border border-border bg-card p-5 overflow-x-auto">
+          <div class="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-border-subtle">
+            <h2 class="font-editorial text-base font-semibold text-text">多季经营拆解对照</h2>
+            <span class="text-[11px] text-text-3">来源：Circle 10-Q / 业绩演示（缺失留空不填零）</span>
+          </div>
+          <table class="w-full text-xs tnum border-collapse">
+            <thead>
+              <tr class="border-b border-border text-text-3">
+                <th scope="col" class="py-2.5 pr-4 text-left font-medium">财务 / 经营指标</th>
+                <th v-for="q in quarters" :key="String(q.period)" scope="col" class="py-2.5 px-3 text-right font-semibold text-text">{{ q.period }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle">
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">总收入（亿美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'total_revenue_m') != null ? fmtNum(num(q, 'total_revenue_m')! / 100, 2) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">储备收入（亿美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right font-medium text-text">{{ num(q, 'reserve_revenue_m') != null ? fmtNum(num(q, 'reserve_revenue_m')! / 100, 2) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">季度日均 USDC（亿美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'usdc_circ_avg_b') != null ? fmtNum(num(q, 'usdc_circ_avg_b')! * 10, 1) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">披露储备收益率（%）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'reserve_return_rate_pct') != null ? fmtNum(num(q, 'reserve_return_rate_pct'), 2) + '%' : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">分发与交易成本率（%）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'distribution_cost_ratio_pct') != null ? fmtNum(num(q, 'distribution_cost_ratio_pct'), 2) + '%' : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">GAAP 营业费用 OpEx（亿美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'operating_expenses_m') != null ? fmtNum(num(q, 'operating_expenses_m')! / 100, 2) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">归母净利润（亿美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'net_income_m') != null ? fmtNum(num(q, 'net_income_m')! / 100, 2) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">GAAP 稀释 EPS（美元）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right">{{ num(q, 'eps_actual') != null ? '$' + fmtNum(num(q, 'eps_actual'), 2) : '—' }}</td></tr>
+              <tr class="hover:bg-hover-wash transition-colors"><td class="py-2.5 pr-4 text-text-2">调整后非储备收入占比（%）</td><td v-for="q in quarters" :key="String(q.period)" class="py-2.5 px-3 text-right font-medium text-accent">{{ num(q, 'adjusted_nonreserve_share_pct') != null ? fmtNum(num(q, 'adjusted_nonreserve_share_pct'), 2) + '%' : '—' }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <GraphCard title="USDC 流通量与市占率" tip="左轴 USDC 全链流通量（亿美元），右轴 USDC 占稳定币总盘份额（%）。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="usdcShareOpt" :option="usdcShareOpt" group="crcl-d" height="290px" />
+          </GraphCard>
+          <GraphCard title="双寡头竞争：USDC vs USDT vs 总盘" tip="DefiLlama 全链日频流通量对照（亿美元）。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="competitionOpt" :option="competitionOpt" group="crcl-d" height="290px" />
+          </GraphCard>
+          <GraphCard title="短端美债收益率（3M / 6M / 1Y）" tip="储备利息收益率核心外部锚，来自美国财政部日频 CSV。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="treasuryOpt" :option="treasuryOpt" group="crcl-d" height="280px" />
+          </GraphCard>
+          <GraphCard title="CRCL 股价 vs BTC 加密周期水位" tip="左轴 CRCL 收盘价，右轴 BTC-USD 现货水位，观测风险偏好共振。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="crclBtcOpt" :option="crclBtcOpt" group="crcl-d" height="280px" />
+          </GraphCard>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 min-[1440px]:grid-cols-3 gap-4 mt-4">
-          <GraphCard title="CRCL 收盘价" height="280px" :loading="loading" :error="errorText" @retry="load"
-            :tip="`IPO 以来日线收盘价。\n\n取数：AKShare stock_us_daily('CRCL')（主源）→ yfinance history（备用源），日频。`">
-            <EChart v-if="priceOpt" :option="priceOpt" height="280px" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <MetricTile label="季度平均 USDC 流通量" :value="num(latestQ, 'usdc_circ_avg_b') == null ? null : num(latestQ, 'usdc_circ_avg_b')! * 10" suffix="亿美元" :digits="1" :deltas="[priorDisclosure('usdc_circ_avg_b', 10, 1, '亿')]" />
+          <MetricTile label="EURC 流通量" :value="stableSnap.eurc_circ != null ? Number(stableSnap.eurc_circ) / 1e8 : null" suffix="亿欧元" :digits="2" />
+          <MetricTile label="分发与交易成本率" :value="num(latestQ, 'distribution_cost_ratio_pct')" suffix="%" :digits="2" :deltas="[priorDisclosure('distribution_cost_ratio_pct', 1, 2, '%')]" />
+        </div>
+      </div>
+
+      <!-- ── TAB 3: 第二曲线 · 金融服务转型 ──────────────────────────────────── -->
+      <div v-else-if="activeTab === 'transition'" key="transition" class="space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+          <MetricTile label="其他收入（剔除一次性）" :value="adjustedOtherIncome" suffix="亿美元" :digits="3" accent tip="扣除已标注一次性项目后的其他收入，仍不等同经常性服务收入。" />
+          <MetricTile label="订阅与服务收入" :value="subscriptionRevenueWan" suffix="万美元" :digits="1" :deltas="[priorDisclosure('subscription_services_revenue_m', 100, 1, '万')]" tip="10-Q 附注分项，含集成等按交付确认收入。" />
+          <MetricTile label="交易收入" :value="transactionRevenueWan" suffix="万美元" :digits="1" :deltas="[priorDisclosure('transaction_revenue_m', 100, 1, '万')]" tip="10-Q 附注分项。" />
+          <MetricTile label="CPN 30天年化支付量" :value="annualizedCpnTpv" suffix="亿美元" :digits="0" :deltas="[priorDisclosure('cpn_tpv_annualized_b', 10, 0, '亿')]" tip="季末前 30 天年化，非当季实际总额。" />
+          <MetricTile label="CPN 累计登记机构" :value="num(latestQ, 'cpn_institutions')" suffix="家" :digits="0" :deltas="cpnInstDeltas" tip="累计登记机构数不等同活跃付费机构。" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <GraphCard title="Arc 主网：DeFi TVL 与稳定币市值" tip="DefiLlama 链上观测，两者有交集不相加。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="arcSizeOpt" :option="arcSizeOpt" group="arc-d" height="270px" />
           </GraphCard>
-          <GraphCard title="短端美债收益率（储备收入）" height="280px" :loading="loading" :error="errorText" @retry="load"
-            tip="短端收益率影响储备利息。实际影响还取决于 USDC 流通量、资产组合和分发成本。来源：美国财政部。">
-            <EChart v-if="treasuryOpt" :option="treasuryOpt" height="280px" />
-          </GraphCard>
-          <GraphCard title="稳定币总市值（行业水位）" height="280px" :loading="loading" :error="errorText" @retry="load"
-            class="lg:col-span-2 min-[1440px]:col-span-1"
-            tip="全链美元锚定稳定币总市值；包含 USDC，不能与 USDC 流通量相加。来源：DefiLlama，日频。">
-            <EChart v-if="totalOpt" :option="totalOpt" height="280px" />
+          <GraphCard title="Arc 主网：DEX 日成交量" tip="按完整 UTC 自然日统计的链上 DEX 成交额。" :loading="loading" :error="errorText" @retry="load">
+            <EChart v-if="arcDexOpt" :option="arcDexOpt" group="arc-d" height="270px" />
           </GraphCard>
         </div>
-        <details v-if="reserveEvents.length" class="rounded-xl border border-border bg-card px-4">
-          <summary class="py-3 text-sm font-medium text-text-2 cursor-pointer">财报与利率事件 · {{ reserveEvents.length }} 条</summary>
-          <ul class="divide-y divide-border pb-2 text-sm">
-            <li v-for="ev in reserveEvents" :key="`${ev.date}:${ev.title}`" class="py-2">
-              <div class="flex flex-wrap gap-x-3 gap-y-1"><time class="text-text-3 tabular-nums" :datetime="ev.date">{{ ev.date }}</time><span class="font-medium text-text">{{ ev.title }}</span><span class="text-text-3">{{ ev.status }}</span></div>
-              <p class="mt-1 text-xs leading-relaxed text-text-3">{{ ev.detail }}</p>
-              <a v-if="ev.source.startsWith('https://')" :href="ev.source" target="_blank" rel="noopener noreferrer" class="text-xs text-accent underline">来源原文 ↗</a>
-              <p v-else-if="ev.source" class="mt-1 text-xs text-text-3">来源：{{ ev.source }}</p>
+
+        <!-- Arc 官方快照 & RWA 样本 -->
+        <div v-if="arcDisclosure || arcRwa" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div v-if="arcDisclosure" class="rounded-xl border border-border bg-card p-4">
+            <div class="flex items-baseline justify-between gap-2 mb-2">
+              <h3 class="text-sm font-semibold text-text">Arc 官方披露快照 · {{ arcDisclosure.as_of }}</h3>
+              <a v-if="arcDisclosure.source.startsWith('https://')" :href="arcDisclosure.source" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline">业绩演示 ↗</a>
+            </div>
+            <dl class="grid grid-cols-3 gap-3 text-xs tnum">
+              <div><dt class="text-text-3">链上资产</dt><dd class="mt-0.5 text-sm font-semibold">{{ arcDisclosure.assets_b != null ? fmtNum(arcDisclosure.assets_b * 10, 1) + ' 亿美元' : '—' }}</dd></div>
+              <div><dt class="text-text-3">USDC 交易量</dt><dd class="mt-0.5 text-sm font-semibold">{{ arcDisclosure.usdc_volume_min_b != null ? arcDisclosure.usdc_volume_min_b * 10 + '+ 亿美元' : '—' }}</dd></div>
+              <div><dt class="text-text-3">日交易笔数</dt><dd class="mt-0.5 text-sm font-semibold">{{ arcDisclosure.daily_transactions_approx != null ? '约 ' + arcDisclosure.daily_transactions_approx.toLocaleString('zh-CN') : '—' }}</dd></div>
+            </dl>
+          </div>
+          <div v-if="arcRwa" class="rounded-xl border border-border bg-card p-4 flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-text">Arc 非稳定币 RWA（{{ arcRwa.scope === 'provider_sample' ? '数据商样本' : '已核合约' }}）</h3>
+              <p class="mt-1 text-xs text-text-3">{{ arcRwa.as_of }} · {{ arcRwa.coverage }}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xl font-bold text-text tnum">{{ fmtNum(arcRwa.balance_m * 100, 1) }} <span class="text-xs font-normal text-text-3">万美元</span></div>
+              <a v-if="arcRwa.source.startsWith('https://')" :href="arcRwa.source" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline">来源 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 机构进展证据 -->
+        <section v-if="institutionEvidence.length" class="card-elevated rounded-xl border border-border bg-card p-5">
+          <div class="flex items-baseline justify-between gap-2 pb-3 mb-2 border-b border-border-subtle">
+            <h2 class="font-editorial text-base font-semibold text-text">机构商用与试点进展</h2>
+            <a v-if="filingBreakdownSource" :href="filingBreakdownSource" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline">10-Q 收入拆解附注 ↗</a>
+          </div>
+          <ul class="divide-y divide-border-subtle">
+            <li v-for="row in institutionEvidence" :key="`${row.institution}:${row.as_of}:${row.product}`" class="py-3 grid gap-1.5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-4">
+              <div>
+                <div class="text-sm font-semibold text-text">{{ row.institution }} <span class="ml-1 text-xs font-normal text-text-3">{{ row.product }}</span></div>
+                <div class="mt-0.5 text-xs text-text-3 tnum">{{ row.stage }} · {{ row.as_of }}</div>
+              </div>
+              <div class="text-xs leading-relaxed text-text-2">
+                {{ row.evidence }}
+                <a v-if="row.source.startsWith('https://')" :href="row.source" target="_blank" rel="noopener noreferrer" class="ml-1 whitespace-nowrap text-accent underline">{{ row.source_label }} ↗</a>
+              </div>
             </li>
           </ul>
-        </details>
-      </section>
-
-      <section id="crcl-transition" tabindex="-1" aria-labelledby="crcl-transition-title" class="scroll-mt-20 mb-8">
-        <header class="flex flex-wrap items-start justify-between gap-x-3 border-b border-border pb-3 mb-5">
-          <div>
-            <h2 id="crcl-transition-title" class="text-lg font-bold text-text">第二曲线 · 金融服务转型</h2>
-            <p class="mt-1 text-sm text-text-3">先看收入兑现，再看支付量、链上资产和机构有没有持续使用。</p>
-          </div>
-          <a href="#crcl-curves" class="inline-flex min-h-11 items-center text-xs text-accent underline underline-offset-2">返回业务目录</a>
-        </header>
-        <section aria-labelledby="crcl-monetization" class="mb-6">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-            <h3 id="crcl-monetization" class="text-sm font-semibold text-text">收入兑现</h3>
-            <span v-if="latestQ" class="text-xs text-text-3">财报 · {{ latestQ.period }}</span>
-          </div>
-          <div class="grid grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-4 gap-3">
-            <MetricTile label="其他收入（披露）" :value="quarterMoney('other_revenue_m')" suffix="亿美元" :digits="2"
-              :deltas="nonreserveDeltas" tip="Circle 财报直接列出的其他收入，不含储备收入，可能包含代币预售等一次性收入。卡片上的披露占比以财报原始总收入为分母。" />
-            <MetricTile label="其他收入（剔除已知一次性）" :value="adjustedOtherIncome" suffix="亿美元" :digits="3" accent
-              tip="从财报的其他收入里扣掉已确认并标注的一次性项目。剩下的钱仍可能包含不能重复的收入，不等于经常性服务收入，也不是利润。" />
-            <MetricTile label="剔除已知一次性后的非储备收入占比" :value="adjustedShare" suffix="%" :digits="2"
-              :tip="adjustedShareTip" />
-            <MetricTile label="已披露经常性服务收入" :value="quarterMoney('recurring_service_revenue_m')" suffix="亿美元" :digits="3"
-              :deltas="quarterMoney('recurring_service_revenue_m') == null ? [{ text: '公司未单独披露' }] : []"
-              tip="只显示 Circle 当期单独披露的经常性服务收入。显示「—」是没有单独披露，不是零；不能用扣掉一次性项目后的其他收入代填。" />
-          </div>
-          <div class="mt-4 mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h4 class="text-xs font-semibold text-text-2">财报附注 · 其他收入明细</h4>
-            <a v-if="filingBreakdownSource" :href="filingBreakdownSource" target="_blank" rel="noopener noreferrer"
-              class="text-xs text-accent underline underline-offset-2">其他收入拆分原表 ↗</a>
-          </div>
-          <div class="grid grid-cols-1 min-[460px]:grid-cols-2 gap-3">
-            <MetricTile label="订阅与服务收入" :value="subscriptionRevenueWan" suffix="万美元" :digits="1"
-              :deltas="subscriptionRevenueWan == null ? [{ text: '暂无当季附注数据' }] : []"
-              tip="Circle 财报附注的单季科目。除订阅、维护等收入，还可包含交付时确认的集成收入，不能当作经常性服务收入。" />
-            <MetricTile label="交易收入" :value="transactionRevenueWan" suffix="万美元" :digits="1"
-              :deltas="transactionRevenueWan == null ? [{ text: '暂无当季附注数据' }] : []"
-              tip="Circle 财报附注的单季科目，包括赎回、跨链等活动产生的收入，不是 CPN 单独披露的手续费。" />
-          </div>
         </section>
 
-        <section aria-labelledby="crcl-payments" class="mb-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h3 id="crcl-payments" class="text-sm font-semibold text-text">机构支付与复用</h3>
-          <span v-if="latestQ" class="text-xs text-text-3">{{ latestQ.period }} 披露</span>
-        </div>
-        <div class="grid grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
-          <MetricTile label="CPN 年化支付量" :value="annualizedCpnTpv" suffix="亿美元" :digits="0"
-            :deltas="[{ text: '季末前 30 天年化' }]"
-            tip="将季末前 30 天 CPN 支付量折算为年率，不是本季实际支付量，也不代表全部 USDC 的链上转账量。" />
-          <MetricTile label="CPN 累计登记机构" :deltas="cpnInstDeltas" :value="num(latestQ, 'cpn_institutions')" suffix="家" :digits="0"
-            tip="财报披露的累计登记机构数，不等于有生产交易或已付费的机构数。" />
-          <MetricTile label="CPN 季度实际支付量" :value="num(latestQ, 'cpn_quarter_tpv_b') == null ? null : num(latestQ, 'cpn_quarter_tpv_b')! * 10" suffix="亿美元" :digits="2"
-            :deltas="num(latestQ, 'cpn_quarter_tpv_b') == null ? [{ text: '未披露整季实绩' }] : []"
-            tip="同一完整财季内的实际支付量。不能用季末 30 天年化数字倒推。" />
-          <MetricTile label="Circle Mint 活跃企业（90 天）" :value="num(latestQ, 'mint_active_enterprises_90d')" suffix="家" :digits="0"
-            :deltas="num(latestQ, 'mint_active_enterprises_90d') == null ? [{ text: '无可核实的披露' }] : []"
-            tip="去重的企业主体，有实际生产活动；不用钱包地址数、报名数或合作公告估算。" />
-        </div>
-        <p v-if="b2bPayments" class="mb-3 text-xs text-text-3">
-          B2B 贸易与商户结算占已分类样本 {{ fmtNum(b2bPayments.verified_b2b_m / b2bPayments.classified_payments_m * 100, 1) }}% · {{ b2bPayments.period }} · {{ b2bPayments.coverage }}。
-          <a v-if="b2bPayments.source.startsWith('https://')" :href="b2bPayments.source" target="_blank" rel="noopener noreferrer" class="text-accent underline">支付样本口径 ↗</a>
-        </p>
-        <p v-else class="mb-3 text-xs text-text-3">Circle 未披露同口径的 B2B 贸易与商户结算占比。全部 USDC 链上转账不能作为 CPN 商业结算量的分母。</p>
-        <ul v-if="institutionEvidence.length" class="divide-y divide-border rounded-xl border border-border bg-card px-4">
-          <li v-for="row in institutionEvidence" :key="`${row.institution}:${row.as_of}:${row.product}`" class="py-3 grid gap-1.5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-4">
-            <div>
-              <div class="text-sm font-semibold text-text">{{ row.institution }} <span class="ml-1 text-xs font-medium text-text-3">{{ row.product }}</span></div>
-              <div class="mt-1 text-xs text-text-3">{{ row.stage }} · {{ row.as_of }}</div>
-            </div>
-            <div class="min-w-0 text-xs leading-relaxed text-text-2">
-              {{ row.evidence }}
-              <a v-if="row.source.startsWith('https://')" :href="row.source" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap text-accent underline underline-offset-2">{{ row.source_label }} ↗</a>
-            </div>
-          </li>
-        </ul>
+        <!-- 待披露追踪清单（替代空大卡） -->
+        <section v-if="pendingDisclosures.length" class="card-elevated rounded-xl border border-border bg-card p-5">
+          <h2 class="font-editorial text-base font-semibold text-text pb-3 mb-2 border-b border-border-subtle">第二曲线待披露核验清单</h2>
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-border text-text-3 text-left">
+                <th class="py-2 pr-4 font-medium">追踪指标</th>
+                <th class="py-2 pr-4 font-medium">当前状态</th>
+                <th class="py-2 font-medium">下一季核验条件</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle">
+              <tr v-for="item in pendingDisclosures" :key="item.name" class="hover:bg-hover-wash transition-colors">
+                <td class="py-2.5 pr-4 font-medium text-text whitespace-nowrap">{{ item.name }}</td>
+                <td class="py-2.5 pr-4 text-text-3">{{ item.status }}</td>
+                <td class="py-2.5 text-text-2">{{ item.nextCheck }}</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
+      </div>
 
-        <section aria-labelledby="crcl-arc" class="mb-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h3 id="crcl-arc" class="text-sm font-semibold text-text">Arc · 手续费与资产沉淀</h3>
-          <a href="https://explorer.arc.io/" target="_blank" rel="noopener noreferrer" class="text-xs text-accent underline underline-offset-2">Arc 主网浏览器 ↗</a>
-        </div>
-        <div class="grid grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-3 gap-3 mb-3">
-          <MetricTile label="Arc 月度网络手续费" :value="arcGas?.network_fees_usdc ?? null" suffix="USDC" :digits="2"
-            :deltas="[{ text: arcGas ? `${arcGas.month} · UTC 完整月` : '2026-10 起 · 精确月合计待核验' }]"
-            tip="主网交易实际支付的 gas 合计；手续费以 USDC 计价但不销毁，不包含 DeFi 应用自身的费用。" />
-          <MetricTile label="Circle 可确认收到的链上手续费" :value="arcGas?.circle_fees_usdc ?? null" suffix="USDC" :digits="2"
-            :deltas="[{ text: arcGas?.circle_fees_usdc == null ? '接收方归属未核实' : `${arcGas.month} · 不是财报收入` }]"
-            tip="只累计可证实由 Circle 控制的手续费接收地址，不把验证者所得或全网手续费归给 Circle。" />
-          <MetricTile :label="arcRwa?.scope === 'provider_sample' ? 'Arc 非稳定币 RWA（数据商样本）' : 'Arc 非稳定币 RWA 余额'"
-            :value="arcRwa == null ? null : arcRwa.balance_m * 100" suffix="万美元" :digits="1"
-            :deltas="[{ text: arcRwa ? `${arcRwa.as_of} · ${arcRwa.coverage}` : '暂无核实合约的同口径余额' }]"
-            :tip="arcRwa?.scope === 'provider_sample'
-              ? '只显示 DefiLlama 在 Arc 上已覆盖的非稳定币资产的链上 AUM，不是全链 RWA 余额，也不是 DeFi 锁仓量。'
-              : '核对过发行方合约和估值的非稳定币代币化资产；不含 USDC、EURC、BTC 映射资产及重复包装。'" />
-        </div>
-        <p v-if="arcGasReference" class="mb-3 rounded-lg border border-border px-3 py-2 text-xs leading-relaxed text-text-3">
-          {{ arcGasReference.month }} 参考：公开日均 {{ arcGasReference.average_daily_usdc.toLocaleString('zh-CN') }} USDC，
-          按 {{ arcGasReference.days_covered }} 天折算约 {{ fmtNum(arcGasReference.average_daily_usdc * arcGasReference.days_covered / 1e4) }} 万 USDC。
-          日均已取整，不作为精确月额。
-          <a v-if="arcGasReference.source.startsWith('https://')" :href="arcGasReference.source" target="_blank" rel="noopener noreferrer"
-            class="text-accent underline underline-offset-2">Bitquery 手续费原图 ↗</a>
-        </p>
-        <p v-if="arcGas?.source || arcRwa?.source" class="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-xs text-text-3">
-          <a v-if="arcGas?.source.startsWith('https://')" :href="arcGas.source" target="_blank" rel="noopener noreferrer" class="text-accent underline">Arc 手续费数据 ↗</a>
-          <a v-if="arcRwa?.source.startsWith('https://')" :href="arcRwa.source" target="_blank" rel="noopener noreferrer" class="text-accent underline">Arc RWA 资产来源 ↗</a>
-        </p>
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-          <h4 class="text-xs font-semibold text-text-2">链上活动参考 · 不代表收入</h4>
-          <a href="https://defillama.com/chain/arc" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline">DefiLlama Arc 数据 ↗</a>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
-          <MetricTile v-for="card in arcCards" :key="card.key" :label="card.label" :value="arcValue(card.key)" suffix="亿美元" :digits="2"
-            :deltas="[{ text: arcPoint(card.key)?.date ?? '暂无观测' }]" :tip="card.tip" />
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-3">
-          <GraphCard title="Arc 资产规模" height="240px" tip="两条曲线反映不同口径，有交集，不能相加。">
-            <EChart v-if="arcSizeOpt" :option="arcSizeOpt" height="240px" />
-            <p v-else class="py-4 text-xs text-text-3">暂无公开历史。</p>
-          </GraphCard>
-          <GraphCard title="Arc 交易活跃度 · DEX 日成交量" height="240px">
-            <EChart v-if="arcDexOpt" :option="arcDexOpt" height="240px" />
-            <p v-else class="py-4 text-xs text-text-3">暂无公开历史。</p>
-          </GraphCard>
-        </div>
-        <div v-if="arcDisclosure" class="rounded-2xl border border-border bg-card p-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h4 class="text-sm font-medium text-text">Arc 官方披露 · {{ arcDisclosure.as_of }}</h4>
-            <a v-if="arcDisclosure.source.startsWith('https://')" :href="arcDisclosure.source" target="_blank" rel="noopener noreferrer"
-              class="text-xs text-accent hover:underline">Circle 业绩演示 · Arc 主网 ↗</a>
-          </div>
-          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-            <div><dt class="text-xs text-text-3">链上资产（非 TVL）</dt><dd class="text-sm font-semibold">{{ arcDisclosure.assets_b == null ? '—' : `${fmtNum(arcDisclosure.assets_b * 10, 1)} 亿美元` }}</dd></div>
-            <div><dt class="text-xs text-text-3">上线以来 USDC 交易量</dt><dd class="text-sm font-semibold">{{ arcDisclosure.usdc_volume_min_b == null ? '—' : `${arcDisclosure.usdc_volume_min_b * 10}+ 亿美元` }}</dd></div>
-            <div><dt class="text-xs text-text-3">日交易笔数</dt><dd class="text-sm font-semibold">{{ arcDisclosure.daily_transactions_approx == null ? '—' : `约 ${arcDisclosure.daily_transactions_approx.toLocaleString('zh-CN')} 笔` }}</dd></div>
-          </dl>
-        </div>
-        </section>
-
-        <GraphCard title="监管与商用里程碑" height="0px" :loading="loading" :error="errorText" @retry="load">
-          <p class="text-xs leading-relaxed text-text-3 mb-3">发行资格、信托银行牌照、经合作行清算、直接接入美联储支付系统分别核对；获批不等于已经商用。更新于 {{ eventsUpdatedAt ?? '—' }}。</p>
-          <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-5">
-            <section v-for="group in eventGroups" :key="group.title" class="min-w-0 space-y-2">
-              <h4 class="text-xs font-semibold text-text-2">{{ group.title }}</h4>
-              <div v-for="ev in group.items" :key="`${ev.date}:${ev.title}`"
-                class="flex flex-col sm:flex-row gap-2 sm:gap-3 px-3.5 py-3 rounded-xl border border-border bg-surface/60">
-                <div class="flex items-center gap-2 sm:block shrink-0 sm:w-[86px] pt-0.5">
-                  <time class="block text-xs font-semibold text-text tabular-nums" :datetime="ev.date">{{ ev.date }}</time>
-                  <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px]" :class="CATEGORY_CLS[ev.category] ?? 'bg-slate-500/15 text-slate-400'">{{ ev.category }}</span>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[13px] font-medium text-text">
-                    {{ ev.title }}
-                    <span class="ml-2 text-xs" :class="EVENT_STATUS_CLS[ev.status] ?? 'text-text-3'">{{ ev.status }}</span>
-                  </div>
-                  <div class="text-xs text-text-3 mt-1 leading-relaxed">{{ ev.detail }}</div>
-                  <a v-if="ev.source.startsWith('https://')" :href="ev.source" target="_blank" rel="noopener noreferrer"
-                    class="inline-block mt-1 text-xs text-accent underline underline-offset-2" :aria-label="`来源原文：${ev.title}`">来源原文 ↗</a>
-                  <div v-else class="text-xs text-text-3 mt-1 break-words">来源：{{ ev.source }}</div>
-                </div>
-              </div>
-              <button v-if="group.title === '最近进展' && pastEvents.length > 5" type="button"
-                class="min-h-11 px-2 text-xs text-accent hover:underline" :aria-expanded="eventsExpanded" @click="eventsExpanded = !eventsExpanded">
-                {{ eventsExpanded ? '收起早期事件' : `查看其余 ${pastEvents.length - 5} 条事件` }}
-              </button>
-            </section>
-          </div>
-        </GraphCard>
-      </section>
-
-      <!-- 两条曲线共用的组合告警不归为某一条曲线的实绩。 -->
-      <div class="mb-5">
-        <GraphCard :title="`告警规则状态 · ${triggeredRules.length} 条触发`" height="0px" :loading="loading" :error="errorText" @retry="load"
-          tip="每次更新后按同一套阈值评估；数据不足不等于正常。">
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,192px),1fr))] items-start gap-3">
+      <!-- ── TAB 4: 里程碑、告警与日志 ──────────────────────────────────── -->
+      <div v-else key="events" class="space-y-5">
+        <section class="card-elevated rounded-xl border border-border bg-card p-5">
+          <h2 class="font-editorial text-base font-semibold text-text pb-3 mb-3 border-b border-border-subtle">告警规则状态 · {{ triggeredRules.length }} 条触发</h2>
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-3">
             <div v-for="r in rules" :key="r.rule"
-              class="px-3.5 py-3 rounded-xl border bg-surface/60 flex flex-col gap-1.5"
-              :class="[LEVEL_STYLE[r.level]?.ring ?? 'border-border', r.status === 'triggered' ? 'ring-1 ring-inset ring-red-500/40' : '']">
+              class="px-3.5 py-3 rounded-xl border bg-surface/70 flex flex-col gap-1.5"
+              :class="LEVEL_STYLE[r.level]?.ring ?? 'border-border'">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium" :class="LEVEL_STYLE[r.level]?.badge ?? 'bg-slate-500/15 text-slate-400'">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium" :class="LEVEL_STYLE[r.level]?.badge ?? 'bg-card text-text-3'">
                   {{ LEVEL_STYLE[r.level]?.label ?? r.level }}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium" :class="STATUS_LABEL[r.status]?.cls ?? 'bg-slate-500/20 text-slate-400'">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium" :class="r.status === 'triggered' ? LEVEL_STYLE[r.level]?.badge : STATUS_LABEL[r.status]?.cls">
                   {{ STATUS_LABEL[r.status]?.text ?? r.status }}
                 </span>
               </div>
               <div class="text-xs font-medium text-text leading-snug">{{ r.description }}</div>
               <div class="text-[11px] text-text-3 leading-snug">{{ r.message || '—' }}</div>
-              <div class="text-[10px] text-text-4 mt-auto pt-1">{{ fmtTs(r.ts) }} · {{ r.rule }}</div>
+              <div class="text-[10px] text-text-4 mt-auto pt-1 tnum">{{ fmtTs(r.ts) }}</div>
             </div>
           </div>
-        </GraphCard>
-      </div>
+        </section>
 
-      <!-- 采集与告警日志（默认折叠） -->
-      <section class="bg-card border border-border rounded-2xl p-5">
-        <button class="w-full flex items-center justify-between gap-2 text-left" @click="logsOpen = !logsOpen"
-          :aria-expanded="logsOpen">
-          <h3 class="text-sm font-semibold text-text">
-            采集与告警日志
-            <span class="text-text-3 text-xs font-normal ml-2">
-              {{ logs.length }} 条 · 最近 {{ logs.length ? fmtTs(logs[0].ts) : '—' }}
-            </span>
-          </h3>
-          <span class="text-text-3 text-xs shrink-0">{{ logsOpen ? '收起 ▲' : '展开 ▼' }}</span>
-        </button>
-        <div v-if="logsOpen" class="mt-3 overflow-x-auto">
-          <table class="w-full text-xs tabular-nums">
-            <thead>
-              <tr class="text-left text-text-3 border-b border-border">
-                <th class="py-1.5 pr-3 font-medium">时间 (UTC)</th>
-                <th class="py-1.5 pr-3 font-medium">来源</th>
-                <th class="py-1.5 pr-3 font-medium">状态</th>
-                <th class="py-1.5 pr-3 font-medium">信息</th>
-                <th class="py-1.5 font-medium text-right">耗时</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(l, i) in logs" :key="i" class="border-b border-border/40 last:border-0">
-                <td class="py-1.5 pr-3 text-text-3 whitespace-nowrap">{{ fmtTs(l.ts) }}</td>
-                <td class="py-1.5 pr-3 text-text-2 font-mono text-[11px]">{{ l.source }}</td>
-                <td class="py-1.5 pr-3">
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium"
-                    :class="l.status === 'ok' ? 'bg-up-soft text-up'
-                      : l.status === 'error' ? 'bg-red-500/15 text-red-300'
-                      : l.status === 'alert' ? 'bg-amber-500/15 text-warn'
-                      : 'bg-slate-500/15 text-slate-400'">{{ l.status }}</span>
-                </td>
-                <td class="py-1.5 pr-3 text-text-2 max-w-[420px] truncate" :title="l.message">{{ l.message }}</td>
-                <td class="py-1.5 text-right text-text-3">{{ l.duration_ms >= 0 ? l.duration_ms + 'ms' : '' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section class="card-elevated rounded-xl border border-border bg-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border-subtle">
+            <div>
+              <h2 class="font-editorial text-base font-semibold text-text">监管、商用与财报里程碑</h2>
+              <p class="text-[11px] text-text-3">更新于 {{ eventsUpdatedAt ?? '—' }}</p>
+            </div>
+            <div class="flex items-center rounded-lg border border-border p-0.5 text-[11px]" role="group" aria-label="事件分类过滤">
+              <button v-for="[k, lbl] in ([['all','全部'], ['regulatory','监管'], ['commercial','商用与合作'], ['macro','财报与宏观']] as const)" :key="k" type="button"
+                class="rounded px-2.5 py-1 transition-colors" :class="eventFilter === k ? 'bg-accent-soft text-accent font-medium' : 'text-text-3 hover:text-text'"
+                @click="eventFilter = k">{{ lbl }}</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div v-for="ev in visibleEvents" :key="`${ev.date}:${ev.title}`"
+              class="flex gap-3 px-3.5 py-3 rounded-xl border border-border bg-surface/60">
+              <div class="shrink-0 w-[82px]">
+                <time class="block text-xs font-semibold text-text tnum" :datetime="ev.date">{{ ev.date }}</time>
+                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px]" :class="CATEGORY_CLS[ev.category] ?? 'bg-card text-text-3 border border-border'">{{ ev.category }}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[13px] font-medium text-text">
+                  {{ ev.title }}
+                  <span class="ml-1.5 text-xs" :class="EVENT_STATUS_CLS[ev.status] ?? 'text-text-3'">{{ ev.status }}</span>
+                </div>
+                <div class="text-xs text-text-3 mt-1 leading-relaxed">{{ ev.detail }}</div>
+                <a v-if="ev.source.startsWith('https://')" :href="ev.source" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs text-accent underline">来源 ↗</a>
+              </div>
+            </div>
+          </div>
+          <button v-if="filteredEvents.length > 12" type="button" class="text-xs text-accent hover:underline" @click="eventsExpanded = !eventsExpanded">
+            {{ eventsExpanded ? '收起早期事件' : `查看全部 ${filteredEvents.length} 条事件` }}
+          </button>
+        </section>
 
-      <div class="text-[10px] text-text-4 mt-4 leading-relaxed">
-        数据源：Circle 财报与公告 · DefiLlama（稳定币与 Arc）· 美国财政部 · AKShare / Yahoo Finance。
+        <section class="card-elevated bg-card border border-border rounded-xl p-5">
+          <button class="w-full flex items-center justify-between gap-2 text-left" @click="logsOpen = !logsOpen" :aria-expanded="logsOpen">
+            <h3 class="text-sm font-semibold text-text">
+              采集与告警日志
+              <span class="text-text-3 text-xs font-normal ml-2">{{ logs.length }} 条 · 最近 {{ logs.length ? fmtTs(logs[0].ts) : '—' }}</span>
+            </h3>
+            <span class="text-text-3 text-xs shrink-0">{{ logsOpen ? '收起 ▲' : '展开 ▼' }}</span>
+          </button>
+          <div v-if="logsOpen" class="mt-3 overflow-x-auto">
+            <table class="w-full text-xs tnum">
+              <thead>
+                <tr class="text-left text-text-3 border-b border-border">
+                  <th class="py-1.5 pr-3 font-medium">时间 (UTC)</th><th class="py-1.5 pr-3 font-medium">来源</th>
+                  <th class="py-1.5 pr-3 font-medium">状态</th><th class="py-1.5 pr-3 font-medium">信息</th>
+                  <th class="py-1.5 font-medium text-right">耗时</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(l, i) in logs" :key="i" class="border-b border-border-subtle last:border-0 hover:bg-hover-wash transition-colors">
+                  <td class="py-2 pr-3 text-text-3 whitespace-nowrap">{{ fmtTs(l.ts) }}</td>
+                  <td class="py-2 pr-3 text-text-2 font-mono text-[11px]">{{ l.source }}</td>
+                  <td class="py-2 pr-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-medium" :class="l.status === 'ok' ? 'bg-up-soft text-up' : l.status === 'error' ? 'bg-down-soft text-down' : 'bg-warn-soft text-warn'">{{ l.status }}</span></td>
+                  <td class="py-2 pr-3 text-text-2 max-w-[420px] truncate" :title="l.message">{{ l.message }}</td>
+                  <td class="py-2 text-right text-text-3">{{ l.duration_ms >= 0 ? l.duration_ms + 'ms' : '' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
+      </Transition>
     </PageState>
   </div>
 </template>

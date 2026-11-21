@@ -52,7 +52,7 @@ def test_signals_in_range():
     resp = client.get("/api/v1/signals")
     assert resp.status_code == 200
     s = resp.json()
-    assert s["macro_score"]["version"] == "macro-expansion-v1"
+    assert s["macro_score"]["version"] == "macro-expansion-v3"
     assert s["macro_score"]["score"] is None or 0 <= s["macro_score"]["score"] <= 100
     assert "composite_score" not in s
 

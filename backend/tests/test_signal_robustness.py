@@ -213,7 +213,7 @@ def test_missing_phase_is_excluded_and_macro_score_is_versioned(tmp_path):
 
     assert "score" not in sig["merrill"]
     assert "composite_score" not in sig
-    assert sig["macro_score"]["version"] == "macro-expansion-v1"
+    assert sig["macro_score"]["version"] == "macro-expansion-v3"
     assert sig["macro_score"]["score"] is not None
     assert 0 <= sig["macro_score"]["score"] <= 100
 
@@ -381,6 +381,15 @@ def test_one_deleveraging_sector_does_not_own_the_verdict(tmp_path):
     )
     assert last["overall_phase"] == "leveraging_boom"
     assert last["net_change"] == pytest.approx(10.0)      # −2 + 6 + 6 pp of GDP
+
+
+def test_debt_missing_same_quarter_is_not_four_rows_back(tmp_path):
+    path = _debt_db(tmp_path, [(2023, 5.), (2024, 5.)])
+    with sqlite3.connect(path) as conn:
+        conn.execute("DELETE FROM leverage WHERE date LIKE '2023-01%'")
+    last = classify_debt(path).iloc[-1]
+    assert pd.isna(last["net_change"]) and pd.isna(last["hh_change"])
+    assert last["overall_phase"] == last["household_phase"] == INSUFFICIENT
 
 
 def test_debt_bearish_branch_is_reachable_below_trend_growth(tmp_path):

@@ -54,3 +54,32 @@
 [施耐德Lead Times Guide](https://www.se.com/us/en/download/document/Monthly_Lead/)会更新版本，2026-11-17页面显示2026-11-03的November 2026版。下载原表后记录版本/产品行/地区/交期定义，不沿用旧搜索摘要。产品发布稿的“更快制造/调试”不是客户当前排队周数；集团订单、积压、数据中心容量也不能替代开关/变压器实际排期。把核实结果和缺口写进power.evidence/watch；不要求每次都有固定数量或固定频率的数据点。
 
 本轮已读到官方7页PDF：第4页LVDO A/B/C/D/F按单制造平均50周，第5页SURESET为20–50周；第1页定义从release to manufacturing起算，仅供规划。核验记录见`data/ai_compute_evidence/2026-11-17-power-lead-times.md`。未来必须检查新版本，不将本次数字作为默认值；只有一版不能判断交期变化方向。
+
+## 多渠道估值与盈利共识采集矩阵
+
+网页仍保持只读，不主动调免费/付费三方 API；全部估值与共识采集由本地 CLI 或 Agent 执行，并遵守凭据不入 `source_url`、不同原币不混合的原则：
+
+| 渠道 | 可获取字段与频次 | 限额 / 许可边界 | 使用优先级与注意事项 |
+| --- | --- | --- | --- |
+| SEC EDGAR XBRL (`--sources sec`) | 10-Q / 10-K / 20-F 营收、利润、现金流、CapEx、存货、应收与 **RPO** (`RevenueRemainingPerformanceObligation`) | 免费公开；带 `User-Agent` 限速（脚本已控制在 ≤3–4 req/s） | **主源**。`rpo` 仅收 `start=None` 的时点余额，优先带 `frame` 且合并最高值；程序自动计算 `free_cash_flow` 与 `capex_to_ocf` |
+| Yahoo Finance (`yfinance`, `--sources valuation`) | 日频 `forward_pe`、`trailing_pe`、`ev_to_ebitda`、USD `market_cap` | 免费非官方公开接口，易触发突发 429；脚本已按公司缓存在 `val_{entity}_{day}.json` 并间隔 0.25s | **估值快照主源**。`unit="ratio"` 不填 `currency`，适用于所有美股与台积电/日月光 ADR；`market_cap` 仅在公司字典 `currency == "USD"` 时写入，避免 TWD/USD 混币 |
+| Finnhub Free API (`FINNHUB_API_KEY`, `--sources valuation` 备选) | `peTTM`、`evEbitdaTTM` 等基础估值与公司资料 | 免费版 60 req/min；美股基本面较全，部分台股/欧股需付费 | **缺失兜底**。环境变量传入 Token，禁止将 `?token=...` 写入数据库 `source_url`，只存清洁 Quote URL（`https://finnhub.io/quote/{entity}`） |
+| Financial Modeling Prep (FMP) / Alpha Vantage | 历史年度/季度比率、有限分析师共识 | 免费档约 FMP 250 req/day、AV 25 req/day；历史切片与前瞻口径常变 | **仅限 Agent 按需人工核对**。必须先核对会计准则、财季起止与货币单位，不能直接替代官方财报或固定目标期共识 |
+| EODHD / OpenBB | 聚合多源行情、财报与一致预期 | 商业或半开放聚合器；受上游数据许可约束 | 不自动批量抓取未授权数据集；用作交叉查证线索后仍回归官方 IR / SEC 原文定稿 |
+| 官方 IR PDF / 新闻稿 / 浏览器 | 分部 AI 收入、HBM 营收/份额、订单/积压、资本开支与电网设备交付窗口 | 官方版权与合规最高；可能存在 PDF 排版或 6-K 非结构化表格 | **不可替代终审源**。必须摘录原句与定位并标 `method="agent"` |
+
+## 缺口补采 SOP（针对非 SEC / 非台股核心缺口）
+
+1. **先跑增量程序采集（RPO + 估值快照 + 标准财报）**：
+   ```bash
+   .venv312/bin/python scripts/ai_compute.py collect --sources sec valuation
+   ```
+   核查 CLI 输出中各家 `rpo`、`free_cash_flow`、`capex_to_ocf` 及 `forward_pe` 覆盖情况。
+2. **韩国存储（`SKHYNIX`、`SAMSUNG`）**：
+   - 优先打开 SK hynix 季度财报演示与财务新闻稿（KRW，K-IFRS），补录营收、营业利润、EBITDA 及有原文明确披露的 HBM 占比/增速（`segment_revenue` 标注 `scope="HBM / DRAM"`）。
+   - Samsung 区分 DS（半导体）分部营收/营业利润与集团总额；未经公司单列 AI 营收时，仅录 DS 分部。
+3. **欧洲与日韩电力设备（`SCHNEIDER`、`SIEMENS_ENERGY`、`HITACHI_ENERGY`、`HD_HYUNDAI`、`HYOSUNG`）**：
+   - 币种分别为 EUR（Schneider/Siemens Energy）、USD（Hitachi Energy 按 ABB/Hitachi 披露口径）、KRW（HD Hyundai Electric/Hyosung Heavy）。
+   - 核对半年/季度报告中的 **Grid Technologies / Data Center orders / backlog_yoy / book_to_bill**，注意 H1 累计与 Q2 单季拆季规则。
+4. **更新校验与发布**：
+   - 将提取结果写入 `data/ai_compute_evidence/YYYY-MM-DD-*.json`，先 dry-run `import` 校验，再 `--apply`，然后重读 `overview` 刷新报告 `data_hash`。

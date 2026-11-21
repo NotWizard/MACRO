@@ -176,9 +176,9 @@ async function submit() {
 </script>
 
 <template>
-  <div class="p-6 space-y-5">
-    <header>
-      <h1 class="text-xl font-bold text-text tracking-tight">AI 设置</h1>
+  <div class="p-4 sm:p-6 max-w-[1640px] mx-auto space-y-5">
+    <header class="pb-3 border-b border-border-subtle">
+      <h1 class="font-editorial text-2xl font-bold text-text">AI 设置</h1>
       <p class="text-xs text-text-3 mt-1">AI 生成配置 profiles — 密钥存 macOS 钥匙串，配置文件零密钥</p>
     </header>
 
@@ -259,7 +259,7 @@ async function submit() {
             role="tab"
             :aria-selected="tplSel === k"
             class="relative w-full text-left px-3.5 py-2 text-xs transition-colors duration-150 flex items-center gap-2"
-            :class="tplSel === k ? 'bg-accent-soft text-text font-medium' : 'text-text-3 hover:bg-white/[0.04] hover:text-text-2'"
+            :class="tplSel === k ? 'bg-accent-soft text-accent font-medium' : 'text-text-3 hover:bg-hover-wash hover:text-text-2'"
             @click="tplSel = k"
           >
             <span
@@ -268,24 +268,25 @@ async function submit() {
               aria-hidden="true"
             />
             <span class="flex-1">{{ TPL_LABELS[k] }}</span>
-            <span v-if="tplDraft[k]?.trim()" class="w-1.5 h-1.5 rounded-full bg-accent" title="已覆盖默认" />
+            <span v-if="tplDraft[k]?.trim() && tplDraft[k].trim() !== tplDefaults[k]?.trim()" class="w-1.5 h-1.5 rounded-full bg-accent" title="使用自定义提示词" />
           </button>
         </div>
         <!-- 右：当前模板编辑 -->
         <div class="p-4 flex flex-col">
           <div class="flex items-center gap-2 mb-2">
             <label :for="'tpl-' + tplSel" class="text-sm font-medium text-text">{{ TPL_LABELS[tplSel] }}</label>
-            <span v-if="tplDraft[tplSel]?.trim()" class="text-[10px] text-accent border border-border rounded px-1.5 py-0.5">已覆盖</span>
+            <span v-if="tplDraft[tplSel]?.trim() && tplDraft[tplSel].trim() !== tplDefaults[tplSel]?.trim()" class="text-[10px] text-accent border border-border rounded px-1.5 py-0.5">自定义</span>
             <span v-else class="text-[10px] text-text-4">使用默认</span>
             <span class="flex-1"></span>
-            <button v-if="!tplDraft[tplSel]?.trim() && tplDefaults[tplSel]" :class="btnCls" @click="loadTplDefault">载入默认</button>
-            <button :class="btnCls" :disabled="!tplDraft[tplSel]" @click="tplDraft[tplSel] = ''">重置默认</button>
+            <button v-if="!tplDraft[tplSel]?.trim() && tplDefaults[tplSel]" :class="btnCls" @click="loadTplDefault">基于当前默认版编辑</button>
+            <button :class="btnCls" :disabled="!tplDraft[tplSel]" @click="tplDraft[tplSel] = ''">跟随系统默认</button>
           </div>
           <textarea
             :id="'tpl-' + tplSel" v-model="tplDraft[tplSel]" :rows="tplSel === 'report' ? 18 : 10"
             :placeholder="tplDefaults[tplSel]"
             class="flex-1 w-full bg-surface border border-border rounded-lg px-3 py-2.5 text-sm text-text leading-relaxed placeholder:text-text-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent resize-y font-mono"
           ></textarea>
+          <p class="text-xs text-text-3 mt-2">留空或保存未修改的默认文本，会跟随后续升级；保存有改动的文本，才会固定为自定义版本。算力页由本地 Agent 单独发布。</p>
           <div class="flex items-center gap-3 mt-3">
             <button
               class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed"

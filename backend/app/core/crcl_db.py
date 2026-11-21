@@ -22,6 +22,7 @@ import math
 import sqlite3
 import threading
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -104,19 +105,33 @@ def ensure_schema() -> None:
         )
 
 
-def upsert_points(metric: str, points: list[tuple[str, float]]) -> int:
-    """Insert/replace (date, value) rows for one metric; returns row count."""
-    if not points:
-        return 0
-    rows = [(metric, d, float(v)) for d, v in points if math.isfinite(float(v))]
-    if not rows:
-        return 0
+@dataclass(frozen=True)
+class PointChanges:
+    checked: int
+    previous_end: str | None
+    source_end: str
+    appended: int
+    backfilled: int
+    revised: int
+
+
+def upsert_points(metric: str, points: list[tuple[str, float]]) -> PointChanges | None:
+    """Compare and write in one transaction. Omitted dates never delete local history."""
+    incoming = {d: float(v) for d, v in points if math.isfinite(float(v))}
+    if not incoming:
+        return None
     with _write_conn() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        stored = dict(conn.execute("SELECT date, value FROM metric_points WHERE metric = ?", (metric,)))
+        previous_end = max(stored, default=None)
+        changed = [(metric, d, v) for d, v in incoming.items() if stored.get(d) != v]
+        appended = sum(previous_end is None or d > previous_end for _, d, _ in changed)
+        revised = sum(d in stored for _, d, _ in changed)
         conn.executemany(
             "INSERT OR REPLACE INTO metric_points (metric, date, value) VALUES (?, ?, ?)",
-            rows,
+            changed,
         )
-    return len(rows)
+    return PointChanges(len(incoming), previous_end, max(incoming), appended, len(changed) - appended - revised, revised)
 
 
 def get_series(metric: str, since: str | None = None) -> list[dict]:

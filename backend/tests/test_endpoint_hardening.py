@@ -298,6 +298,26 @@ def test_default_max_points_is_bounded(monkeypatch):
     assert len(pts) <= 1501
 
 
+def test_multi_metric_downsampling_aligns_calendar_dates(monkeypatch):
+    import datetime as dt
+    base = dt.date(2017, 11, 29)
+    series_data = {
+        "usdt_circ": [{"date": (base + dt.timedelta(days=i)).isoformat(), "value": 100.0 + i} for i in range(3280)],
+        "stablecoin_total": [{"date": (base + dt.timedelta(days=i)).isoformat(), "value": 200.0 + i} for i in range(3278)],
+        "usdc_circ": [{"date": (base + dt.timedelta(days=286 + i)).isoformat(), "value": 10.0 + i} for i in range(2992)],
+    }
+    monkeypatch.setattr(crcl_db, "get_series", lambda m, since=None: list(series_data[m]))
+    resp = client.get("/api/v1/crcl/metrics", params={"keys": "usdc_circ,usdt_circ,stablecoin_total", "max_points": 1500}).json()["metrics"]
+    dates = {k: [p["date"] for p in resp[k]["points"]] for k in series_data}
+    for k, pts in resp.items():
+        assert len(pts["points"]) <= 1500
+        assert pts["points"][0] == series_data[k][0]
+        assert pts["points"][-1] == series_data[k][-1]
+        assert dates[k] == sorted(dates[k]) and len(set(dates[k])) == len(dates[k])
+    overlap = set(dates["usdc_circ"]) & set(dates["usdt_circ"]) & set(dates["stablecoin_total"])
+    assert len(overlap) / len(dates["usdc_circ"]) >= 0.90
+
+
 @pytest.mark.parametrize("limit", [-1, 0, 100000])
 def test_logs_limit_is_bounded(monkeypatch, limit):
     """SQLite treats LIMIT -1 as unlimited, so an out-of-range limit must be

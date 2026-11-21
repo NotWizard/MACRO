@@ -164,7 +164,7 @@ def test_generate_happy_path(monkeypatch):
     assert {row["section"] for row in rows} == set(ALL_KEYS) | {"report"}
     assert all(row["stale"] == 0 for row in rows)
     snap = json.loads(rows[0]["phase_snapshot"])                       # 模型原始输入
-    assert set(snap) == {"data_as_of", "macro_score", "sections", "demographics"}
+    assert set(snap) == {"data_as_of", "macro_score", "sections", "demographics", "comparable_observations"}
 
 
 def test_fit_report_part_preserves_headings_and_bounds_length():
@@ -552,9 +552,13 @@ def test_history_batch_detail_and_404(monkeypatch):
 
 @pytest.mark.skipif(not REAL_DB.exists(), reason="无真实 data/macro_data.db")
 def test_snapshot_shape_real_db(monkeypatch):
+    import pandas as pd
+
     monkeypatch.setattr(commentary, "DB_PATH", REAL_DB)
     snap = commentary.build_section_snapshot()
-    assert set(snap) == {"data_as_of", "macro_score", "sections", "demographics"}
+    assert set(snap) == {"data_as_of", "macro_score", "sections", "demographics", "comparable_observations"}
+    for reading in snap["comparable_observations"].values():
+        assert pd.Period(reading["current_period"], "M").ordinal - pd.Period(reading["previous_period"], "M").ordinal == 1
     assert set(snap["sections"]) == set(SECTIONS)
     assert set(snap["data_as_of"]) == set(commentary._AS_OF_TABLES)
 

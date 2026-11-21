@@ -74,6 +74,7 @@ function fullRefresh() {
         <span class="text-[10px] text-text-3 font-mono">{{ refresh.health?.updated_at ?? '暂无运行记录' }}</span>
       </div>
 
+      <p class="mb-2 text-[11px] text-text-3">绿灯表示采集通道正常；展开单表可查看最近观测期与变更。</p>
       <div
         v-for="s in refresh.health?.sources ?? []" :key="s.table"
         class="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 border-b border-border last:border-0 text-[11px]"
@@ -84,6 +85,13 @@ function fullRefresh() {
         <span v-if="s.error" class="text-down shrink-0 max-w-[150px] truncate" :title="s.error">✗ {{ s.error }}</span>
         <span v-else-if="s.warning" class="text-warn shrink-0 max-w-[150px] truncate" :title="s.warning">⚠ {{ s.warning }}</span>
         <span v-else class="text-up shrink-0">✓</span>
+        <details v-if="s.changes && Object.keys(s.changes).length" class="basis-full">
+          <summary class="cursor-pointer py-1">本轮指标核验</summary>
+          <p v-for="(v, name) in s.changes" :key="name" class="py-0.5">
+            {{ name }} · {{ v.latest ?? '无观测' }} · {{ [v.advanced && '新观测', v.revised && '历史修订'].filter(Boolean).join('、') || '无变化' }}
+          </p>
+        </details>
+        <span v-else class="basis-full text-text-3">{{ s.attempted ? '本轮无已落库的字段差异记录' : '本轮未采集' }}</span>
       </div>
       <div v-if="!(refresh.health?.sources ?? []).length" class="text-[11px] text-text-3 py-2">暂无数据源信息</div>
 

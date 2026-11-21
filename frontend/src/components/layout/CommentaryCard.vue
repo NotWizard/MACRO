@@ -120,10 +120,10 @@ watch(() => refresh.lastRefreshedAt, pull)
 </script>
 
 <template>
-  <div class="bg-card border border-border rounded-xl p-4 transition-colors hover:border-border-hi">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+  <div class="card-elevated bg-card border border-border rounded-xl p-4 transition-colors hover:border-border-hi">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-border-subtle">
       <div class="flex flex-wrap items-center gap-2">
-        <div class="text-xs text-text-3 uppercase tracking-wide">AI 宏观分析评论</div>
+        <div class="text-xs font-medium text-text-2">AI 宏观分析评论</div>
         <span v-if="data.stale" class="text-xs px-1.5 py-0.5 rounded bg-warn-soft text-warn">历史分析</span>
       </div>
       <div class="flex items-center gap-1.5">
@@ -169,13 +169,12 @@ watch(() => refresh.lastRefreshedAt, pull)
     </div>
 
     <!-- footer: provenance + regenerating/poll hints -->
-    <div v-if="(data.status === 'ok' || regenerating) && data.provenance" class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-3">
+    <div v-if="(data.status === 'ok' || regenerating) && data.provenance" class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-3" :title="data.provenance.template_hash ? `tpl ${data.provenance.template_hash}` : undefined">
       <span v-if="data.provenance.model">{{ data.provenance.model }}</span>
-      <span v-if="data.provenance.generated_at">· 生成于 {{ data.provenance.generated_at }}</span>
-      <span v-if="data.provenance.data_as_of?.macro_score">· 评分基准月 {{ data.provenance.data_as_of.macro_score }}</span>
-      <span v-if="data.provenance.template_hash">· tpl {{ data.provenance.template_hash.slice(0, 8) }}</span>
+      <span v-if="data.provenance.generated_at">· {{ data.provenance.generated_at }}</span>
+      <span v-if="data.provenance.data_as_of?.macro_score">· 基准月 {{ data.provenance.data_as_of.macro_score }}</span>
       <span v-if="data.provenance.profile">· {{ data.provenance.profile }}</span>
-      <span v-if="regenerating && !data.stale" class="text-accent animate-pulse">· 正在重新生成，以上为上一版</span>
+      <span v-if="regenerating && !data.stale" class="text-accent animate-pulse">· 正在重新生成</span>
     </div>
     <div v-if="pollNote" role="status" aria-live="polite" class="mt-2 text-[11px] text-text-4">{{ pollNote }}</div>
   </div>

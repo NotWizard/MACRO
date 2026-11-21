@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 
 from backend.app.core import compute_store as store
 from backend.app.core.compute_catalog import ENTITIES, METRICS, PANELS, SOURCES
@@ -14,6 +14,52 @@ from backend.app.core.compute_catalog import ENTITIES, METRICS, PANELS, SOURCES
 
 def _date(s):
     return date.fromisoformat(s[:10])
+
+
+# Fixed targets, not "next quarter" aliases. No interpolation or paid feed.
+EPS_TARGETS = {
+    "NVDA": ("FY2027 Q4", "2026-10-26", "2027-01-31"),
+    "AMD": ("FY2026 Q4", "2026-09-27", "2026-12-26"),
+}
+
+
+def eps_pilot(vintages, cutoff=None):
+    """Compare the latest two DISTINCT source dates inside each comparable cohort."""
+    if cutoff and cutoff < "2026-11-21":  # The pilot did not yet exist.
+        return {}
+    out = {e: {"target": q, "period_end": end, "cohorts": []} for e, (q, _, end) in EPS_TARGETS.items()}
+    groups = defaultdict(dict)
+    for p in vintages:
+        target = EPS_TARGETS.get(p["entity"])
+        if (not target or p["kind"] != "consensus" or p["metric"] != "eps_consensus"
+                or p["frequency"] != "quarterly" or (p.get("period_start"), p["period_end"]) != target[1:]
+                or p["basis"] not in {"US-GAAP", "non-GAAP"} or p["currency"] != "USD"):
+            continue
+        ts = datetime.fromisoformat(p["published_at"].replace("Z", "+00:00"))
+        if not ts.tzinfo:
+            ts = ts.replace(tzinfo=timezone.utc)  # match SQLite's publication clock
+        day = ts.astimezone(timezone(timedelta(hours=8))).date().isoformat()
+        # Conservative pre-quarter-end snapshots only; don't infer a pre-release
+        # estimate from a post-quarter earnings-surprise article.
+        if day > target[2] or (cutoff and day > cutoff):
+            continue
+        key = (p["entity"], p["source_id"], p["basis"], p["scope"], p["definition_version"])
+        old = groups[key].get(day)
+        if not old or ts > old[0]:
+            groups[key][day] = (ts, {"date": day, "value": p["value"], "url": p["source_url"]})
+        elif ts == old[0] and old[1] and old[1]["value"] != p["value"]:
+            # Equal publication instants, contradictory figures: there is no
+            # defensible "latest" one. Exclude this day until resolved.
+            groups[key][day] = (ts, None)
+    for (e, vendor, basis, scope, version), days in sorted(groups.items()):
+        points = [days[d][1] for d in sorted(days) if days[d][1] is not None]
+        if not points:
+            continue
+        delta = round(points[-1]["value"] - points[-2]["value"], 6) if len(points) >= 2 else None
+        out[e]["cohorts"].append({"vendor": vendor, "basis": basis, "scope": scope, "version": version,
+                                  "latest": points[-1], "previous": points[-2] if len(points) >= 2 else None,
+                                  "count": len(points), "delta": delta})
+    return out
 
 
 def _derived(base, metric, value, inputs, formula):
@@ -97,49 +143,192 @@ def calculate(points):
             if profit and revenue["value"] > 0 and end not in metrics.get("cloud_operating_margin", {}):
                 result.append(_derived(revenue, "cloud_operating_margin", profit["value"] / revenue["value"] * 100,
                                        [revenue, profit], "同披露范围云营业利润 / 云收入 × 100"))
+        for end, ocf in metrics.get("operating_cash_flow", {}).items():
+            capex = metrics.get("cash_capex", {}).get(end)
+            if not capex:
+                continue
+            if end not in metrics.get("free_cash_flow", {}):
+                result.append(_derived(ocf, "free_cash_flow", ocf["value"] - capex["value"],
+                                       [ocf, capex], "单季经营现金流 − 现金资本开支"))
+            if ocf["value"] > 0 and end not in metrics.get("capex_to_ocf", {}):
+                result.append(_derived(capex, "capex_to_ocf", capex["value"] / ocf["value"] * 100,
+                                       [capex, ocf], "现金资本开支 / 经营现金流 × 100"))
     # API and original tables may duplicate a derived reported ratio; keep original.
     return [p for p in result if p is not None]
 
 
-def _series(points):
+def _series(points, cutoff=None):
     grouped = defaultdict(list)
     for p in points:
-        key = (p["entity"], p["metric"], p["kind"], p["basis"], p["scope"], p["currency"], p["frequency"], p["definition_version"])
+        key = (p["entity"], p["metric"], p["kind"], p["basis"], p["scope"], p["currency"], p["frequency"], p["definition_version"],
+               p["source_id"] if p["kind"] == "consensus" else "")
         grouped[key].append(p)
     rows = []
     for key, ps in grouped.items():
-        entity, metric, kind, basis, scope, currency, frequency, version = key
+        entity, metric, kind, basis, scope, currency, frequency, version, _ = key
         ordered = sorted(ps, key=lambda x: (x["period_end"], x["published_at"]))
         by_end = {p["period_end"]: p for p in ordered}
         ordered = list(by_end.values())
-        max_age = {"daily": 7, "monthly": 75, "quarterly": 200, "weekly": 21, "annual": 450, "event": 365}[frequency]
-        stale = kind == "actual" and (store.today() - _date(ordered[-1]["period_end"])).days > max_age
-        rows.append(dict(id=hashlib.sha256(json.dumps(key).encode()).hexdigest()[:16],
+        max_age = {"daily": 7, "monthly": 75, "quarterly": 200, "weekly": 21, "annual": 450, "ttm": 200, "event": 365}[frequency]
+        stale = kind == "actual" and ((cutoff or store.today()) - _date(ordered[-1]["period_end"])).days > max_age
+        stable_key = key if kind == "consensus" else key[:-1]
+        rows.append(dict(id=hashlib.sha256(json.dumps(stable_key).encode()).hexdigest()[:16],
                          entity=entity, metric=metric, kind=kind, basis=basis, scope=scope,
                          currency=currency, unit=METRICS[metric]["unit"], frequency=frequency,
                          definition_version=version, stale=stale, points=ordered))
     return rows
 
 
-def overview(as_of=None, months=None):
-    raw = store.observations(as_of)
-    cutoff = _date(as_of or store.today().isoformat())
-    points = calculate(raw)
+def _dated_series(raw, cutoff, months=None):
+    # Early imports classified Amazon's Sep/Jun/Mar trailing-12-month cash
+    # flow columns as fiscal years. Never use those rows in yearly series.
+    points = calculate([{**p, "frequency": "ttm"} if store.amazon_ttm(p) else p for p in raw])
     if months is not None:
         n = cutoff.year * 12 + cutoff.month - 1 - months
         y, m = divmod(n, 12)
         lower = date(y, m + 1, min(cutoff.day, calendar.monthrange(y, m + 1)[1])).isoformat()
         points = [p for p in points if p["period_end"] >= lower]
-    series = _series(points)
-    panels = []
-    for panel in PANELS:
-        wanted = {m for _, ms in panel["charts"] for m in ms}
-        ss = [s for s in series if s["entity"] in panel["entities"] and s["metric"] in wanted]
-        panels.append({**panel, "series": ss,
-                       "as_of": max((p["period_end"] for s in ss if s["kind"] == "actual" for p in s["points"]), default=None)})
-    facts_hash = hashlib.sha256(json.dumps(raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    report = store.report()
-    return dict(as_of=cutoff.isoformat(), panels=panels, entities=ENTITIES, metrics=METRICS,
-                sources=SOURCES, observation_count=len(raw), series_count=len(series),
-                expectation_vintages=store.expectation_vintages(as_of), data_hash=facts_hash,
-                analysis={**report, "stale": report["data_hash"] != facts_hash} if report else None)
+    return _series(points, cutoff)
+
+
+def _panel(panel, series):
+    wanted = {m for _, ms in panel["charts"] for m in ms}
+    ss = [s for s in series if s["entity"] in panel["entities"] and s["metric"] in wanted and s["frequency"] != "ttm"]
+    return {**panel, "series": ss,
+            "as_of": max((p["period_end"] for s in ss if s["kind"] == "actual" for p in s["points"]), default=None)}
+
+
+_VALUATION_METRICS = ("forward_pe", "trailing_pe", "ev_to_ebitda", "market_cap")
+_PULSE_ENTITIES = (
+    "MSFT", "AMZN", "GOOGL", "META", "ORCL",
+    "NVDA", "AMD", "AVGO", "MU", "TSM",
+    "TW6669", "TW2382", "TW2317",
+    "GETDEPLOYING_H100", "GETDEPLOYING_B200", "SEMIANALYSIS_H100",
+)
+
+
+def _valuation_snapshot(series):
+    out = {}
+    dates = defaultdict(list)
+    for s in series:
+        if s["kind"] != "actual" or s["metric"] not in _VALUATION_METRICS or not s["points"]:
+            continue
+        pt = s["points"][-1]
+        entry = out.setdefault(s["entity"], {})
+        prev_end = entry.get("_date_" + s["metric"], "")
+        if pt["period_end"] >= prev_end:
+            entry[s["metric"]] = pt["value"]
+            entry["_date_" + s["metric"]] = pt["period_end"]
+            dates[s["entity"]].append(pt["period_end"])
+            if pt.get("source_url"):
+                entry["source_url"] = pt["source_url"]
+    for entity, entry in out.items():
+        for k in [k for k in entry if k.startswith("_date_")]:
+            entry.pop(k)
+        entry["as_of"] = max(dates[entity])
+        entry["currency"] = ENTITIES.get(entity, {}).get("currency")
+    return out
+
+
+def _latest_metric(series, entity, metric, *, freq_order=("quarterly", "monthly", "weekly", "daily")):
+    candidates = [s for s in series if s["entity"] == entity and s["metric"] == metric and s["kind"] == "actual"
+                  and s["frequency"] != "ttm" and s["points"]]
+    if not candidates:
+        return None
+    def _rank(s):
+        scope_pref = 2 if s["scope"] in {"consolidated", "market-snapshot"} else 1 if "ON_DEMAND" in s["scope"] else 0
+        basis_pref = 2 if s["basis"] in {"US-GAAP", "IFRS", "TIFRS", "K-IFRS"} else 1 if s["basis"] == "reported" else 0
+        freq_pref = len(freq_order) - freq_order.index(s["frequency"]) if s["frequency"] in freq_order else -1
+        return (scope_pref, basis_pref, freq_pref, s["points"][-1]["period_end"])
+    best = max(candidates, key=_rank)
+    pt = best["points"][-1]
+    return {"value": pt["value"], "period_end": pt["period_end"], "unit": best["unit"], "currency": best["currency"]}
+
+
+def _build_pulse(as_of, cutoff):
+    raw = store.observations(as_of, _PULSE_ENTITIES)
+    series = _dated_series(raw, cutoff, months=36) if raw else []
+    hyperscaler_capex = []
+    for entity in ("MSFT", "AMZN", "GOOGL", "META", "ORCL"):
+        capex = _latest_metric(series, entity, "cash_capex")
+        intensity = _latest_metric(series, entity, "capex_to_ocf")
+        rpo = _latest_metric(series, entity, "rpo")
+        if capex or intensity or rpo:
+            hyperscaler_capex.append({
+                "entity": entity, "name": ENTITIES[entity]["name"], "currency": ENTITIES[entity]["currency"],
+                "cash_capex": capex, "capex_to_ocf": intensity, "rpo": rpo,
+            })
+    earnings_leaders = []
+    for entity in ("NVDA", "AMD", "AVGO", "MU", "TSM"):
+        rev_yoy = _latest_metric(series, entity, "revenue_yoy")
+        gm = _latest_metric(series, entity, "gross_margin")
+        fpe = _latest_metric(series, entity, "forward_pe", freq_order=("daily", "quarterly"))
+        if rev_yoy or gm or fpe:
+            earnings_leaders.append({
+                "entity": entity, "name": ENTITIES[entity]["name"], "currency": ENTITIES[entity]["currency"],
+                "revenue_yoy": rev_yoy, "gross_margin": gm, "forward_pe": fpe,
+            })
+    odm_momentum = []
+    for entity in ("TW6669", "TW2382", "TW2317"):
+        yoy3m = _latest_metric(series, entity, "monthly_revenue_3m_yoy", freq_order=("monthly",))
+        rev = _latest_metric(series, entity, "monthly_revenue", freq_order=("monthly",))
+        if yoy3m or rev:
+            odm_momentum.append({
+                "entity": entity, "name": ENTITIES[entity]["name"], "currency": ENTITIES[entity]["currency"],
+                "monthly_revenue_3m_yoy": yoy3m, "monthly_revenue": rev,
+            })
+    rental_snapshot = []
+    for entity, metric, label in [
+        ("GETDEPLOYING_H100", "gpu_hour_price", "H100 · GetDeploying 周中位"),
+        ("GETDEPLOYING_B200", "gpu_hour_price", "B200 · GetDeploying 周中位"),
+        ("SEMIANALYSIS_H100", "gpu_rental_composite", "H100 · SemiAnalysis 合成"),
+    ]:
+        item = _latest_metric(series, entity, metric, freq_order=("weekly", "daily"))
+        if item:
+            rental_snapshot.append({"entity": entity, "name": label, "metric": metric, **item})
+    return {
+        "hyperscaler_capex": hyperscaler_capex,
+        "earnings_leaders": earnings_leaders,
+        "odm_momentum": odm_momentum,
+        "rental_snapshot": rental_snapshot,
+    }
+
+
+def panel_view(panel_id, as_of=None, months=None, *, series_id=None):
+    panel = next((p for p in PANELS if p["id"] == panel_id), None)
+    if panel is None:
+        return None
+    ss = _dated_series(store.observations(as_of, panel["entities"]), _date(as_of or store.today().isoformat()), months)
+    result = _panel(panel, ss)
+    if series_id is not None:
+        return next((s for s in result["series"] if s["id"] == series_id), None)
+    valuation = _valuation_snapshot(ss) if panel_id in {"earnings", "demand", "power"} else None
+    for s in result["series"]:
+        s["points"] = [{"period_end": p["period_end"], "value": p["value"]} for p in s["points"]]
+    if panel_id == "earnings":
+        result["eps_pilot"] = eps_pilot(store.expectation_vintages(as_of), as_of)
+    if valuation:
+        result["valuation"] = valuation
+    return result
+
+
+def overview(as_of=None, months=None, *, compact=False):
+    cutoff = _date(as_of or store.today().isoformat())
+    digest, count = store.fact_identity(as_of)
+    report = store.report(as_of)
+    if report:
+        fresh = report["data_hash"] == digest
+        if not fresh and "hash_version" not in report["payload"]:
+            # Accept an existing report only on an EXACT match of the old
+            # hash, never by date/count. Do not rewrite or rebind it on GET.
+            old = store.observations(as_of, legacy_order=True)
+            fresh = report["data_hash"] == hashlib.sha256(json.dumps(old, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        report = {**report, "stale": not fresh}
+    base = dict(as_of=cutoff.isoformat(), entities=ENTITIES, metrics=METRICS, sources=SOURCES,
+                observation_count=count, data_hash=digest, analysis=report, pulse=_build_pulse(as_of, cutoff))
+    if compact:
+        return {**base, "panels": [{"id": p["id"], "title": p["title"]} for p in PANELS]}
+    series = _dated_series(store.observations(as_of), cutoff, months)
+    vintages = store.expectation_vintages(as_of)
+    return {**base, "panels": [_panel(p, series) for p in PANELS], "series_count": len(series),
+            "expectation_vintages": vintages, "eps_pilot": eps_pilot(vintages, as_of)}

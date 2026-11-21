@@ -1,0 +1,74 @@
+{
+  "schema_version": "ai-compute-report-v2",
+  "hash_version": "evidence-v2",
+  "data_hash": "8bab85c066427882b845b1501b50ed2f0da88c76979dffb91e7043a363084fcc",
+  "as_of": "2026-11-21",
+  "agent": "本地 Agent · Antigravity",
+  "overall": "已披露的盈利未出现普遍下滑，核心芯片与晶圆龙头单季收入、毛利率与 EPS 同比均保持正增长，仅部分公司增速因高基期收窄；大客户方面五家云厂商 RPO 保持高位但现金投入显著分化，微软单季 FCF 仍为正（+186.3 亿美元），而亚马逊、Alphabet、Meta 与 Oracle 的现金 CapEx/OCF 比例全部突破 100%。未来固定财季 EPS 共识仍缺可比双日修订记录，预期端方向仍未知。",
+  "summary": [
+    {
+      "id": "earnings",
+      "headline": "芯片盈利仍在扩张，增速分化但利润率未走弱",
+      "text": "NVIDIA 截至 7 月财季营收 962.2 亿美元（同比 +105.9%）、毛利率 75.0%，EPS 同比由上季 +214.5% 收窄至 +127.8%；Broadcom（营收 +85.5%、EPS +215.3%）、Micron（营收 +379.3%、毛利率 86.8%）、台积电（营收 +50.9%、毛利率 66.4%）均保持高景气，显示增速放慢属局部高基数而非盈利下滑。"
+    },
+    {
+      "id": "outlook",
+      "headline": "前瞻估值首次落地，EPS 共识修订方向仍未知",
+      "text": "2026-11-21 首次入库日频估值快照：NVIDIA 前瞻 P/E 为 7.56x、Micron 为 2.85x、Broadcom 为 15.68x、AMD 为 24.06x、台积电 ADR 为 13.63x；由于仅有一个观察日且 NVIDIA FY2027 Q4、AMD FY2026 Q4 仍缺同源双日 EPS 共识历史，未来预期是否下修以及估值压缩方向均尚待连续追踪。"
+    },
+    {
+      "id": "conditions",
+      "headline": "合同与订单继续累高，云商自由现金流承压分化",
+      "text": "云端大客户本季呈现“高 RPO 伴随高资本开支消耗现金流”特征：微软（6,830 亿）、Google（5,677 亿）、Oracle（6,640 亿）在手合同居前，但亚马逊、Alphabet、Oracle、Meta 的现金 CapEx/OCF 分别为 182.1%、121.4%、123.4% 和 103.5%，单季自由现金流均为负值；下游戴尔积压订单升至 950 亿美元、GE Vernova 积压升至 1,967.2 亿美元，兑现节奏仍是核心验证点。"
+    }
+  ],
+  "panels": {
+    "earnings": {
+      "headline": "龙头单季收入与利润率坚挺，前瞻估值分化明显",
+      "evidence": "最新可比单季中，NVIDIA（2026-07-26 季末）稀释 EPS 从 2.39 升至 2.46 美元、营业利润率 66.2%；AMD（09-26）营业利润率从 17.3% 升至 21.2%；Broadcom（08-02）营业利润率由 48.6% 升至 53.9%，AI 半导体收入同比 +221%；Micron（09-03）毛利率达 86.8%，云存储业务同比 +258.4%；台积电（09-30）收入同比加快至 +50.9%。\n\n估值截面（2026-11-21）：NVIDIA 前瞻 P/E 7.56x（TTM 13.48x）、Micron 2.85x（TTM 8.00x）、台积电 13.63x（TTM 20.66x），显著低于 AMD 的 24.06x（TTM 90.68x）；估值仅单日快照，尚不能独立证明盈利见顶或戴维斯双杀。",
+      "watch": "下一次财报验证各家营业利润率能否稳住当前高位；同时持续积累 NVIDIA FY2027 Q4 与 AMD FY2026 Q4 同目标季 EPS 共识及前瞻 P/E 的跨日变化。"
+    },
+    "demand": {
+      "headline": "高 RPO 支撑云基建扩张，五家中有四家 CapEx 超越单季经营现金流",
+      "evidence": "截至 2026-09-30（Oracle 为 08-31）可比季：微软现金 CapEx 从 358.0 亿升至 393.7 亿美元（公司口径 452 亿含新增融资租赁 51.9 亿），OCF 580.0 亿美元足以覆盖投入，单季 FCF +186.3 亿美元、CapEx/OCF 为 67.9%，公司口径 RPO 6,830 亿（商用 6,770 亿）；Alphabet 现金 CapEx 513.6 亿美元、CapEx/OCF 121.4%、FCF -90.7 亿美元，Google Cloud 收入 +103% 至 307.1 亿、RPO 升至 5,608 亿；亚马逊现金 CapEx 772.6 亿对 OCF 424.2 亿（CapEx/OCF 182.1%、FCF -348.4 亿美元），AWS 收入 460.0 亿（+39.3%）；Meta CapEx/OCF 103.5%（FCF -11.6 亿美元）；Oracle 现金 CapEx 285.0 亿、FCF -54.0 亿美元、RPO 6,640 亿美元。",
+      "watch": "下季度重点盯住 FCF 转负的四家云客户是否放缓资本开支增速或上调融资依赖；同步对照微软 Azure、AWS 与 Google Cloud 营业利润率能否继续消化折旧上升。"
+    },
+    "manufacturing": {
+      "headline": "戴尔/HPE 积压继续膨胀，台股 ODM 与晶圆 10 月动能分化",
+      "evidence": "截至 7 月末财季，戴尔 AI 优化服务器新接订单从 244 亿跃升至 609 亿美元、积压从 513 亿升至 950 亿美元，但已确认营收仅由 161 亿小幅增至 164 亿美元；HPE AI 系统订单由 18 亿增至 24 亿、积压由 59 亿升至 68 亿美元。10 月台股近三月合计营收同比：台积电提速至 +56.0%、纬颖升至 +76.2%、纬创升至 +121.6%、台光电 +166.2%；广达（+116.1%）与鸿海（+44.7%）则较 9 月略有回落。\n\n非连续排期方面：鸿海预计 Q4 出货新一代机柜、纬颖德州二期 2027Q2 投产、SK 海力士年底拉满 M15X HBM4 产能，均属计划产能，不等于已确认订单或收入。",
+      "watch": "核查戴尔下季 AI 服务器已确认收入能否从 164 亿美元级别显著放量以消化 950 亿积压；跟踪 11–12 月广达、鸿海、纬颖与上游封装/PCB 三月同比会否同步回落。"
+    },
+    "rental": {
+      "headline": "SemiAnalysis 长期基准小幅企稳，GetDeploying 按需挂牌仍分型号分化",
+      "evidence": "SemiAnalysis Spot-Contract Composite 最新截至 2026-11-17：H100 报 3.42 美元/GPU时（仍高于年初 2.70 但大幅低于 2023-10 的 8.75），B200 报 6.26 美元，A100 持平于 1.65 美元。GetDeploying 周挂牌中位数（2026-11-16）：H100 报 4.08 美元（前周 4.09）、H200 降至 4.72 美元（前周 5.00）、B200 报 8.07 美元、B300 报 9.50 美元；Runpod Secure H100 单卡目录报价 4.39 美元。各类口径互不拼接，且缺乏成交规模与集群利用率披露。",
+      "watch": "观察 H200/B200 在后续 4–8 周的 GetDeploying 挂牌中位数与报价供应商数量是否持续走低，以及 B200 合成基准与挂牌中位价的价差变化。"
+    },
+    "power": {
+      "headline": "电网设备 RPO 与积压保持扩张，核心部件排期仍在 20–50 周",
+      "evidence": "SEC 财报新增 RPO 显示 GE Vernova 2026-09-30 期末剩余履约义务由上季 1,762.8 亿增至 1,967.2 亿美元，当季营收 126.4 亿美元（环比 +13.8%）；Eaton Q3 合并营收 89.5 亿美元，美洲/全球电气积压分别同比 +33% / +121%；Vertiv Q3 营收由 32.7 亿增至 43.1 亿美元。Digital Realty 运营 IT 容量增至 3,157 MW（占用 2,874 MW）。施耐德 2026 年 11 月交期指南显示 LVDO 平均 50 周、SURESET 中压开关 20–50 周，交期约束并未因上游扩产立即消失。",
+      "watch": "跟踪 GE Vernova 下季 RPO 与营收确认比例、施耐德后续新版交期指南同产品周数是否缩短，以及欧韩电网公司新接订单的连续披露情况。"
+    },
+    "quality": {
+      "headline": "上游存储现金流强劲，部分服务器整机厂现金流与存货明显背离",
+      "evidence": "截至最新季报，Micron 经营现金流跃升至 439.7 亿美元（单季 FCF 328.6 亿，DIO 129.2 天），盈利兑现现金效率高。整机侧出现结构分化：SMCI 在 2026-09-30 季度的经营现金流转为 -4.34 亿美元（FCF -4.76 亿美元），存货总额升至 150.5 亿美元；Dell（07-31 末）产成品由 9.35 亿增至 12.22 亿、DIO 由 32.2 天升至 44.5 天、单季 FCF 由 31.2 亿降至 9.9 亿美元。NVIDIA（07-26 末）在制品与原料上升但产成品由 92.0 亿降至 68.6 亿美元，尚需跟踪下游交付放量节奏。",
+      "watch": "下季度重点核验 SMCI 经营现金流能否由负转正、Dell 产成品与周转天数是否继续攀升，以及 AMD 原料/在制品备货（合计 96.3 亿美元）后续转化速度。"
+    }
+  },
+  "sources": [
+    {"title": "NVIDIA · SEC XBRL 标准财报与 2026-07 季报", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"},
+    {"title": "Yahoo Finance · 核心 AI 算力企业估值截面 (NVDA 等)", "url": "https://finance.yahoo.com/quote/NVDA"},
+    {"title": "Microsoft · SEC XBRL 财报与 2026-09 季报 (含 RPO/CapEx)", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"},
+    {"title": "Amazon · SEC XBRL 与 2026 Q3 财报", "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"},
+    {"title": "Alphabet · SEC XBRL 与 2026 Q3 Google Cloud 附注", "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"},
+    {"title": "Oracle · SEC XBRL 财报 (含 RPO 与现金资本开支)", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json"},
+    {"title": "GE Vernova · SEC XBRL 财报 (含 2026-09 RPO)", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json"},
+    {"title": "SMCI · SEC XBRL 财报 (存货与经营现金流)", "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json"},
+    {"title": "戴尔 · FY2027 Q2 AI 服务器订单、收入与积压", "url": "https://investors.delltechnologies.com/_assets/_fd06632c0c625ac8127aa6deaadb8836/delltechnologies/db/3576/34751/pdf/Q2_FY27_Performance_Review.pdf#page=10"},
+    {"title": "HPE · FY2026 Q3 AI 系统订单与积压", "url": "https://investors.hpe.com/~/media/Files/H/HP-Enterprise-IR/documents/q3-2026/q3-2026-earnings-presentation.pdf#page=9"},
+    {"title": "台湾公开资讯观测站 · 2026 年 10 月月营收", "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html"},
+    {"title": "SemiAnalysis · 公开长期租价基准", "url": "https://gpu-index.semianalysis.com/"},
+    {"title": "GetDeploying · 周度挂牌价格与口径", "url": "https://getdeploying.com/dataset/gpu-prices"},
+    {"title": "施耐德 · 2026 年 11 月交期指南", "url": "https://download.se.com/files?p_Doc_Ref=Monthly_Lead&p_enDocType=Catalog&p_File_Name=Monthly%20Lead%20Times.pdf"},
+    {"title": "Digital Realty · 2026 Q3 补充报告", "url": "https://investor.digitalrealty.com/static-files/dbe7bde5-da83-4211-8f76-0f7624c48eab"}
+  ]
+}

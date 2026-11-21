@@ -32,10 +32,10 @@ const visible = computed(() => {
     v-if="visible"
     role="region"
     :aria-label="'AI 评论 — ' + LABELS[section]"
-    class="bg-card border border-border rounded-xl p-4 transition-colors hover:border-border-hi"
+    class="card-elevated bg-card border border-border rounded-xl p-4 transition-colors hover:border-border-hi"
   >
-    <div class="flex items-center gap-2 mb-2">
-      <div class="text-xs text-text-3 uppercase tracking-wide">AI 评论 · {{ LABELS[section] }}</div>
+    <div class="flex items-center gap-2 pb-2 mb-2 border-b border-border-subtle">
+      <div class="text-xs font-medium text-text-2">AI 评论 · {{ LABELS[section] }}</div>
       <span v-if="data.stale" class="text-xs px-1.5 py-0.5 rounded bg-warn-soft text-warn">历史分析</span>
     </div>
 
@@ -65,11 +65,10 @@ const visible = computed(() => {
       </template>
     </div>
 
-    <!-- provenance 简行：model · 生成于 · tpl hash 前 8 位 -->
-    <div v-if="data.status === 'ok' && data.provenance" class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-3">
+    <!-- provenance 简行 -->
+    <div v-if="data.status === 'ok' && data.provenance" class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-3" :title="data.provenance.template_hash ? `tpl ${data.provenance.template_hash}` : undefined">
       <span v-if="data.provenance.model">{{ data.provenance.model }}</span>
-      <span v-if="data.provenance.generated_at">· 生成于 {{ data.provenance.generated_at }}</span>
-      <span v-if="data.provenance.template_hash">· tpl {{ data.provenance.template_hash.slice(0, 8) }}</span>
+      <span v-if="data.provenance.generated_at">· {{ data.provenance.generated_at }}</span>
     </div>
   </section>
 </template>

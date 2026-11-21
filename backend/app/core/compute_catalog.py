@@ -89,13 +89,19 @@ for key, label, desc in [
 ]:
     _metric(key, label, "currency", desc, nonnegative=key not in {"operating_income", "net_income", "gross_profit", "operating_cash_flow"})
 _metric("eps", "稀释 EPS", "currency/share", "直接披露的单季 EPS，不用全年减九个月机械推导。")
+_metric("free_cash_flow", "自由现金流 (FCF)", "currency", "同口径单季经营现金流 − 现金资本开支。", derived=True, nonnegative=False)
 _metric("eps_consensus", "固定目标期 EPS 共识", "currency/share", "锁定供应商、目标期及已验证 basis；口径未知只保留候选。")
 _metric("gpu_hour_price", "每 GPU 小时公开报价", "USD/GPU-hour", "精确型号、配置和合同的挂牌价，不是成交价、利用率或整个市场均价。", nonnegative=True)
 _metric("gpu_rental_composite", "现货与合约合成基准", "USD/GPU-hour", "SemiAnalysis公开Spot-Contract Composite，供应商加权并结合适用合约调查；按日期公布的基准，非单家挂牌、成交价或纯现货价。历史为当前可见版本，非当时已知值。", nonnegative=True)
 _metric("it_capacity_mw", "运营 IT 容量", "MW", "保留权益/100%范围；不是实际耗电或 GPU 利用率。", nonnegative=True)
 _metric("occupied_it_mw", "已占用 IT 容量", "MW", "出租/占用容量，不是电表负荷。", nonnegative=True)
 _metric("book_to_bill", "订单销售比", "ratio", "同范围同期间订单 / 收入；季度与 TTM 不混用。", nonnegative=True)
+_metric("forward_pe", "前瞻 P/E", "ratio", "市场日频快照（Yahoo Finance / Finnhub），反映预期盈利倍数，不替代固定目标期共识修订。", nonnegative=True)
+_metric("trailing_pe", "TTM P/E", "ratio", "过去 12 个月实现盈利估值倍数。", nonnegative=True)
+_metric("ev_to_ebitda", "EV / EBITDA", "ratio", "企业价值倍数，反映资本结构与折旧前盈利水平。", nonnegative=True)
+_metric("market_cap", "总市值", "currency", "按原币计价的市场总市值快照（仅原币匹配发行地时写入）。", nonnegative=True)
 for key, label, desc in [
+    ("capex_to_ocf", "资本开支 / 经营现金流", "现金资本开支占经营现金流比例（%），衡量投入强度与自我造血承压。"),
     ("orders_yoy", "订单同比", "公司披露的订单变化；未披露的季度不插值。"),
     ("backlog_yoy", "积压订单同比", "与新增订单、交付收入分开。"),
     ("gross_margin", "毛利率", "同范围毛利 / 营收 × 100。"),
@@ -114,10 +120,10 @@ _metric("dso", "平均贸易应收周转天数", "days", "期初期末平均贸�
 
 PANELS = [
     dict(id="earnings", title="盈利现状与预期", question="盈利规模与增长速度，正在怎样变化？", entities=["NVDA", "AMD", "AVGO", "MU", "TSM", "MRVL"],
-         charts=[("收入与增速", ["revenue", "segment_revenue", "revenue_yoy", "segment_revenue_yoy"]), ("经营利润率", ["gross_margin", "operating_margin"]), ("单季 EPS 与同比", ["eps", "eps_consensus", "eps_yoy"])],
+         charts=[("收入与增速", ["revenue", "segment_revenue", "revenue_yoy", "segment_revenue_yoy"]), ("经营利润率", ["gross_margin", "operating_margin"]), ("单季 EPS 与同比", ["eps", "eps_consensus", "eps_yoy"]), ("估值倍数", ["forward_pe", "trailing_pe", "ev_to_ebitda"])],
          caveat="实际、指引、共识分线；同比增速降低与收入绝对下降分别判断。"),
     dict(id="demand", title="客户需求与资本投入", question="大客户实际花了多少资本开支，云收入有没有跟上？", entities=["MSFT", "AMZN", "GOOGL", "META", "ORCL", "CRWV", "NBIS"],
-         charts=[("资本开支（CapEx）", ["cash_capex", "reported_capex"]), ("融资租赁", ["finance_lease_additions", "finance_lease_principal"]), ("云业务兑现", ["cloud_revenue", "cloud_revenue_yoy", "cloud_operating_margin"]), ("利润与现金承接", ["net_income", "operating_cash_flow"]), ("合同承接", ["rpo", "backlog"])],
+         charts=[("资本开支（CapEx）", ["cash_capex", "reported_capex"]), ("融资租赁", ["finance_lease_additions", "finance_lease_principal"]), ("云业务兑现", ["cloud_revenue", "cloud_revenue_yoy", "cloud_operating_margin"]), ("利润、现金与投入强度", ["net_income", "operating_cash_flow", "free_cash_flow", "capex_to_ocf"]), ("合同承接 (RPO)", ["rpo", "backlog"])],
          caveat="优先用现金资本开支比较；公司披露值受租赁与确认时点影响，不跨公司直接加总。集团投入不是独立云业务或纯 AI 投入。Meta 不填云分部收入，未披露的 Azure 独立利润留空。"),
     dict(id="manufacturing", title="制造与交付", question="新订单有没有接上？在手订单何时能兑现为营收？", entities=["DELL", "HPE", "TW6669", "TW2382", "TW2317", "TW3231", "TW2356", "TW2308", "TW3017", "TW2301", "TW3324", "TW2368", "TW2383", "TW3044", "TW6274", "TSM", "ASX", "SKHYNIX", "MU", "SAMSUNG", "AVGO", "MRVL", "ANET", "COHR", "AMKR", "SMCI", "TW3653", "TW2421", "TW6282", "TW6412", "TW4938"],
          charts=[("订单与排期", ["new_orders", "backlog", "ai_server_revenue"]), ("月度合并营收", ["monthly_revenue"]), ("月度营收增速", ["monthly_revenue_yoy", "monthly_revenue_3m_yoy"]), ("季度业务与利润", ["segment_revenue", "segment_revenue_yoy", "gross_margin"])],
@@ -125,10 +131,10 @@ PANELS = [
     dict(id="rental", title="算力租赁与使用条件", question="同一配置的算力报价与可观察供给怎样变化？", entities=[],
          charts=[("按需挂牌周价 · GetDeploying", ["gpu_hour_price"]), ("长期合成基准 · SemiAnalysis", ["gpu_rental_composite"])], caveat="挂牌周中位数与现货/合约合成基准口径不同，分图展示，不拼接、不等同成交或利用率。"),
     dict(id="power", title="电力与部署条件", question="设备订单是否兑现为可运营的 IT 容量？", entities=["ETN", "SCHNEIDER", "VRT", "DLR", "D", "GEV", "SIEMENS_ENERGY", "HITACHI_ENERGY", "HD_HYUNDAI", "HYOSUNG"],
-         charts=[("设备交付", ["revenue", "segment_revenue", "segment_revenue_yoy"]), ("订单与积压同比", ["orders_yoy", "backlog_yoy"]), ("订单销售比", ["book_to_bill"]), ("运营与占用容量", ["it_capacity_mw", "occupied_it_mw"])],
+         charts=[("设备交付", ["revenue", "segment_revenue", "segment_revenue_yoy"]), ("在手合同与积压", ["rpo", "orders_yoy", "backlog_yoy"]), ("订单销售比", ["book_to_bill"]), ("运营与占用容量", ["it_capacity_mw", "occupied_it_mw"])],
          caveat="合同 MW、运营 IT MW 与实际耗电不同。Vertiv 订单披露频率变化保留，旧交期不视作当前。"),
     dict(id="quality", title="库存与盈利质量", question="扩张占用的资金，能否随交付和回款释放？", entities=["NVDA", "AMD", "MU", "TSM", "TW6669", "DELL", "SMCI", "MSFT"],
-         charts=[("库存分类", ["inventory_raw", "inventory_wip", "inventory_finished", "inventory_other", "inventory_total"]), ("库存与贸易回款天数", ["dio", "dso"]), ("利润与经营现金", ["net_income", "operating_cash_flow"])],
+         charts=[("库存分类", ["inventory_raw", "inventory_wip", "inventory_finished", "inventory_other", "inventory_total"]), ("库存与贸易回款天数", ["dio", "dso"]), ("利润与经营现金", ["net_income", "operating_cash_flow", "free_cash_flow"])],
          caveat="未单列分类不填零；DIO 用销售成本，DSO 用贸易应收。云服务器属 PP&E，不能用云商存货推 GPU 闲置。"),
 ]
 
@@ -159,6 +165,7 @@ SOURCES = [
     dict(id="sec", name="SEC 标准财务", method="API", url="https://www.sec.gov/search-filings/edgar-application-programming-interfaces", cadence="按申报更新", history="按公司/tag 回填，保留修订；季度派生需要预热", status="available"),
     dict(id="tw", name="台湾月营收", method="API / 固定表解析", url="https://mopsfin.twse.com.tw/opendata/t187ap05_L.csv", cadence="月度，发布窗口补采", history="默认回补 36 个月，基期额外预取；现存历史非 PIT", status="available"),
     dict(id="gpu", name="GPU 公开报价", method="API", url="https://api.runpod.io/graphql", cadence="日度快照", history="首采起积累，不回填假历史", status="available"),
+    dict(id="valuation", name="市场估值快照", method="CLI 公开市场接口", url="https://finnhub.io/docs/api", cadence="CLI 按需采集", history="Yahoo Finance 主采 + Finnhub 可选校验，仅保留每日可见快照", status="available"),
     dict(id="agent", name="官方特色经营披露", method="Agent / 固定表", url="https://www.sec.gov/edgar/search/", cadence="季报、电话会与重大公告", history="原文逐期提取；目标/合同/实际分开", status="available"),
     dict(id="consensus", name="盈利共识", method="条件接口", url="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Ticker.get_eps_trend.html", cadence="供应商更新", history="须验口径、财季、权限；历史从合格快照积累", status="conditional"),
     dict(id="licensed_rental", name="Ornn / Silicon Data 基准", method="授权后接入", url="https://www.silicondata.com/products/silicon-index", cadence="供应商定义", history="自动监控/展示许可待确认，当前不调用", status="disabled"),

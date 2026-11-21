@@ -14,6 +14,8 @@ import numpy as np
 
 # allow `import _pipeline` whether run as a script or loaded via importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.debt_basis import with_debt_basis
 from _pipeline import backup_db, commit_staging, discard_staging, enforce_indexes, open_staging  # noqa: E402
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "macro_data.db")
@@ -248,8 +250,7 @@ def compute_derived(conn):
             quarterly["gdp_yoy_smooth"] = quarterly["gdp_yoy"].rolling(16, min_periods=4).mean()
 
     # ─── 居民真实杠杆率（债务 / 可支配收入）───
-    # 居民杠杆率相对"年度 GDP"; gdp 表每年仅 01-01 一行且 gdp_abs 为 Q1 累计(单季),
-    # 故 ×4 年化近似全年 GDP 作债务基数(标准年化, 注明)。用单季 GDP 会低估约 4 倍。
+    # 分子优先使用该季末已可得的全年 GDP；不能拿当年以后才发布的 Q4 回填。
     if not hh_income.empty and not quarterly.empty and "gdp_abs" in quarterly.columns:
         hi = hh_income.copy()
         hi["date"] = pd.to_datetime(hi["date"])
@@ -269,23 +270,7 @@ def compute_derived(conn):
                                   left_on="date", right_on="_asof", direction="backward")
         quarterly = quarterly.drop(columns=["_asof"])
         if "household" in quarterly.columns:
-            # 年度GDP 优先用该年 Q4(10月)累计行; 当年无 Q4 用上年全年; 仍无则 Q1×4 近似。
-            g = load_table(conn, "gdp")
-            ann = pd.Series(dtype=float)
-            if not g.empty:
-                gg = g.copy(); gg["date"] = pd.to_datetime(gg["date"])
-                gg["year"] = gg["date"].dt.year; gg["month"] = gg["date"].dt.month
-                q4 = gg[gg["month"] == 10]
-                if not q4.empty:
-                    ann = q4.groupby("year")["gdp_abs"].last()
-            q = quarterly.copy(); q["year"] = pd.to_datetime(q["date"]).dt.year
-            if not ann.empty:
-                gdp_annual = q["year"].map(ann).ffill().fillna(q["gdp_abs"] * 4.0)
-            else:
-                gdp_annual = q["gdp_abs"] * 4.0
-            quarterly["hh_debt_abs"] = quarterly["household"] / 100.0 * gdp_annual
-            quarterly["hh_income_share"] = quarterly["income_abs"] / gdp_annual * 100.0
-            quarterly["hh_debt_to_income"] = quarterly["hh_debt_abs"] / quarterly["income_abs"] * 100.0
+            quarterly = with_debt_basis(quarterly, gdp)
             log(f"  ✅ hh_debt_to_income: {quarterly['hh_debt_to_income'].notna().sum()} / {len(quarterly)} quarters")
 
     if not quarterly.empty:

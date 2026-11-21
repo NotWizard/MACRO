@@ -1,5 +1,5 @@
 import type { EChartsOption } from 'echarts'
-import type { ComputeSeries, ComputeMetric } from '@/api/compute'
+import type { ComputeSeries, ComputeMetric, ComputeEntity } from '@/api/compute'
 import { chartTheme } from '@/design/echarts.theme'
 
 const currencies: Record<string, string> = { USD: '美元', TWD: '新台币', EUR: '欧元', KRW: '韩元' }
@@ -70,6 +70,69 @@ function shortScope(s: ComputeSeries): string {
   if (scope === 'consolidated') return `${basis}${s.frequency === 'annual' ? ' · 全年' : ''}`
   const short = scope.split(/[;；]/)[0]!.trim()
   return `${basis} · ${short.length > 18 ? short.slice(0, 17) + '…' : short}`
+}
+
+export function compareOption(
+  seriesList: ComputeSeries[],
+  entities: Record<string, ComputeEntity>,
+  metricMeta?: ComputeMetric,
+): EChartsOption {
+  const theme = chartTheme()
+  const t = { palette: theme.palette, textMuted: theme.colors.text3, border: theme.colors.grid }
+  const first = seriesList[0]
+  const unit = first?.unit ?? metricMeta?.unit ?? ''
+  const currency = first?.currency ?? null
+  const dates = [...new Set(seriesList.flatMap(s => s.points.map(p => p.period_end)))].sort()
+  const singleDate = dates.length === 1
+  return {
+    animation: false,
+    aria: { enabled: true },
+    color: t.palette,
+    tooltip: {
+      trigger: 'axis',
+      confine: true,
+      renderMode: 'richText',
+      valueFormatter: v => typeof v === 'number' ? v.toLocaleString('zh-CN', { maximumFractionDigits: 3 }) : String(v ?? '未披露'),
+    },
+    legend: { type: 'plain', bottom: 0, itemGap: 12, textStyle: { color: t.textMuted, fontSize: 10 } },
+    grid: { left: 14, right: 16, top: 30, bottom: 75, containLabel: true },
+    xAxis: {
+      type: singleDate ? 'category' : 'time',
+      ...(singleDate ? { data: dates } : {}),
+      axisLabel: { color: t.textMuted, fontSize: 10, hideOverlap: true },
+      axisLine: { lineStyle: { color: t.border } },
+      splitLine: { show: false },
+    },
+    yAxis: [{
+      type: 'value',
+      name: unitLabel(unit, currency),
+      scale: true,
+      nameTextStyle: { color: t.textMuted, fontSize: 10, align: 'left' },
+      axisLabel: { color: t.textMuted, fontSize: 10 },
+      splitLine: { show: true, lineStyle: { color: t.border, type: 'dashed' } },
+    }],
+    series: seriesList.map(s => {
+      const entityName = entities[s.entity]?.name ?? s.entity
+      const dupEntity = seriesList.filter(x => x.entity === s.entity).length > 1
+      const scopeHint = dupEntity ? shortScope(s) : ''
+      const kindHint = s.kind === 'actual' ? '' : s.kind === 'guidance' ? ' · 指引' : ' · 共识'
+      return {
+        id: s.id,
+        name: `${entityName}${scopeHint}${kindHint}`,
+        type: 'line' as const,
+        showSymbol: s.frequency !== 'daily',
+        symbolSize: 5,
+        connectNulls: false,
+        tooltip: {
+          valueFormatter: v => typeof v === 'number'
+            ? formatCompute(v * (s.unit === 'currency' ? 1e8 : 1), s.unit, s.currency)
+            : '未披露',
+        },
+        lineStyle: { width: 2, type: s.kind === 'actual' ? 'solid' as const : 'dashed' as const },
+        data: singleDate ? chartPoints(s).map(p => p[1]) : chartPoints(s),
+      }
+    }),
+  }
 }
 
 export function preferredSeries(series: ComputeSeries[]): ComputeSeries[] {

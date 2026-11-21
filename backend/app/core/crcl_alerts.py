@@ -1,7 +1,7 @@
 """CRCL alert engine — evaluates spec rules against collected data.
 
 Rules come from docs/CRCL监控体系.md 决策规则. Each evaluate() returns
-(status, message) with status ∈ {ok, triggered, insufficient_data}.
+(status, message) with status ∈ {ok, triggered, insufficient_data, not_due}.
 Only status *changes* are written to the alerts table (no log spam).
 
 Data-driven rules use metric_points (auto-collected); judgment rules use
@@ -12,7 +12,7 @@ import json
 import logging
 import re
 from calendar import monthrange
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -51,13 +51,13 @@ def validation_error_details(exc: ValidationError) -> list[dict]:
 # is exactly the semantic-typo guard we want for hand-maintained numbers.
 class _Flags(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    fed_cutting: bool = False
-    clarity_act_passed: bool = False
+    fed_cutting: bool | None = None
+    clarity_act_passed: bool | None = None
 
 
 class _Quarter(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    period: str
+    period: str = Field(pattern=r"^\d{4}Q[1-4]$")
     total_revenue_m: StrictFloat | None = None
     total_revenue_yoy_pct: StrictFloat | None = None
     reserve_revenue_m: StrictFloat | None = None
@@ -78,6 +78,9 @@ class _Quarter(BaseModel):
     usdc_onchain_volume_t: StrictFloat | None = None
     distribution_cost_m: StrictFloat | None = None
     distribution_cost_ratio_pct: StrictFloat | None = None
+    operating_expenses_m: StrictFloat | None = None
+    operating_expenses_yoy_pct: StrictFloat | None = None
+    net_income_m: StrictFloat | None = None
     eurc_circ_m: StrictFloat | None = None
     cpn_tpv_annualized_b: StrictFloat | None = None
     cpn_quarter_tpv_b: StrictFloat | None = Field(default=None, ge=0)
@@ -201,13 +204,20 @@ class FundamentalsFile(BaseModel):
     arc: _ArcDisclosure | None = None
     second_curve: _SecondCurve | None = None
 
+    @field_validator("quarters")
+    @classmethod
+    def unique_quarters(cls, rows: list[_Quarter]):
+        if len({q.period for q in rows}) != len(rows):
+            raise ValueError("重复季度，须核实后保留同一版本")
+        return rows
+
 
 RULES = {
-    "y_usdc_growth": ("yellow", "USDC 流通量同比增速 <15%（跑不赢降息）"),
+    "y_usdc_growth": ("yellow", "USDC 流通量同比增速低于观察阈值 15%"),
     "y_nonreserve_stagnant": ("yellow", "剔除已标注一次性收入后，非储备占比连续两季停滞（变化 <1pp）"),
-    "y_distribution_cost": ("yellow", "分发成本率 >60% 且无下降趋势"),
-    "r_thesis_falsified": ("red", "论点证伪：2027 年中 调整后非储备占比 <10% + 流通增速 <10% + 降息持续"),
-    "c_thesis_confirmed": ("confirm", "论点确认：调整后非储备占比 >15% + 流通增速 ≥20% + Clarity Act 通过"),
+    "y_distribution_cost": ("yellow", "季度分发与交易成本率 >60%，且未较相邻上季下降"),
+    "r_thesis_falsified": ("red", "自 2027 年中起：调整后非储备占比 <10% + 流通增速 <10% + 降息持续"),
+    "c_thesis_confirmed": ("confirm", "组合条件：调整后非储备占比 >15% + 流通增速 ≥20% + Clarity Act 通过（非商用证明）"),
 }
 
 
@@ -265,15 +275,18 @@ def _latest_nonreserve_share(f: FundamentalsFile) -> float | None:
     return adjusted_nonreserve_share(max(dated, key=lambda pair: pair[0])[1])
 
 
-def _usdc_yoy() -> float | None:
+def _usdc_yoy(min_latest: date | None = None) -> float | None:
     """USDC 流通量同比（%）：最新值 vs ~365 天前的值。"""
     series = crcl_db.get_series("usdc_circ")
-    if len(series) < 300:
+    if len(series) < 2:
         return None
     latest = series[-1]
-    target = datetime.strptime(latest["date"], "%Y-%m-%d").timestamp() - 365 * 86400
-    past = min(series, key=lambda p: abs(datetime.strptime(p["date"], "%Y-%m-%d").timestamp() - target))
-    if past["value"] <= 0:
+    current = date.fromisoformat(latest["date"])
+    if min_latest and current < min_latest:
+        return None
+    target = current - timedelta(days=365)
+    past = min(series, key=lambda p: abs((date.fromisoformat(p["date"]) - target).days))
+    if abs((date.fromisoformat(past["date"]) - target).days) > 7 or past["value"] <= 0:
         return None
     return (latest["value"] / past["value"] - 1) * 100
 
@@ -281,7 +294,7 @@ def _usdc_yoy() -> float | None:
 def _eval_y_usdc_growth() -> tuple[str, str]:
     yoy = _usdc_yoy()
     if yoy is None:
-        return "insufficient_data", "USDC 历史数据不足 300 天，无法计算同比"
+        return "insufficient_data", "缺少可比的 USDC 同期基数（上年同日前后 7 天），无法计算同比"
     if yoy < 15:
         return "triggered", f"USDC 流通量同比 {yoy:.1f}% < 15%"
     return "ok", f"USDC 流通量同比 {yoy:.1f}% ≥ 15%"
@@ -315,35 +328,42 @@ def _eval_y_nonreserve_stagnant() -> tuple[str, str]:
 
 def _eval_y_distribution_cost() -> tuple[str, str]:
     f = _load_fundamentals()
-    ratios = [
-        q.distribution_cost_ratio_pct
-        for q in f.quarters
-        if q.distribution_cost_ratio_pct is not None
-    ] + [
-        a.distribution_cost_ratio_pct
-        for a in f.annual
-        if a.distribution_cost_ratio_pct is not None
-    ]
-    if not ratios:
-        return "insufficient_data", "annual.distribution_cost_ratio_pct 未填写（对照年报后手工维护）"
-    if ratios[-1] > 60:
-        return "triggered", f"分发成本率 {ratios[-1]}% > 60%"
-    return "ok", f"分发成本率 {ratios[-1]}% ≤ 60%"
+    qs = sorted((i, q) for q in f.quarters if (i := _quarter_ordinal(q.period)) is not None)
+    if not qs or qs[-1][1].distribution_cost_ratio_pct is None:
+        annual = max((a for a in f.annual if a.distribution_cost_ratio_pct is not None),
+                     key=lambda a: a.period, default=None)
+        note = f"；{annual.period} 年度 {annual.distribution_cost_ratio_pct:g}% 仅作参考" if annual else ""
+        return "insufficient_data", "最新季度成本率未披露" + note
+    idx, q = qs[-1]
+    ratio = q.distribution_cost_ratio_pct
+    if ratio <= 60:
+        return "ok", f"{q.period} 成本率 {ratio:g}%，未超过 60%"
+    if len(qs) < 2 or qs[-2][0] != idx - 1 or qs[-2][1].distribution_cost_ratio_pct is None:
+        return "insufficient_data", f"{q.period} 成本率 {ratio:g}% > 60%，缺相邻上季，无法判断趋势"
+    prev = qs[-2][1]
+    changed = f"{prev.period} {prev.distribution_cost_ratio_pct:g}% → {q.period} {ratio:g}%"
+    if ratio < prev.distribution_cost_ratio_pct:
+        return "ok", f"{changed}，仍高于 60% 但较上季下降"
+    return "triggered", f"{changed}，高于 60% 且未下降"
 
 
 def _eval_r_thesis_falsified() -> tuple[str, str]:
-    f = _load_fundamentals()
-    share = _latest_nonreserve_share(f)
-    yoy = _usdc_yoy()
     now = _today()
     checkpoint = datetime(2027, 6, 30).date()
     if now < checkpoint:
-        return "ok", f"检查点 2027-06-30 未到（当前 {now.isoformat()}）"
+        return "not_due", f"检查点 2027-06-30 未到（当前 {now.isoformat()}）"
+    f = _load_fundamentals()
+    if not any(q.period >= "2027Q2" for q in f.quarters):
+        return "insufficient_data", "检查点已到，等待 2027Q2 或之后的完整季度财报"
+    share = _latest_nonreserve_share(f)
+    yoy = _usdc_yoy(min_latest=checkpoint)
     missing = []
     if share is None:
         missing.append("调整后非储备占比")
     if yoy is None:
         missing.append("流通量同比")
+    if f.flags.fed_cutting is None:
+        missing.append("降息状态")
     if missing:
         return "insufficient_data", "缺少：" + "、".join(missing)
     conds = share < 10 and yoy < 10 and f.flags.fed_cutting
@@ -360,6 +380,8 @@ def _eval_c_thesis_confirmed() -> tuple[str, str]:
     yoy = _usdc_yoy()
     if share is None or yoy is None:
         return "insufficient_data", "缺少调整后非储备占比或流通量同比数据"
+    if f.flags.clarity_act_passed is None:
+        return "insufficient_data", "Clarity Act 状态未核实，不能据此判定组合条件"
     conds = (
         share > 15
         and yoy >= 20

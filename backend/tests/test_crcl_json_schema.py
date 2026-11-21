@@ -89,6 +89,17 @@ def test_valid_fundamentals_roundtrip(tmp_path, monkeypatch):
     assert res == VALID_FUNDAMENTALS  # originals and unknown editorial metadata survive
 
 
+def test_quarter_order_is_chronological_and_duplicates_are_ambiguous(tmp_path, monkeypatch):
+    payload = _deepcopy(VALID_FUNDAMENTALS)
+    payload["quarters"].reverse()
+    path = _write(tmp_path, "f.json", payload)
+    _point_fundamentals(monkeypatch, path)
+    assert [q["period"] for q in crcl.fundamentals()["quarters"]] == ["2026Q1", "2026Q2"]
+    payload["quarters"].append(payload["quarters"][0])
+    _write(tmp_path, "f.json", payload)
+    assert "error" in crcl.fundamentals()
+
+
 def test_one_off_adjustment_is_shared_by_api_and_live_alerts(tmp_path, monkeypatch):
     recent = _deepcopy(VALID_FUNDAMENTALS)
     recent["flags"]["clarity_act_passed"] = True
@@ -248,4 +259,13 @@ def test_real_data_files_validate_under_schema():
     events = json.loads((DATA_DIR / "crcl_events.json").read_text(encoding="utf-8"))
     fundamentals = json.loads((DATA_DIR / "crcl_fundamentals.json").read_text(encoding="utf-8"))
     crcl.CrclEventsFile.model_validate(events)
-    crcl_alerts.FundamentalsFile.model_validate(fundamentals)
+    parsed = crcl_alerts.FundamentalsFile.model_validate(fundamentals)
+    assert all(q.operating_expenses_m is not None and q.net_income_m is not None for q in parsed.quarters)
+
+
+def test_opex_and_net_income_rejects_string_values(tmp_path, monkeypatch):
+    bad = _deepcopy(VALID_FUNDAMENTALS)
+    bad["quarters"][0]["operating_expenses_m"] = "242.35"
+    _point_fundamentals(monkeypatch, _write(tmp_path, "f.json", bad))
+    res = crcl.fundamentals()
+    assert "error" in res and "operating_expenses_m" in res["error"]

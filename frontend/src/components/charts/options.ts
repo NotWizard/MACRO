@@ -46,7 +46,7 @@ const bottomXAxis = () => {
   const axis = baseAxis()
   return { ...axis, axisLine: { ...axis.axisLine, onZero: false }, splitLine: { show: false } }
 }
-const dualGrid = { left: 12, right: 12, top: 36, bottom: 47, containLabel: true }
+const dualGrid = { left: 12, right: 12, top: 42, bottom: 47, containLabel: true }
 
 export function trimEmptyEdges(rows: Rec[], cols: string[]): Rec[] {
   const hasValues = (row: Rec) => cols.some((col) => numeric(row[col]))
@@ -202,14 +202,14 @@ export function buildScatterQuadrant(
   quadrantLabels?: { tl?: string; tr?: string; bl?: string; br?: string },
 ): EChartsOption {
   const { colors: COLORS, palette: PALETTE } = chartTheme()
-  const byPhase = new Map<string, [number, number][]>()
+  const byPhase = new Map<string, ([number, number] | [number, number, string])[]>()
   for (const r of cycle) {
     const x = r[xKey] as number | null
     const y = r[yKey] as number | null
     if (x == null || y == null) continue
     const p = (r.phase as string) ?? 'unknown'
     if (!byPhase.has(p)) byPhase.set(p, [])
-    byPhase.get(p)!.push([x, y])
+    byPhase.get(p)!.push(r.date ? [x, y, String(r.date)] : [x, y])
   }
   const refLines: Array<{ yAxis: number } | { xAxis: number }> = []
   if (hline != null) refLines.push({ yAxis: hline })
@@ -365,6 +365,7 @@ export function buildBarLineCombo(
  *  markLineName overrides the label (e.g. 零线 for the demographics zero line). */
 export function buildMultiLine(
   derived: Rec[], cols: { col: string; name: string }[], yUnit = '', markLineAt?: number, markLineName = '荣枯线',
+  opts: { connectNulls?: boolean } = {},
 ): EChartsOption {
   const { colors: COLORS, palette: PALETTE } = chartTheme()
   const rows = trimEmptyEdges(derived, cols.map((c) => c.col))
@@ -372,7 +373,7 @@ export function buildMultiLine(
   const series: LineSeriesOption[] = cols.map((c, i): LineSeriesOption => {
     const color = PALETTE[i % PALETTE.length]
     return {
-      name: withUnit(c.name, yUnit), type: 'line', connectNulls: false, showSymbol: false,
+      name: withUnit(c.name, yUnit), type: 'line', connectNulls: opts.connectNulls ?? false, showSymbol: false,
       itemStyle: { color },            // legend marker = line color
       lineStyle: { width: 2, color },
       data: rows.map((r) => r[c.col]),

@@ -39,6 +39,31 @@ def test_yellow_single_failure():
     assert h["status"] == "yellow"
 
 
+def test_field_receipts_distinguish_landed_revisions_and_skips(tmp_path, monkeypatch):
+    import json
+    import pandas as pd
+    from scripts._pipeline import observation_changes
+    from backend.app.core import refresh
+
+    before = pd.DataFrame({"date": ["2025-03-01"] * 2, "city": ["A", "B"],
+                           "price": [1., 2.], "sales": [3., 4.]})
+    after = pd.concat([before.assign(price=[1., 9.]), before.iloc[:1].assign(date="2025-04-01", sales=float("nan"))])
+    changes = observation_changes(before, after, ["date", "city"])
+    assert changes["price"] == {"previous": "2025-03-01", "latest": "2025-04-01", "advanced": True, "revised": True}
+    assert changes["sales"] == {"previous": "2025-03-01", "latest": "2025-03-01", "advanced": False, "revised": False}
+    assert observation_changes(before, after.drop(columns="sales"), ["date", "city"])["sales"]["revised"]
+    assert observation_changes(pd.DataFrame(), before, ["date", "city"])["sales"]["advanced"]
+    manifest = {"tables": {"a": {"status": "updated", "changes": changes}},
+                "sources": [_src("a"), _src("b")], "committed": True}
+    a, b = sources_health(manifest)["sources"]
+    assert a["attempted"] and a["changes"] == changes and not b["attempted"]
+    assert sources_health(manifest | {"committed": False})["sources"][0]["changes"] is None
+    path = tmp_path / "receipt.json"
+    monkeypatch.setattr(refresh, "MANIFEST_PATH", path)
+    path.write_text(json.dumps(manifest))
+    assert "新观测 1、有历史修订 1、无变化 0" in refresh.read_manifest_summary()["msg"]
+
+
 def test_yellow_kept_previous_warning():
     m = {"ts": "t",
          "tables": {"cpi": {"status": "kept_previous", "reason": "empty result"}},

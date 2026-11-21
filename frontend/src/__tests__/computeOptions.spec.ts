@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { chartPoints, computeOption, formatCompute, preferredSeries } from '@/components/charts/computeOptions'
-import type { ComputeSeries, ComputePoint } from '@/api/compute'
+import { chartPoints, compareOption, computeOption, formatCompute, preferredSeries } from '@/components/charts/computeOptions'
+import type { ComputeEntity, ComputeSeries, ComputePoint } from '@/api/compute'
 
 const point = (date: string, value: number) => ({ period_end: date, value }) as ComputePoint
 const series = (changes: Partial<ComputeSeries> = {}): ComputeSeries => ({ id: 's1', entity: 'NVDA', metric: 'revenue', kind: 'actual', basis: 'US-GAAP', scope: 'consolidated', currency: 'USD', unit: 'currency', frequency: 'quarterly', points: [point('2025-03-31', 1e9), point('2025-06-30', 2e9)], ...changes })
@@ -54,5 +54,21 @@ describe('compute chart semantics', () => {
     const weekly = series({ frequency: 'weekly', unit: 'USD/GPU-hour', points: [point('2026-11-02', 2), point('2026-11-09', 3), point('2026-11-16', 4)] })
     expect(chartPoints(weekly)).toHaveLength(3)
     expect(chartPoints(weekly).every(p => p[1] !== null)).toBe(true)
+  })
+  it('builds aligned multi-company comparison curves with clean entity labels and unit formatting', () => {
+    const entities: Record<string, ComputeEntity> = {
+      MSFT: { id: 'MSFT', name: 'Microsoft', group: '云客户', currency: 'USD', note: '', tier: 'core' },
+      AMZN: { id: 'AMZN', name: 'Amazon', group: '云客户', currency: 'USD', note: '', tier: 'core' },
+    }
+    const opt = compareOption([
+      series({ id: 'msft-capex', entity: 'MSFT', metric: 'cash_capex', points: [point('2025-03-31', 15e9), point('2025-06-30', 18e9)] }),
+      series({ id: 'amzn-capex', entity: 'AMZN', metric: 'cash_capex', points: [point('2025-03-31', 24e9), point('2025-06-30', 27e9)] }),
+    ], entities)
+    expect(opt.yAxis).toHaveLength(1)
+    expect((opt.yAxis as { name: string }[])[0].name).toBe('亿美元')
+    const ss = opt.series as { name: string; data: [string, number | null][]; tooltip: { valueFormatter: (n: number) => string } }[]
+    expect(ss.map(s => s.name)).toEqual(['Microsoft', 'Amazon'])
+    expect(ss[0].data[1]).toEqual(['2025-06-30', 180])
+    expect(ss[1].tooltip.valueFormatter(270)).toBe('270 亿美元')
   })
 })

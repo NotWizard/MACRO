@@ -63,6 +63,57 @@ def _downsample(points: list[dict], max_points: int) -> list[dict]:
     return out
 
 
+def _unique_iso_ordinals(points: list[dict]) -> list[int] | None:
+    if not points:
+        return []
+    ords: list[int] = []
+    seen: set[str] = set()
+    for p in points:
+        d = p.get("date")
+        if not isinstance(d, str) or d in seen:
+            return None
+        try:
+            ords.append(datetime.date.fromisoformat(d).toordinal())
+        except ValueError:
+            return None
+        seen.add(d)
+    return ords
+
+
+def _downsample_aligned(series_map: dict[str, list[dict]], max_points: int) -> dict[str, list[dict]]:
+    """Thin multiple series onto a shared calendar ordinal grid so overlaid charts keep aligned dates."""
+    if not series_map or max_points <= 3:
+        return {k: _downsample(v, max_points) for k, v in series_map.items()}
+    max_len = max((len(v) for v in series_map.values()), default=0)
+    if max_len <= max_points:
+        return series_map
+    ords_map = {k: _unique_iso_ordinals(v) for k, v in series_map.items()}
+    spans = [
+        ords[-1] - ords[0] + 1
+        for k, ords in ords_map.items()
+        if ords and (len(ords) > max_points or len(ords) >= max_len // 2)
+    ]
+    max_span = max(spans, default=max_len)
+    stride = max(math.ceil(max_span / max(max_points - 2, 1)), 1)
+    out_map: dict[str, list[dict]] = {}
+    for k, pts in series_map.items():
+        n = len(pts)
+        if n <= max_points and n < max_len // 2:
+            out_map[k] = pts
+            continue
+        ords = ords_map.get(k)
+        if not ords or n < 3:
+            out_map[k] = _downsample(pts, max_points)
+            continue
+        picked: list[dict] = [pts[0]]
+        for idx in range(1, n - 1):
+            if ords[idx] % stride == 0:
+                picked.append(pts[idx])
+        picked.append(pts[-1])
+        out_map[k] = picked if len(picked) <= max_points else _downsample(pts, max_points)
+    return out_map
+
+
 # --- Schema for the hand-maintained events JSON (G22) -------------------
 # Enum sets mirror the documented values in data/crcl_events.json (_说明).
 EventCategory = Literal["财报", "监管", "宏观", "里程碑", "合作", "检查点"]
@@ -137,6 +188,8 @@ def metrics(
     else:
         wanted = crcl_db.all_metrics()
     since_iso = since.isoformat() if since else None
+    raw = {k: crcl_db.get_series(k, since=since_iso) for k in wanted}
+    sampled = _downsample_aligned(raw, max_points)
     return {
         "metrics": {
             k: {
@@ -144,7 +197,7 @@ def metrics(
                 "unit": crcl_collect.METRIC_LABELS.get(k, (k, "", "", ""))[1],
                 "source": crcl_collect.METRIC_LABELS.get(k, (k, "", "", ""))[2],
                 "freq": crcl_collect.METRIC_LABELS.get(k, (k, "", "", ""))[3],
-                "points": _downsample(crcl_db.get_series(k, since=since_iso), max_points),
+                "points": sampled[k],
             }
             for k in wanted
         }
@@ -198,6 +251,8 @@ def fundamentals():
         }
     for item, quarter in zip(raw.get("quarters", []), validated.quarters):
         item["adjusted_nonreserve_share_pct"] = crcl_alerts.adjusted_nonreserve_share(quarter)
+    if "quarters" in raw:
+        raw["quarters"].sort(key=lambda q: q["period"])
     return raw
 
 

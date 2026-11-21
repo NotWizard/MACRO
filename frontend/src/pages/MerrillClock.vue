@@ -11,13 +11,12 @@ import GraphCard from '@/components/layout/GraphCard.vue'
 import { phaseColor, phaseLabel } from '@/design/phases'
 import type { CycleFrame } from '@/api/types'
 import { themedOption } from '@/composables/useThemedOption'
+import { fmt, latestJoint } from './macroEvidence'
 
 const filters = useFiltersStore()
 const refresh = useRefreshStore()
-// 通胀原料曲线（美林纵轴 CPI 的主轴 + 短周期先行）
 type Rec = Record<string, string | number | null>
 
-// useAsyncData owns loading/error/abort; `load` is still the retry handler.
 const { data, errorText: error, loading, retry: load } = useAsyncData(async (signal) => {
   const [r, cp, cm, d] = await Promise.all([
     api.getCycle('merrill', filters.start ?? undefined, filters.end ?? undefined, { signal }),
@@ -34,14 +33,11 @@ const { data, errorText: error, loading, retry: load } = useAsyncData(async (sig
 }, { watch: [() => filters.start, () => filters.end, () => refresh.lastRefreshedAt] })
 
 const merrill = computed<CycleFrame | null>(() => data.value?.merrill ?? null)
-const cpiPpi = computed<Rec[]>(() => data.value?.cpiPpi ?? [])   // cpi_yoy,ppi_yoy
-const cpiMom = computed<Rec[]>(() => data.value?.cpiMom ?? [])   // cpi_mom,ppi_mom (环比呼应图)
+const cpiPpi = computed<Rec[]>(() => data.value?.cpiPpi ?? [])
+const cpiMom = computed<Rec[]>(() => data.value?.cpiMom ?? [])
 const demand = computed<Rec[]>(() => data.value?.demand ?? [])
+const clockReading = computed(() => latestJoint(merrill.value?.series ?? [], ['gdp_yoy', 'gdp_trend', 'cpi_yoy']))
 
-// Options built in computeds (not the template) → one markRaw'd object per
-// rebuild that ECharts merges into the live instance (preserves zoom/legend).
-// 分类边界是「GDP vs 趋势（5 期中位数潜在增长 ±0.5pp 死区）」而非 GDP=0：
-// 横轴换成 (gdp_yoy − gdp_trend)，零线即边界中心——点的相位颜色与视觉象限一致。
 const quadrant = computed(() =>
   (merrill.value?.series ?? []).map((r) => ({
     ...r,
@@ -70,30 +66,38 @@ const employmentOpt = themedOption(() => (buildMultiLine(demand.value, [
 </script>
 
 <template>
-  <div class="p-6 space-y-5">
-    <header><h1 class="text-xl font-bold text-text">美林时钟</h1>
-      <p class="text-xs text-text-3 mt-1">增长缺口 vs CPI 四象限，并补充消费、固定资产投资与就业</p>
+  <div class="p-4 sm:p-6 max-w-[1640px] mx-auto space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+      <h1 class="font-editorial text-2xl font-bold text-text">美林时钟</h1>
+      <div v-if="merrill?.latest_phase && clockReading" class="inline-flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-text-2 tnum">
+        <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: phaseColor(merrill.latest_phase) }" />
+        <span>{{ clockReading.period.slice(0, 4) }} 年：<b class="text-text">{{ phaseLabel(merrill.latest_phase) }}</b></span>
+        <span class="text-text-3">GDP {{ fmt(clockReading.values[0]) }}%（趋势 {{ fmt(clockReading.values[1]) }}%）· 年内 CPI 均值 {{ fmt(clockReading.values[2]) }}%</span>
+      </div>
     </header>
-    <div v-if="merrill?.latest_phase" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border">
-      <span class="w-2 h-2 rounded-full" :style="{ background: phaseColor(merrill.latest_phase) }" />
-      <span class="text-xs text-text-2">当前：<b class="text-text">{{ phaseLabel(merrill.latest_phase) }}</b></span>
-    </div>
-    <GraphCard title="美林投资时钟" tip="横轴 = GDP 同比 − 潜在增长（5 期中位数趋势，分类带 ±0.5pp 死区，零线即边界中心）、纵轴 CPI 同比；点的颜色为投资时钟阶段（复苏/过热/滞胀/衰退）。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="clockOpt" :not-merge="true" height="420px" />
-    </GraphCard>
-    <GraphCard title="CPI vs PPI 同比" tip="居民消费价格 vs 工业生产者出厂价格同比——美林时钟纵轴 CPI 的主轴曲线。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="cpiPpiOpt" height="300px" />
-    </GraphCard>
-    <GraphCard title="CPI vs PPI 环比" tip="两者共用百分比轴。PPI 使用国家统计局公布值及公开历史归档，不从同比反推；未取得的月份留空。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="cpiMomOpt" height="260px" />
-    </GraphCard>
-    <GraphCard title="消费与固定资产投资" tip="社会消费品零售总额当月/累计同比 + 固定资产投资（不含农户）当月同比。社零衡量居民商品消费，固投衡量企业、基建与地产形成的资本开支；零线为同比持平。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="demandOpt" height="320px" />
-    </GraphCard>
-    <GraphCard title="城镇就业景气" tip="全国与 31 个大城市城镇调查失业率。两条是不同样本，缺月保留断点；不以全国值替代 31 城值，也不以年均值替代单月值。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="employmentOpt" height="280px" />
-    </GraphCard>
-    <SectionCommentary section="merrill" />
 
+    <GraphCard title="美林投资时钟" tip="每年一个点：横轴为当年最新 GDP 累计同比减近五个年度中位数（pp），纵轴为当年已公布 CPI 同比月均（%）。增长低于趋势逾 0.5pp 需连续两期确认向下，通胀以 2% 为界；未完年度属阶段状态。" :loading="loading" :error="error" @retry="load">
+      <EChart :option="clockOpt" :not-merge="true" height="380px" />
+    </GraphCard>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraphCard title="CPI vs PPI 同比" tip="居民消费价格 vs 工业生产者出厂价格同比，观察价格传导。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="cpiPpiOpt" group="merrill-m" height="300px" />
+      </GraphCard>
+      <GraphCard title="CPI vs PPI 环比" tip="PPI 环比取自国家统计局公布值及公开历史归档，缺月留空不推算。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="cpiMomOpt" group="merrill-m" height="300px" />
+      </GraphCard>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraphCard title="消费与固定资产投资" tip="社会消费品零售总额当月/累计同比 + 固定资产投资（不含农户）当月同比。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="demandOpt" group="merrill-m" height="300px" />
+      </GraphCard>
+      <GraphCard title="城镇就业景气" tip="全国与 31 个大城市城镇调查失业率（独立抽样，缺月保留断点）。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="employmentOpt" group="merrill-m" height="300px" />
+      </GraphCard>
+    </div>
+
+    <SectionCommentary section="merrill" />
   </div>
 </template>

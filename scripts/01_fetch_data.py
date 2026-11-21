@@ -38,6 +38,8 @@ from _pipeline import (  # noqa: E402
     write_manifest,
     run_derived,
     enforce_indexes,
+    observation_changes,
+    spec_key,
     table_distinct_keys,
     validate,
 )
@@ -142,6 +144,8 @@ def save_to_db(df, table_name, conn, if_exists="replace"):
         }
         log(f"  ⏭️  {table_name}: kept previous (prev {prev} keys) — {reason}")
         return
+    old = pd.read_sql_query(f"SELECT * FROM [{table_name}]", conn) if prev else pd.DataFrame()
+    changes = observation_changes(old, df, spec_key(table_name))
     df.to_sql(table_name, conn, if_exists=if_exists, index=False)
     index = enforce_indexes(conn, table_name)
     _MANIFEST["tables"][table_name] = {
@@ -150,6 +154,7 @@ def save_to_db(df, table_name, conn, if_exists="replace"):
         "prev_distinct_dates": prev,
         "unique_index": index,
         "checks": "pass",
+        "changes": changes,
     }
     log(f"  ✅ {table_name}: {len(df)} rows → staging (prev {prev} keys)")
 

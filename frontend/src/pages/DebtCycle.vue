@@ -16,7 +16,6 @@ const filters = useFiltersStore()
 const refresh = useRefreshStore()
 type Rec = Record<string, string | number | null>
 
-// useAsyncData owns loading/error/abort; `load` is still the retry handler.
 const { data, errorText: error, loading, retry: load } = useAsyncData(async (signal) => {
   const [q, rt, c, dqy] = await Promise.all([
     api.getTable('leverage', filters.start ?? undefined, filters.end ?? undefined, { signal }),
@@ -27,17 +26,11 @@ const { data, errorText: error, loading, retry: load } = useAsyncData(async (sig
   return { dq: markRaw(q.records), rate: markRaw(rt.records), cycle: markRaw(c), dqi: markRaw(dqy.records) }
 }, { watch: [() => filters.start, () => filters.end, () => refresh.lastRefreshedAt] })
 
-// Read the leverage table DIRECTLY (quarterly, non-null). derived_quarterly's
-// leverage columns are now populated (02_compute_derived anchors on leverage
-// quarterly freq + GDP merge_asof ffill); the debt page reads leverage raw for
-// directness and to avoid the ffill step-shape in GDP-derived series.
 const dq = computed<Rec[]>(() => data.value?.dq ?? [])
-const rateDm = computed<Rec[]>(() => data.value?.rate ?? [])  // lpr_1y,lpr_5y,real_rate,bond_10y
-const dqi = computed<Rec[]>(() => data.value?.dqi ?? [])      // derived_quarterly: household,hh_debt_to_income
+const rateDm = computed<Rec[]>(() => data.value?.rate ?? [])
+const dqi = computed<Rec[]>(() => data.value?.dqi ?? [])
 const cycle = computed<CycleFrame | null>(() => data.value?.cycle ?? null)
 
-// Options built in computeds (not the template) → one markRaw'd object per
-// rebuild that ECharts merges into the live instance (preserves zoom/legend).
 const stackedOpt = themedOption(() => (buildStackedArea(dq.value, ['household', 'non_fin_corp', 'gov_total'])))
 const govOpt = themedOption(() => (buildStackedArea(dq.value, ['gov_central', 'gov_local'])))
 const rateOpt = themedOption(() => (buildMultiLine(rateDm.value, [{ col: 'lpr_1y', name: 'LPR 1年' }, { col: 'lpr_5y', name: 'LPR 5年' }, { col: 'real_rate', name: '实际利率' }, { col: 'bond_10y', name: '10年期国债' }], '%')))
@@ -45,27 +38,38 @@ const hhOpt = themedOption(() => (buildMultiLine(dqi.value, [{ col: 'household',
 </script>
 
 <template>
-  <div class="p-6 space-y-5">
-    <header><h1 class="text-xl font-bold text-text">债务周期</h1>
-      <p class="text-xs text-text-3 mt-1">各部门杠杆率（达利欧去杠杆框架）</p>
+  <div class="p-4 sm:p-6 max-w-[1640px] mx-auto space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+      <h1 class="font-editorial text-2xl font-bold text-text">债务周期</h1>
+      <div v-if="cycle?.latest_phase" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-text-2">
+        <span class="w-2 h-2 rounded-full" :style="{ background: phaseColor(cycle.latest_phase) }" />
+        <span>总体阶段：<b class="text-text">{{ phaseLabel(cycle.latest_phase) }}</b></span>
+      </div>
     </header>
-    <div v-if="cycle?.latest_phase" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border">
-      <span class="w-2 h-2 rounded-full" :style="{ background: phaseColor(cycle.latest_phase) }" />
-      <span class="text-xs text-text-2">总体阶段：<b class="text-text">{{ phaseLabel(cycle.latest_phase) }}</b></span>
-    </div>
-    <GraphCard title="分部门宏观杠杆率（堆叠）" tip="居民 / 非金融企业 / 政府杠杆率堆叠（占 GDP %）。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="stackedOpt" height="380px" />
-    </GraphCard>
-    <GraphCard title="政府杠杆：中央 vs 地方" tip="政府部门杠杆率拆分为中央政府与地方政府（占 GDP %）。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="govOpt" height="320px" />
-    </GraphCard>
-    <GraphCard title="利率环境" tip="LPR 1 年/5 年利率 + 实际利率（LPR 1Y − CPI 同比）+ 10 年期国债收益率（无风险利率锚）。债务周期标准框架里 社融↔债券利率↔期限利差 为判定链路。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="rateOpt" height="300px" />
-    </GraphCard>
-    <GraphCard title="居民真实杠杆空间：杠杆率 vs 债务收入比" tip="居民部门杠杆率（占GDP%）vs 居民债务/可支配收入（%）。杠杆率看似仅~60%，但债务收入比已>120%，更真实反映居民加杠杆空间。债务=居民杠杆率×年化GDP（Q1×4近似）。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="hhOpt" height="300px" />
-    </GraphCard>
-    <SectionCommentary section="debt" />
 
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraphCard title="分部门宏观杠杆率（堆叠）" tip="居民 / 非金融企业 / 政府杠杆率堆叠（占 GDP %，CNBS/NIFD 口径）。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="stackedOpt" group="debt-q" height="320px" />
+      </GraphCard>
+      <GraphCard title="政府杠杆：中央 vs 地方" tip="政府部门杠杆率拆分为中央政府与地方政府（占 GDP %）。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="govOpt" group="debt-q" height="320px" />
+      </GraphCard>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraphCard title="利率环境" tip="LPR 1Y/5Y + 实际利率（LPR 1Y − CPI 同比）+ 10 年期国债收益率。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="rateOpt" height="300px" />
+      </GraphCard>
+      <GraphCard title="居民杠杆率与估算债务收入比" tip="用季末可得的最近全年 GDP（缺全年时按可得累计 GDP 年化）估算居民债务规模，再除以居民总可支配收入；不回填未来全年值，也不代表实际现金还本付息负担。" :loading="loading" :error="error" @retry="load">
+        <template #actions>
+          <span v-if="dqi.at(-1)?.hh_gdp_period" class="text-[11px] text-text-3 tnum">
+            分母 {{ dqi.at(-1)?.hh_gdp_period }} · {{ dqi.at(-1)?.hh_gdp_basis }}
+          </span>
+        </template>
+        <EChart :option="hhOpt" group="debt-q" height="300px" />
+      </GraphCard>
+    </div>
+
+    <SectionCommentary section="debt" />
   </div>
 </template>

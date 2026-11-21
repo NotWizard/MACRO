@@ -17,7 +17,7 @@
 .venv312/bin/python scripts/ai_compute.py overview
 ```
 
-默认来源：SEC标准财务、台湾月营收、Runpod/Azure当前固定配置报价、GetDeploying周度租价历史。默认回补月营收36个月并预热14个月；SEC逐tag获取可得历史。失败保留旧值，修订追加。
+默认来源：SEC标准财务（含 `rpo` 剩余履约义务）、台湾月营收、Runpod/Azure当前固定配置报价、GetDeploying周度租价历史。默认回补月营收36个月并预热14个月；SEC逐tag获取可得历史。传入 `--sources valuation`（如 `.venv312/bin/python scripts/ai_compute.py collect --sources sec valuation`）可按日缓存采集 `yfinance`（及可选环境变量 `FINNHUB_API_KEY` 兜底）估值快照（`forward_pe`、`trailing_pe`、`ev_to_ebitda` 及原币为 USD 公司的 `market_cap`）。`free_cash_flow` 与 `capex_to_ocf` 由读取端按同口径单季 OCF 与现金 CapEx 自动计算，失败保留旧值，修订追加。
 
 特色数据由Agent查官方IR/8-K/6-K/PDF后写事实批次，先校验再导入：
 
@@ -85,6 +85,14 @@ Agent每次研究产品订单、制造排期、交付、现场调试、接电投
 
 ## 网页接口与验收
 
-仅保留GET `/api/v1/compute/overview?months=36` 和GET `/api/v1/compute/contract`。原collect/import/analyze/prompt/jobs网页写接口已经移除。旧“5/6生成中”和模型超时状态不再属于本页工作流。
+网页只读。首屏 GET `/api/v1/compute/overview` 返回目录、口径、定量 `pulse` 截面（云巨头 CapEx/占 OCF/RPO、核心芯片同比与前瞻 P/E、台股 ODM 三月动能、GPU 租价基准）和最近可见的本地报告；打开板块 GET `/api/v1/compute/panels/{id}` 才取时间序列及该板块 `valuation` 快照，打开原文 GET `/api/v1/compute/panels/{id}/series/{series_id}` 才取逐点来源。后两者可传总览的 `version=<data_hash>`；409 表示入库改变了事实集，须重读总览。网页支持「单公司深挖」（2 列同屏多图画廊 + 估值快照条 + 折叠待补数名单）与「横向对比」（同币种/同单位多公司同轴比较表）。完整研究数据仍可用 CLI `overview` 或 GET `/api/v1/compute/overview?full=true`；机器合同为 GET `/api/v1/compute/contract`。无网页采集、编辑或模型生成按钮。
+
+**历史截面。** 三个读取接口使用同一 `as_of=YYYY-MM-DD`（上海日期）；只读当日结束前已经公开的事实及已在本地发布且报告日期不晚于截面的报告。事后抓取的历史价格档案只能用档案的实际版本发布日期，不得回填为报价日。图表窗口 `months` 不改变报告事实指纹，不裁掉计算同比所需的基期。新指纹纳入全部公开修订及原文口径，不包含本地采集时间；相同证据换台机器、换导入顺序仍一致。未声明新版指纹的历史报告只在旧算法精确匹配时认可，不按记录数猜测、不在读取时改写。Amazon 10-Q 的非 12 月末连续十二个月现金流为 TTM，不当成财年实绩或拆成假季度。
+
+**固定财季 EPS 预期试点（2026-11-21 起）。** 先跟 NVIDIA FY2027 Q4（2026-10-26 至 2027-01-31）和 AMD FY2026 Q4（2026-09-27 至 2026-12-26）。使用有权本地留存的供应商原页/可回溯快照，记录当时公布的共识值及 `published_at`、来源标识、币种单位、GAAP/调整后定义和覆盖范围。仅比较同供应商、同财季、同口径、同范围、同版本且分属两日的数值；没有两期，结论为“修订方向未知”。不跨平台拼历史，不拿公司指引、年度/未来十二个月预测、惊喜幅度或事后重建表代替。目标季度结束后保留该季历史；开展下一季前先核对财历，显式登记新目标而非滚动更名。真实观察未获授权或无法验明的不购买、不填零。
+
+试查记录（2026-11-21）：[Nasdaq NVDA Earnings](https://www.nasdaq.com/market-activity/stocks/nvda/earnings) 可读页面的季度共识表为空，业绩惊喜表也不是同目标修订；[Stock Analysis AMD Forecast](https://stockanalysis.com/stocks/amd/forecast/) 的目标价、评级变化和当前 EPS 展示未能核验为两个不同时点的同季 EPS 快照。Zacks 的两家公司 detailed-earning-estimates 页本次公共读取返回 403，Yahoo Finance AMD Analysis 返回 429，不绕过限制、不以摘要入库。这是本次核验不足，不表示市场上没有免费来源。即使取得合格 EPS 修订，也只能判断预期端；还需要相同观察日期、同口径的估值倍数下降证据，才能讨论“戴维斯双杀”，不能用股价除以单季 EPS 代替常规前瞻 P/E。
 
 验收包括：网页零写请求、无内置模型依赖、无报告时不产生程序判断、报告hash校验、六块结构化解读原子发布、EPS连续性、真实53周租价与授权校验、金额实际换算、已移除栏目不可见、具名来源、亮暗/窄屏/来源抽屉。更新后应用重建前端并重启服务，用户可直接查看。
+
+交接用同一组问题：本轮尝试了哪些源，哪些序列增加了观测期，哪些仅修订旧值或核对后相同，还有哪些需要授权或人工核验？给出前后期次和证据版本；不要用导入条数代替新增期数，也不要把采集时间当预期观察日。算力仍独立运行，不启动宏观或 Circle 取数。

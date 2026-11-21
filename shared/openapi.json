@@ -1446,6 +1446,207 @@
               ],
               "title": "As Of"
             }
+          },
+          {
+            "name": "full",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Full"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compute/panels/{panel_id}": {
+      "get": {
+        "tags": [
+          "compute"
+        ],
+        "summary": "Panel",
+        "operationId": "panel_api_v1_compute_panels__panel_id__get",
+        "parameters": [
+          {
+            "name": "panel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Panel Id"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 120,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Months"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compute/panels/{panel_id}/series/{series_id}": {
+      "get": {
+        "tags": [
+          "compute"
+        ],
+        "summary": "Series",
+        "operationId": "series_api_v1_compute_panels__panel_id__series__series_id__get",
+        "parameters": [
+          {
+            "name": "panel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Panel Id"
+            }
+          },
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Series Id"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 120,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Months"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
           }
         ],
         "responses": {
@@ -1625,6 +1826,34 @@
         "type": "object",
         "title": "Commentary"
       },
+      "ComponentChange": {
+        "properties": {
+          "previous_score": {
+            "type": "number",
+            "title": "Previous Score"
+          },
+          "score_change": {
+            "type": "number",
+            "title": "Score Change"
+          },
+          "previous_contribution": {
+            "type": "number",
+            "title": "Previous Contribution"
+          },
+          "contribution_change": {
+            "type": "number",
+            "title": "Contribution Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previous_score",
+          "score_change",
+          "previous_contribution",
+          "contribution_change"
+        ],
+        "title": "ComponentChange"
+      },
       "CycleFrame": {
         "properties": {
           "series": {
@@ -1707,6 +1936,48 @@
         "title": "DerivedFrame",
         "description": "A derived table slice (monthly/quarterly)."
       },
+      "FieldChange": {
+        "properties": {
+          "previous": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          },
+          "advanced": {
+            "type": "boolean",
+            "title": "Advanced"
+          },
+          "revised": {
+            "type": "boolean",
+            "title": "Revised"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previous",
+          "latest",
+          "advanced",
+          "revised"
+        ],
+        "title": "FieldChange"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1741,6 +2012,20 @@
             "type": "string",
             "title": "Label"
           },
+          "structure": {
+            "type": "string",
+            "title": "Structure"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "pressure": {
             "anyOf": [
               {
@@ -1767,6 +2052,21 @@
             "title": "Pressure Components",
             "default": {}
           },
+          "price_regime": {
+            "type": "string",
+            "title": "Price Regime",
+            "default": "未知"
+          },
+          "data_reliability": {
+            "type": "number",
+            "title": "Data Reliability",
+            "default": 0.0
+          },
+          "divergence": {
+            "type": "number",
+            "title": "Divergence",
+            "default": 0.0
+          },
           "confidence": {
             "type": "number",
             "title": "Confidence"
@@ -1783,6 +2083,10 @@
             "type": "number",
             "title": "Coverage"
           },
+          "dimension_coverage": {
+            "type": "number",
+            "title": "Dimension Coverage"
+          },
           "as_of": {
             "anyOf": [
               {
@@ -1793,6 +2097,14 @@
               }
             ],
             "title": "As Of"
+          },
+          "axes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MacroScoreAxis"
+            },
+            "type": "object",
+            "title": "Axes",
+            "default": {}
           },
           "components": {
             "additionalProperties": {
@@ -1841,15 +2153,91 @@
         "required": [
           "version",
           "label",
+          "structure",
           "confidence",
           "freshness",
           "agreement",
           "coverage",
+          "dimension_coverage",
           "components",
           "weights",
           "method"
         ],
         "title": "MacroScore"
+      },
+      "MacroScoreAxis": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "contribution": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contribution"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "component_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Component Keys",
+            "default": []
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "role",
+          "weight",
+          "available"
+        ],
+        "title": "MacroScoreAxis"
       },
       "MacroScoreComponent": {
         "properties": {
@@ -1877,7 +2265,14 @@
             "title": "Weight"
           },
           "contribution": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Contribution"
           },
           "available": {
@@ -2422,6 +2817,42 @@
         ],
         "title": "RefreshResult"
       },
+      "ScoreComparison": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "snapshot_at": {
+            "type": "string",
+            "title": "Snapshot At"
+          },
+          "change": {
+            "type": "number",
+            "title": "Change"
+          },
+          "components": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ComponentChange"
+            },
+            "type": "object",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "score",
+          "snapshot_at",
+          "change",
+          "components"
+        ],
+        "title": "ScoreComparison"
+      },
       "SignalHistory": {
         "properties": {
           "items": {
@@ -2714,6 +3145,25 @@
               }
             ],
             "title": "Warning"
+          },
+          "attempted": {
+            "type": "boolean",
+            "title": "Attempted",
+            "default": false
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/FieldChange"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changes"
           }
         },
         "type": "object",

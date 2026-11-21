@@ -22,7 +22,7 @@ class Observation(BaseModel):
     metric: str
     period_start: date | None = None
     period_end: date
-    frequency: Literal["quarterly", "annual", "monthly", "weekly", "daily", "event"]
+    frequency: Literal["quarterly", "annual", "ttm", "monthly", "weekly", "daily", "event"]
     kind: Literal["actual", "guidance", "consensus", "estimate"] = "actual"
     value: float
     unit: str
@@ -84,7 +84,8 @@ class Observation(BaseModel):
             days = (self.period_end - self.period_start).days + 1
             if not 65 <= days <= 105:
                 raise ValueError("季度流量必须是单季区间，累计值请先正确拆季")
-        if self.metric == "eps_consensus" and (self.kind != "consensus" or self.basis == "unknown"):
+        if self.metric == "eps_consensus" and (self.kind != "consensus" or self.frequency != "quarterly"
+                or not self.period_start or self.basis not in {"US-GAAP", "IFRS", "TIFRS", "K-IFRS", "non-GAAP"}):
             raise ValueError("EPS 共识必须有已核会计口径、固定目标期和供应商来源")
         if self.metric in {"revenue_guidance", "capex_guidance"} and self.kind != "guidance":
             raise ValueError("指引指标只能记录为 guidance，不能冒充实际业绩")
@@ -131,6 +132,7 @@ class ReportSource(BaseModel):
 class AgentReport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["ai-compute-report-v2"] = "ai-compute-report-v2"
+    hash_version: Literal["evidence-v2"] = "evidence-v2"
     data_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     as_of: date
     agent: str = Field(min_length=1, max_length=120)

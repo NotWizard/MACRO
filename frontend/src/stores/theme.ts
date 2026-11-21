@@ -20,10 +20,17 @@ function initialMode(): ThemeMode {
 export const themeMode = ref<ThemeMode>(initialMode())
 export const themeVersion = ref(0)
 
+function syncMetaThemeColor(m: ThemeMode) {
+  if (!hasDOM) return
+  document.documentElement.dataset.theme = m
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (meta) meta.content = m === 'light' ? '#f6f2eb' : '#111110'
+}
+
 export function applyThemeMode(m: ThemeMode) {
   themeMode.value = m
   themeVersion.value++
-  if (hasDOM) document.documentElement.dataset.theme = m
+  syncMetaThemeColor(m)
   try { localStorage.setItem(KEY, m) } catch { /* 忽略写入失败 */ }
 }
 
@@ -34,4 +41,4 @@ export function toggleTheme() {
 export const isLight = () => themeMode.value === 'light'
 
 // 模块加载即同步一次 <html>（初始模式来自记忆/系统）
-if (hasDOM) document.documentElement.dataset.theme = themeMode.value
+syncMetaThemeColor(themeMode.value)

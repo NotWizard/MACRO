@@ -2,29 +2,19 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useFiltersStore } from '@/stores/filters'
 
-// filters.ts 的时区断言（FE-L1）：applyPreset 必须用**本地日历部件**构造 YYYY-MM-01，
-// 而不是 toISOString()——后者会把 Asia/Shanghai 的本地零点向前推 8 小时，5Y 预设
-// 在 2026-07 会得到 2021-06-30。这里显式改系统时钟到当年 7 月来锁住这个 bug。
-
 beforeEach(() => {
   setActivePinia(createPinia())
-  // 2026-07-15 12:00 UTC —— 无论跑测的机器在什么时区，getMonth()+1 都是 7。
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-07-15T12:00:00Z'))
 })
 afterEach(() => { vi.useRealTimers() })
 
 describe('filters.applyPreset', () => {
-  it('5Y 从年份减 5、月份用当前月，日恒为 01', () => {
+  it('1Y / 3Y / 5Y / 10Y / 20Y 从年份回退、月份用当前月，日恒为 01', () => {
     const s = useFiltersStore()
-    s.applyPreset('5Y')
-    expect(s.preset).toBe('5Y')
-    expect(s.start).toBe('2021-07-01')
-    expect(s.end).toBeNull()
-  })
-
-  it('10Y / 20Y 减 10 / 20 年', () => {
-    const s = useFiltersStore()
+    s.applyPreset('1Y'); expect(s.start).toBe('2025-07-01')
+    s.applyPreset('3Y'); expect(s.start).toBe('2023-07-01')
+    s.applyPreset('5Y'); expect(s.start).toBe('2021-07-01'); expect(s.end).toBeNull()
     s.applyPreset('10Y'); expect(s.start).toBe('2016-07-01')
     s.applyPreset('20Y'); expect(s.start).toBe('2006-07-01')
   })
@@ -37,9 +27,19 @@ describe('filters.applyPreset', () => {
     expect(s.end).toBeNull()
   })
 
+  it('CUSTOM 支持起止年月并正确求月末', () => {
+    const s = useFiltersStore()
+    s.setCustomRange('2024-02', '2025-02')
+    expect(s.preset).toBe('CUSTOM')
+    expect(s.start).toBe('2024-02-01')
+    expect(s.end).toBe('2025-02-28')
+    s.setCustomRange(null, null)
+    expect(s.preset).toBe('ALL')
+  })
+
   it('日期部件走本地日历，永远是月初 01（不会被时区推成前一天）', () => {
     const s = useFiltersStore()
-    for (const p of ['5Y', '10Y', '20Y'] as const) {
+    for (const p of ['1Y', '3Y', '5Y', '10Y', '20Y'] as const) {
       s.applyPreset(p)
       expect(s.start!.endsWith('-01')).toBe(true)
     }

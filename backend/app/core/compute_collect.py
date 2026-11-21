@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import calendar
 import json
+import math
 import os
 import re
 import threading
@@ -41,8 +42,9 @@ TAGS = {
     "inventory_wip": ["InventoryWorkInProcessNetOfReserves"],
     "inventory_finished": ["InventoryFinishedGoodsNetOfReserves"],
     "trade_receivables": ["AccountsReceivableNetCurrent", "TradeReceivables"],
+    "rpo": ["RevenueRemainingPerformanceObligation"],
 }
-STOCK = {"inventory_total", "inventory_raw", "inventory_wip", "inventory_finished", "trade_receivables"}
+STOCK = {"inventory_total", "inventory_raw", "inventory_wip", "inventory_finished", "trade_receivables", "rpo"}
 # Amazon's filing tags the gross purchases line this way. The taxonomy label
 # is broader than PP&E, so this fallback is not safe for other issuers.
 AMAZON_PPE_TAG = "PaymentsToAcquireProductiveAssets"
@@ -114,13 +116,17 @@ def sec_points(entity, payload, *, as_of=None):
                     basis = "US-GAAP" if taxonomy == "us-gaap" else "IFRS"
                     info = dict(entity=entity, metric=metric, value=value, end=end, published=published,
                                 url=url, locator=locator, start=start, basis=basis, source_id="sec:" + entity)
-                    rank = (published, -priority)
-                    if metric in STOCK:
+                    rank = (published, -priority, (1 if fact.get("frame") else 0) if metric == "rpo" else 0, value if metric == "rpo" else 0.0)
+                    if metric == "rpo":
+                        if start is not None:
+                            continue
+                        info.update(start=None, frequency="quarterly")
+                    elif metric in STOCK:
                         info.update(start=None, frequency="quarterly")
                     elif 65 <= days <= 105:
                         info["frequency"] = "quarterly"
                     elif 330 <= days <= 380:
-                        info["frequency"] = "annual"
+                        info["frequency"] = "ttm" if entity == "AMZN" and end[5:7] != "12" else "annual"
                     else:
                         if start and 105 < days < 330 and metric != "eps":
                             key = (metric, start, end, basis)
@@ -132,7 +138,7 @@ def sec_points(entity, payload, *, as_of=None):
                         candidates[key] = (rank, info)
     # Single-quarter cashflow from same-year cumulative flows; never difference EPS or stocks.
     direct = [x[1] for x in candidates.values()]
-    flow_pool = [x for x in direct if x["metric"] not in STOCK and x["metric"] != "eps"] + [x[1] for x in cumulative.values()]
+    flow_pool = [x for x in direct if x["metric"] not in STOCK and x["metric"] != "eps" and x["frequency"] != "ttm"] + [x[1] for x in cumulative.values()]
     derived = []
     for current in flow_pool:
         if current.get("frequency") == "quarterly":
@@ -256,6 +262,108 @@ def rental_history_points(entity, slug, data):
     return out
 
 
+def _fetch_yf_info(entity, day, force=False):
+    global _last_request
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"val_{entity}_{day}.json"
+    if not force and path.exists():
+        return json.loads(path.read_text())
+    with _rate_lock:
+        delay = 0.25 - (time.monotonic() - _last_request)
+        if delay > 0:
+            time.sleep(delay)
+        _last_request = time.monotonic()
+    import yfinance as yf
+    raw = yf.Ticker(entity).info or {}
+    picked = {k: raw.get(k) for k in ("forwardPE", "trailingPE", "enterpriseToEbitda", "marketCap") if raw.get(k) is not None}
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(picked, ensure_ascii=False))
+    tmp.replace(path)
+    return picked
+
+
+def _fetch_finnhub_metrics(entity, day, token, force=False):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"finnhub_metric_{entity}_{day}.json"
+    if not force and path.exists():
+        return json.loads(path.read_text())
+    url = "https://finnhub.io/api/v1/stock/metric"
+    with httpx.Client(timeout=httpx.Timeout(15, connect=8), follow_redirects=True) as client:
+        resp = client.get(url, params={"symbol": entity, "metric": "all", "token": token})
+        resp.raise_for_status()
+        payload = resp.json().get("metric", {}) or {}
+    picked = {k: payload.get(k) for k in ("forwardPE", "peTTM", "peNormalizedAnnual", "evEbitdaTTM") if payload.get(k) is not None}
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(picked, ensure_ascii=False))
+    tmp.replace(path)
+    return picked
+
+
+def _finite_pos(val):
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        return None
+    val = float(val)
+    return val if math.isfinite(val) and val > 0 else None
+
+
+def collect_valuation(force=False):
+    from backend.app.core.compute_catalog import METRICS
+    day = today().isoformat()
+    tickers = [k for k, e in ENTITIES.items() if e.get("cik") is not None]
+    if "CRWV" in ENTITIES and "CRWV" not in tickers:
+        tickers.append("CRWV")
+    finnhub_key = os.getenv("FINNHUB_API_KEY", "").strip()
+    out = []
+    yf_fields = [
+        ("forwardPE", "forward_pe", "Yahoo Finance Ticker.info forwardPE"),
+        ("trailingPE", "trailing_pe", "Yahoo Finance Ticker.info trailingPE"),
+        ("enterpriseToEbitda", "ev_to_ebitda", "Yahoo Finance Ticker.info enterpriseToEbitda"),
+        ("marketCap", "market_cap", "Yahoo Finance Ticker.info marketCap"),
+    ]
+    finnhub_fields = [
+        ("forwardPE", "forward_pe", "Finnhub metric forwardPE"),
+        ("peTTM", "trailing_pe", "Finnhub metric peTTM"),
+        ("evEbitdaTTM", "ev_to_ebitda", "Finnhub metric evEbitdaTTM"),
+    ]
+    for entity in tickers:
+        picked = {}
+        try:
+            raw = _fetch_yf_info(entity, day, force)
+            for src_key, metric, locator in yf_fields:
+                if metric == "market_cap" and ENTITIES[entity]["currency"] != "USD":
+                    continue
+                val = _finite_pos(raw.get(src_key))
+                if val is not None:
+                    picked[metric] = (val, f"https://finance.yahoo.com/quote/{entity}", f"{locator}; date={day}", "valuation:yfinance")
+        except Exception:
+            pass
+        missing_ratios = [m for _, m, _ in finnhub_fields if m not in picked]
+        if finnhub_key and missing_ratios:
+            try:
+                fraw = _fetch_finnhub_metrics(entity, day, finnhub_key, force)
+                for src_key, metric, locator in finnhub_fields:
+                    if metric in picked:
+                        continue
+                    val = _finite_pos(fraw.get(src_key))
+                    if val is not None:
+                        picked[metric] = (val, f"https://finnhub.io/quote/{entity}", f"{locator}; date={day}", "valuation:finnhub")
+            except Exception:
+                pass
+        for metric, (val, url, locator, source_id) in picked.items():
+            unit = METRICS[metric]["unit"]
+            out.append(Observation(
+                entity=entity, metric=metric, period_start=None, period_end=day,
+                frequency="daily", kind="actual", value=val, unit=unit,
+                currency="USD" if unit == "currency" else None,
+                basis="reported", scope="market-snapshot",
+                source_url=url, source_locator=locator,
+                published_at=day, method="api", source_id=source_id,
+            ))
+    if not out:
+        raise ValueError("估值快照采集未取得有效公开数据")
+    return out
+
+
 def collect_all(sources=("sec", "tw", "gpu", "rental_history"), history_months=36, force=False, progress_cb=None, stop_event=None):
     try:
         with refresh_lock(store.ROOT / "data" / ".ai_compute.lock"):
@@ -290,6 +398,8 @@ def _collect(sources, months, force, progress, stop):
                 tasks.append((f"tw:{market}:{y}-{m:02d}", lambda u=url, k=cache_key, yy=y, mm=m: parse_tw(fetch(u, k, force=force, ttl=86400)["html"], yy, mm, u)))
     if "gpu" in sources:
         tasks += [("gpu:runpod", lambda: collect_gpu(force)), ("gpu:azure", lambda: collect_azure(force))]
+    if "valuation" in sources:
+        tasks.append(("valuation:market", lambda: collect_valuation(force)))
     results = []
     with ThreadPoolExecutor(max_workers=3, thread_name_prefix="compute-source") as pool:
         futures = {pool.submit(fn): name for name, fn in tasks}

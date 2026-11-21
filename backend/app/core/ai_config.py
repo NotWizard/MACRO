@@ -163,7 +163,7 @@ def set_templates(overrides: dict) -> tuple[dict, str]:
             raise ValueError(f"未知模板键：{k}")
         if not isinstance(v, str):
             raise ValueError(f"模板值须为字符串：{k}")
-        if v.strip():
+        if v.strip() and v.strip() != commentary.DEFAULT_TEMPLATES[k].strip():
             clean[k] = v
     with _lock:
         cfg = load()

@@ -28,6 +28,8 @@ import threading
 from datetime import datetime
 from functools import lru_cache
 
+import pandas as pd
+
 from analysis.cycle_credit import classify_credit
 from analysis.cycle_debt import classify_debt
 from analysis.cycle_inventory import classify_inventory
@@ -156,16 +158,17 @@ def _sec_merrill() -> dict:
 def _sec_credit() -> dict:
     df = classify_credit(str(DB_PATH))
     last = df.iloc[-1]
+    adjacent = len(df) >= 2 and pd.Period(last["date"], "M") - 1 == pd.Period(df.iloc[-2]["date"], "M")
     loan = _latest_observation("derived_monthly", "loan_month", "new_rmb_loan", "loan_yoy", "loan_yoy_change")
     if loan and loan["loan_yoy_change"] is not None:
         loan["loan_yoy_base"] = _r(loan["new_rmb_loan"] - loan["loan_yoy_change"])
     return {"phase": str(last["phase"]),
             "credit_month": str(last["date"])[:7],
             "m2_yoy": _r(last["m2_yoy"]),
-            "m2_yoy_delta": _r(df["m2_yoy"].diff(1).iloc[-1]),
+            "m2_yoy_delta": _r(df["m2_yoy"].diff().iloc[-1]) if adjacent else None,
             "credit_impulse": _r(last["credit_impulse"]),
             "impulse_smooth": _r(last["impulse_smooth"]),
-            "impulse_smooth_delta": _r(df["impulse_smooth"].diff(1).iloc[-1]),
+            "impulse_smooth_delta": _r(df["impulse_smooth"].diff().iloc[-1]) if adjacent else None,
             **loan,
             **_latest_observation("derived_monthly", "social_finance_month", "sf_stock_yoy")}
 
@@ -191,10 +194,9 @@ def _sec_debt() -> dict:
             "non_fin_corp": _r(last["non_fin_corp"]),
             "gov_total": _r(last["gov_total"]),
             "net_change_4q": _r(last["net_change"]),
-            # classify_debt 不返回 4 季差分列 → 对返回 df 现算，analysis/ 零 diff
-            "household_change_4q": _r(df["household"].diff(4).iloc[-1]),
-            "non_fin_corp_change_4q": _r(df["non_fin_corp"].diff(4).iloc[-1]),
-            "gov_change_4q": _r(df["gov_total"].diff(4).iloc[-1])}
+            "household_change_4q": _r(last["hh_change"]),
+            "non_fin_corp_change_4q": _r(last["corp_change"]),
+            "gov_change_4q": _r(last["gov_change"])}
 
 
 def _sec_real_estate() -> dict:
@@ -207,13 +209,17 @@ def _sec_real_estate() -> dict:
         if not a[f"{measure}_available"]:
             values[f"{measure}_score"] = None
     return {**values, **{k: a[k] for k in ("as_of_leverage", "as_of_price", "as_of_lpr")},
-            **_latest_observation("real_estate_activity", "property_month", "sales_area_yoy", "investment_yoy")}
+            **_latest_observation("real_estate_activity", "property_month", "sales_area_yoy", "investment_yoy", "funding_yoy", "new_start_area_yoy")}
 
 
 def _sec_fiscal_external() -> dict:
     ism = _latest_observation("external_demand", "ism_month", "us_ism_pmi")
+    common = _load_full("fiscal").reindex(columns=["date", "expenditure_cum_yoy", "revenue_cum_yoy"]).dropna()
+    latest = common.iloc[-1] if not common.empty else None
     return {**_latest_observation("fiscal", "fiscal_revenue_month", "revenue_cum_yoy"),
             **_latest_observation("fiscal", "fiscal_expenditure_month", "expenditure_cum_yoy"),
+            "common_fiscal_month": str(latest["date"])[:7] if latest is not None else None,
+            "common_fiscal_gap_pp": _r(latest["expenditure_cum_yoy"] - latest["revenue_cum_yoy"]) if latest is not None else None,
             **_latest_observation("external_demand", "trade_month", "exports_yoy", "imports_yoy"),
             "ism_month": ism.get("ism_month"), "ism": ism.get("us_ism_pmi")}
 
@@ -236,9 +242,9 @@ _FIELDS = {
     "real_estate": ("composite_score", "leverage_space_score", "price_momentum_score",
                     "rate_env_score", "household_leverage", "leverage_space_pp",
                     "price_mom_12m", "lpr_5y", "rate_deviation_bp", "as_of_leverage", "as_of_price", "as_of_lpr",
-                    "property_month", "sales_area_yoy", "investment_yoy"),
+                    "property_month", "sales_area_yoy", "investment_yoy", "funding_yoy", "new_start_area_yoy"),
     "fiscal_external": ("fiscal_revenue_month", "revenue_cum_yoy", "fiscal_expenditure_month", "expenditure_cum_yoy",
-                        "trade_month", "exports_yoy", "imports_yoy", "ism_month", "ism"),
+                        "common_fiscal_month", "common_fiscal_gap_pp", "trade_month", "exports_yoy", "imports_yoy", "ism_month", "ism"),
 }
 
 _AS_OF_TABLES = ("derived_monthly", "derived_quarterly", "leverage",
@@ -283,9 +289,49 @@ def build_section_snapshot() -> dict:
                                          "natural_growth_rate", "age_65plus_pct", "dependency_ratio")
         if population:
             population["year"] = population["year"][:4]
+            annual = _load_full("demographics")
+            years = pd.to_datetime(annual["date"], errors="coerce").dt.year
+            structural = {}
+            for field in ("population", "urbanization_rate", "birth_rate", "natural_growth_rate", "age_65plus_pct", "dependency_ratio"):
+                if field not in annual:
+                    continue
+                series = annual.set_index(years)[field].dropna().sort_index()
+                if not series.empty:
+                    year = int(series.index[-1])
+                    structural[field] = {"year": year, "value": _r(series.iloc[-1]), "base_year": year-5,
+                                         "base_value": _r(series.get(year-5))}
+            population["five_year_comparisons"] = structural
     except Exception:
         population = {}
+    # Only exact adjacent calendar months: preserve missing comparisons, and
+    # don't subtract January cumulative numbers from the previous December.
+    comparisons = {}
+    for table, fields in {
+        "domestic_demand": ["retail_yoy", "unemployment_rate"],
+        "derived_monthly": ["m2_yoy", "cpi_yoy", "new_rmb_loan"],
+        "pmi_detail": ["new_orders", "production", "finished_goods_inventory"],
+        "real_estate_activity": ["sales_area_yoy", "funding_yoy", "new_start_area_yoy"],
+        "fiscal": ["revenue_cum_yoy", "expenditure_cum_yoy"],
+        "external_demand": ["exports_yoy", "imports_yoy", "us_ism_pmi"],
+    }.items():
+        try:
+            frame = _load_full(table)
+        except Exception:
+            continue
+        for field in fields:
+            if field not in frame or "date" not in frame:
+                continue
+            rows = frame.assign(date=pd.to_datetime(frame["date"], errors="coerce")).dropna(subset=["date", field]).sort_values("date")
+            if len(rows) < 2:
+                continue
+            prev, curr = rows.iloc[-2], rows.iloc[-1]
+            a, b = (pd.Period(r["date"], "M") for r in (prev, curr))
+            if b.ordinal - a.ordinal != 1 or (table in {"fiscal", "real_estate_activity"} and a.year != b.year):
+                continue
+            comparisons[field] = {"previous_period": str(a), "previous": _r(prev[field]),
+                                  "current_period": str(b), "current": _r(curr[field])}
     return {"data_as_of": _data_as_of(), "macro_score": macro_score, "sections": sections,
+            "comparable_observations": comparisons,
             "demographics": population}
 
 
@@ -296,7 +342,10 @@ def build_section_snapshot() -> dict:
 DEFAULT_TEMPLATES = {
     "system": (
         "你负责中国宏观研究。读者要知道当前是扩张、放缓还是分化，哪些数据支持判断，什么变化会让你改判。"
-        "先给判断，再给最能区分解释的证据，最后落到可观察的下一步。数值必须来自快照，写清观测期、单位、比较基期；"
+        "先用一句人话回答当下处于什么状态，再用证据解释，不以变化清单开头。用 comparable_observations 比较相同指标，"
+        "阶段、水平、趋势分别描述；macro_score.comparison 缺失时不推断总分方向，不跨版本比较。覆盖与信号质量不是概率。"
+        "同月修订不是一个新的经济观测月；没有修订证据不归因为修订。最后落到能够推翻判断的下一期观察。数值必须来自快照，写清观测期、单位、比较基期；"
+        "若有 comparison.components，可解释维度分的升降以及它对总分的加权贡献变化；不要把相对中性的贡献当作环比。"
         "同月、季末、年内累计和上一年末不是同一口径。百分比与百分点分开。"
         "现象、机制推断与未知分开：同步变化不能写成因果，单月不能写成趋势，缺数不能写成零、持平或没有风险。"
         "不硬凑结论或反证，不复述框架定义，不列数字清单，不给投资建议。"
@@ -334,6 +383,7 @@ DEFAULT_TEMPLATES = {
     "real_estate": (
         "判断成交和价格是否企稳，融资条件宽松是否传到需求。优先用带日期的全国销售面积、投资累计同比和"
         "10 城新房环比指数 12 期平均（100=环比持平；不是全国 70 城，也不是过去 12 个月累计涨幅）。"
+        "用同月全国到位资金、新开工与销售交叉验证；十城价格企稳不等于全国地产链复苏。"
         "再用利率与居民杠杆率解释融资条件，不把 LPR 当实际按揭利率、把模型杠杆余量当真实购房能力。"
         "分清销售、投资和价格；若方向分化，点明哪一项未验证，给出成交与价格怎样配合才算改善。"
     ),
@@ -345,7 +395,7 @@ DEFAULT_TEMPLATES = {
     ),
     "report": (
         "写一份中国宏观研究报告，站在当前数据截面的投资研究视角，不给交易建议。"
-        "用 macro_score 说明整体状态、压力、置信度和贡献；用六板块及 demographics 核对机制与不确定性，"
+        "用 macro_score（含三轴 axes：国内实体活动、政策与信用动能、外需与价格环境，以及 price_regime、data_reliability、divergence、pressure）说明整体状态与贡献；用六板块及 demographics 核对机制与不确定性，"
         "同批短评只作提纲，若它与快照冲突以快照为准。人口是历年统计，不解释当月波动。"
         "固定 12 节：核心结论、数据与置信度、增长与需求、价格与利润传导、信用与政策、债务与居民资产负债表、"
         "房地产、财政与外需、结构与长期约束、矛盾与交叉验证、情景与触发条件、观察清单；以本轮指定二级标题为准。"
@@ -355,7 +405,7 @@ DEFAULT_TEMPLATES = {
     ),
     "overall": (
         "用五行说明当下经济最像什么，以及为什么。"
-        "「**总判定**」给扩张度、压力、置信度与一句宏观状态；三者不是上涨概率。"
+        "「**总判定**」先写一句当前状态，再给扩张度、三轴分项（国内实体/政策信用/外需价格）、价格象限（price_regime）、压力与数据完备度；三者不是上涨概率。"
         "「**一致点**」用两条同向的实物或融资观测说明内生动力，不必逐节复述。"
         "「**背离点**」点出相反的两项贡献或经济证据及其期次，说明谁支撑谁拖累。"
         "「**演化方向**」说明主要支撑能否扩散，给出一项依赖的条件，不预测具体点位。"

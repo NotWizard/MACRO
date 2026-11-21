@@ -19,6 +19,12 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def amazon_ttm(p):
+    """Amazon closes in December. Its 10-Q also has twelve-month columns."""
+    return (p["entity"] == "AMZN" and p.get("source_id") == "sec:AMZN"
+            and p["frequency"] == "annual" and p["period_end"][5:7] != "12")
+
+
 @contextmanager
 def connection():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -75,24 +81,32 @@ def import_batch(batch: ObservationBatch, *, dry_run=False):
     return {"status": "ok", "observations": len(points), "inserted": inserted, "notes": batch.notes, "dry_run": False}
 
 
-def observations(as_of: str | None = None):
+def observations(as_of: str | None = None, entities=None, legacy_order=False):
     cutoff = as_of or today().isoformat()
     # Do not overwrite earlier vintages; choose the last public version as of cutoff.
+    args = [cutoff]
+    restrict = ""
+    if entities:
+        restrict = " AND entity IN (" + ",".join("?" for _ in entities) + ")"
+        args.extend(entities)
+    # Replaying the same records in a different ingestion order must not choose
+    # a different visible fact. A genuine correction needs its publication date.
+    order = "published_at DESC, observed_at DESC, id DESC" if legacy_order else "julianday(published_at) DESC, id DESC"
     with connection() as c:
-        rows = c.execute("""SELECT payload FROM (
+        rows = c.execute(f"""SELECT payload FROM (
             SELECT payload, ROW_NUMBER() OVER (
               PARTITION BY entity,metric,period_start,period_end,frequency,kind,basis,definition_version,
                 json_extract(payload,'$.scope'),json_extract(payload,'$.currency'),json_extract(payload,'$.unit'),
                 CASE WHEN kind='consensus' THEN json_extract(payload,'$.source_id') ELSE '' END
-              ORDER BY published_at DESC, observed_at DESC, id DESC) AS rn
-            FROM observations WHERE substr(published_at,1,10)<=?
-        ) WHERE rn=1 ORDER BY json_extract(payload,'$.period_end')""", (cutoff,)).fetchall()
+              ORDER BY {order}) AS rn
+            FROM observations WHERE date(published_at,'+8 hours')<=? {restrict}
+        ) WHERE rn=1 ORDER BY json_extract(payload,'$.period_end')""", args).fetchall()
     return [json.loads(r["payload"]) for r in rows]
 
 
 def expectation_vintages(as_of=None):
     with connection() as c:
-        rows = c.execute("SELECT payload FROM observations WHERE kind IN ('guidance','consensus') AND substr(published_at,1,10)<=? ORDER BY published_at,observed_at", (as_of or today().isoformat(),)).fetchall()
+        rows = c.execute("SELECT payload FROM observations WHERE kind IN ('guidance','consensus') AND date(published_at,'+8 hours')<=? ORDER BY julianday(published_at),id", (as_of or today().isoformat(),)).fetchall()
     return [json.loads(r["payload"]) for r in rows]
 
 
@@ -113,7 +127,25 @@ def save_report(data_hash, model, payload):
                   (now(), data_hash, model, json.dumps(payload, ensure_ascii=False, allow_nan=False)))
 
 
-def report():
+def fact_identity(as_of=None):
+    """IDs already hash all evidence fields except the local receipt timestamp.
+
+    Include revisions (the EPS pilot depends on earlier vintages), not just
+    current winners. Never truncate the digest to the chart's date window.
+    """
     with connection() as c:
-        row = c.execute("SELECT * FROM reports WHERE json_extract(payload,'$.schema_version')='ai-compute-report-v2' ORDER BY id DESC LIMIT 1").fetchone()
+        rows = c.execute("SELECT id FROM observations WHERE date(published_at,'+8 hours')<=? ORDER BY id",
+                         (as_of or today().isoformat(),)).fetchall()
+    return hashlib.sha256(b"compute-evidence-v2:" + b"".join(r["id"].encode() for r in rows)).hexdigest(), len(rows)
+
+
+def report(as_of=None):
+    cutoff = as_of or today().isoformat()
+    with connection() as c:
+        # A backdated report published after the requested day is future
+        # information too. ts is stored in UTC; app calendar is Shanghai.
+        row = c.execute("""SELECT * FROM reports
+            WHERE json_extract(payload,'$.schema_version')='ai-compute-report-v2'
+              AND json_extract(payload,'$.as_of')<=? AND date(ts,'+8 hours')<=?
+            ORDER BY id DESC LIMIT 1""", (cutoff, cutoff)).fetchone()
     return {**dict(row), "payload": json.loads(row["payload"])} if row else None

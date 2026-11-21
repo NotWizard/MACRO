@@ -1,64 +1,101 @@
-/* 双主题设计 token —— 暗色 Obsidian Blue（默认）· 亮色 Paper。
-   亮暗共用同一套变量名；tailwind.config.ts 以 var(--x) 引用，全站工具类零改动双主题。
-   色板明细与决策见 docs/design/dual-theme-plan.md。 */
+/* 双主题设计 token —— "Ink & Newsprint" 编辑部研报风格：
+   暗色：Deep Warm Charcoal Ink（深炭黑暖墨，去蓝偏灰）
+   亮色：FT Newsprint Cream（报刊米白纸张，温润高对比）
+   支持 RGB 三元组 + Tailwind `/xx` 透明度原生合成。 */
 :root {
-  /* ── Obsidian Blue（暗，默认）── */
-  --bg: #070b12;
-  --surface: #0c1322;
-  --card: #101a2b;
-  --card-hover: #152236;
-  --border: rgba(148, 163, 184, 0.10);
-  --border-hi: rgba(148, 163, 184, 0.18);
-  --accent: #5b8cff;
-  --accent-hi: #7fa6ff;
-  --accent-ink: #06122b;
-  --accent-soft: rgba(91, 140, 255, 0.14);
-  --up: #34d399;
-  --down: #f87171;
-  --warn: #fbbf24;
-  --info: #60a5fa;
-  --up-soft: rgba(52, 211, 153, 0.12);
-  --down-soft: rgba(248, 113, 113, 0.12);
-  --warn-soft: rgba(251, 191, 36, 0.12);
-  --text: #e8eef7;
-  --text-2: #9baac0;
-  --text-3: #7c8da5;
-  --text-4: #7f90a4; /* dimmest tier that still passes WCAG AA at 10px（暗色已验） */
-  --grid: rgba(148, 163, 184, 0.06);
-  --grid-hi: rgba(148, 163, 184, 0.10);
-  --tooltip-bg: rgba(12, 19, 34, 0.92);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --hover-wash: rgba(255, 255, 255, 0.04);
+  /* ── Deep Ink（暗，默认）── */
+  --bg-rgb: 17 17 16;
+  --surface-rgb: 23 23 21;
+  --card-rgb: 28 27 25;
+  --card-hover-rgb: 36 35 32;
+  --accent-rgb: 73 166 173;
+  --accent-hi-rgb: 104 188 194;
+  --accent-ink-rgb: 11 23 24;
+  --up-rgb: 70 184 137;
+  --down-rgb: 224 108 101;
+  --warn-rgb: 223 163 77;
+  --info-rgb: 123 164 217;
+  --text-rgb: 239 236 230;
+  --text-2-rgb: 181 176 166;
+  --text-3-rgb: 148 142 132;
+  --text-4-rgb: 138 133 123;
+
+  --bg: rgb(var(--bg-rgb));
+  --surface: rgb(var(--surface-rgb));
+  --card: rgb(var(--card-rgb));
+  --card-hover: rgb(var(--card-hover-rgb));
+  --border: rgba(235, 229, 218, 0.10);
+  --border-subtle: rgba(235, 229, 218, 0.055);
+  --border-hi: rgba(235, 229, 218, 0.20);
+  --accent: rgb(var(--accent-rgb));
+  --accent-hi: rgb(var(--accent-hi-rgb));
+  --accent-ink: rgb(var(--accent-ink-rgb));
+  --accent-soft: rgba(73, 166, 173, 0.13);
+  --up: rgb(var(--up-rgb));
+  --down: rgb(var(--down-rgb));
+  --warn: rgb(var(--warn-rgb));
+  --info: rgb(var(--info-rgb));
+  --up-soft: rgba(70, 184, 137, 0.12);
+  --down-soft: rgba(224, 108, 101, 0.12);
+  --warn-soft: rgba(223, 163, 77, 0.12);
+  --text: rgb(var(--text-rgb));
+  --text-2: rgb(var(--text-2-rgb));
+  --text-3: rgb(var(--text-3-rgb));
+  --text-4: rgb(var(--text-4-rgb));
+  --grid: rgba(235, 229, 218, 0.06);
+  --grid-hi: rgba(235, 229, 218, 0.11);
+  --tooltip-bg: rgba(20, 19, 17, 0.94);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --card-highlight: inset 0 1px 0 rgba(255, 250, 240, 0.035);
+  --hover-wash: rgba(235, 229, 218, 0.045);
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
-  /* ── Paper（亮）── */
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --card: #ffffff;
-  --card-hover: #f8fafc;
-  --border: #e3e8ef;
-  --border-hi: #cbd5e1;
-  --accent: #2f5bff;
-  --accent-hi: #1e40af;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(47, 91, 255, 0.10);
-  --up: #059669;
-  --down: #dc2626;
-  --warn: #b45309;
-  --info: #2563eb;
-  --up-soft: rgba(5, 150, 105, 0.10);
-  --down-soft: rgba(220, 38, 38, 0.07);
-  --warn-soft: rgba(180, 83, 9, 0.10);
-  --text: #0f172a;
-  --text-2: #334155;
-  --text-3: #475569;
-  --text-4: #64748b; /* 亮色下 dimmest 仍过 AA（4.76:1 on white） */
-  --grid: rgba(100, 116, 139, 0.12);
-  --grid-hi: rgba(100, 116, 139, 0.18);
-  --tooltip-bg: rgba(255, 255, 255, 0.96);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --hover-wash: rgba(15, 23, 42, 0.04);
+  /* ── FT Newsprint Cream（亮）── */
+  --bg-rgb: 246 242 235;
+  --surface-rgb: 240 235 225;
+  --card-rgb: 252 250 246;
+  --card-hover-rgb: 244 239 230;
+  --accent-rgb: 13 110 117;
+  --accent-hi-rgb: 9 82 87;
+  --accent-ink-rgb: 252 250 246;
+  --up-rgb: 24 121 83;
+  --down-rgb: 192 57 43;
+  --warn-rgb: 168 100 18;
+  --info-rgb: 45 95 154;
+  --text-rgb: 28 26 23;
+  --text-2-rgb: 67 62 55;
+  --text-3-rgb: 99 93 84;
+  --text-4-rgb: 108 102 93;
+
+  --bg: rgb(var(--bg-rgb));
+  --surface: rgb(var(--surface-rgb));
+  --card: rgb(var(--card-rgb));
+  --card-hover: rgb(var(--card-hover-rgb));
+  --border: rgba(38, 33, 27, 0.11);
+  --border-subtle: rgba(38, 33, 27, 0.065);
+  --border-hi: rgba(38, 33, 27, 0.22);
+  --accent: rgb(var(--accent-rgb));
+  --accent-hi: rgb(var(--accent-hi-rgb));
+  --accent-ink: rgb(var(--accent-ink-rgb));
+  --accent-soft: rgba(13, 110, 117, 0.09);
+  --up: rgb(var(--up-rgb));
+  --down: rgb(var(--down-rgb));
+  --warn: rgb(var(--warn-rgb));
+  --info: rgb(var(--info-rgb));
+  --up-soft: rgba(24, 121, 83, 0.09);
+  --down-soft: rgba(192, 57, 43, 0.08);
+  --warn-soft: rgba(168, 100, 18, 0.10);
+  --text: rgb(var(--text-rgb));
+  --text-2: rgb(var(--text-2-rgb));
+  --text-3: rgb(var(--text-3-rgb));
+  --text-4: rgb(var(--text-4-rgb));
+  --grid: rgba(38, 33, 27, 0.08);
+  --grid-hi: rgba(38, 33, 27, 0.14);
+  --tooltip-bg: rgba(252, 250, 246, 0.96);
+  --shadow-card: 0 1px 2px rgba(28, 26, 23, 0.05);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hover-wash: rgba(28, 26, 23, 0.035);
   color-scheme: light;
 }

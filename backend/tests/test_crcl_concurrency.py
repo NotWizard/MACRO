@@ -31,8 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from backend.app.core import crcl_alerts, crcl_collect, crcl_db, locking  # noqa: E402
 
-_COLLECTORS = ("collect_usdc_circ", "collect_stablecoin_total", "collect_eurc_circ",
-               "collect_treasury", "collect_crcl_stock", "collect_arc")
+_COLLECTORS = ("collect_usdc_circ", "collect_usdt_circ", "collect_stablecoin_total",
+               "collect_eurc_circ", "collect_treasury", "collect_crcl_stock",
+               "collect_btc_close", "collect_arc")
 
 
 @pytest.fixture
@@ -120,7 +121,7 @@ def test_empty_source_and_valuation_do_not_erase_data_or_report_full_success(tmp
     monkeypatch.setattr(crcl_alerts, "evaluate", lambda _: [])
     result = crcl_collect.collect_all()
     assert result["status"] == "ok"
-    assert "已更新 5 项" in result["msg"] and "估值快照" in result["msg"]
+    assert "7 项采集返回数据" in result["msg"] and "估值快照" in result["msg"]
     assert {s["source"] for s in result["steps"] if s["status"] == "error"} == {
         "defillama_usdc", "yfinance_valuation"}
     assert crcl_db.get_series("usdc_circ")[-1]["value"] == 123.0

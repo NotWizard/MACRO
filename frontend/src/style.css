@@ -8,9 +8,15 @@ html, body, #app {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, Inter, 'SF Pro Display', 'Segoe UI', 'Noto Sans SC', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, 'SF Pro Text', 'Segoe UI', 'Noto Sans SC', sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 编辑部研报展示衬线字阶：专用于核心标题与导语 */
+.font-editorial {
+  font-family: 'Iowan Old Style', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
 /* 数字排版：KPI/表格/图表读数一律等宽数字，纵向对齐不跳动 */
@@ -20,10 +26,28 @@ html, body, #app {
 
 /* 主题切换时的柔和过渡（仅壳层颜色；图表由 option 重建接管，不参与 CSS 过渡） */
 body, #app, aside, main, header, section, div[class*='bg-card'], div[class*='bg-surface'] {
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-/* 全局键盘焦点环：cyan 细环 + 偏移，暗底上清晰且不喧宾夺主 */
+/* 卡片微高光与轻微阴影（一次声明高程，柔和耐看） */
+.card-elevated {
+  box-shadow: var(--card-highlight), var(--shadow-card);
+}
+
+/* 克制页面与 Tab 切换微动效（160ms expo-out） */
+.editorial-fade-enter-active,
+.editorial-fade-leave-active {
+  transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.editorial-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.editorial-fade-leave-to {
+  opacity: 0;
+}
+
+/* 全局键盘焦点环 */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -35,7 +59,6 @@ body, #app, aside, main, header, section, div[class*='bg-card'], div[class*='bg-
 ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
 
-/* 减少动态偏好：一切过渡/动画关停（count-up 等 JS 侧已各自尊重） */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -43,7 +66,3 @@ body, #app, aside, main, header, section, div[class*='bg-card'], div[class*='bg-
     transition-duration: 0.01ms !important;
   }
 }
-
-/* ChartTip (ⓘ) is now a Teleport-based component (controls/ChartTip.vue) — it
-   renders to <body> with its own scoped .chart-tip-pop styles, so it can never
-   be clipped by an ancestor. */

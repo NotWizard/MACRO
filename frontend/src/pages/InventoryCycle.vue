@@ -11,13 +11,13 @@ import GraphCard from '@/components/layout/GraphCard.vue'
 import { phaseColor, phaseLabel } from '@/design/phases'
 import type { CycleFrame } from '@/api/types'
 import { themedOption } from '@/composables/useThemedOption'
+import { fmt, latestJoint } from './macroEvidence'
 import type { ScatterSeriesOption } from 'echarts'
 
 const filters = useFiltersStore()
 const refresh = useRefreshStore()
 type Rec = Record<string, string | number | null>
 
-// useAsyncData owns loading/error/abort; `load` is still the retry handler.
 const { data, errorText: error, loading, retry: load } = useAsyncData(async (signal) => {
   const [ip, cx, c, detail] = await Promise.all([
     api.getDerivedMonthly(filters.start ?? undefined, filters.end ?? undefined, 'date,pmi_official,ip_yoy,ip_cumulative', true, { signal }),
@@ -33,14 +33,16 @@ const { data, errorText: error, loading, retry: load } = useAsyncData(async (sig
   }
 }, { watch: [() => filters.start, () => filters.end, () => refresh.lastRefreshedAt] })
 
-// Per-chart groups so 财新 PMI (2012) doesn't truncate 官方 PMI + IP (2008).
-const ipDm = computed<Rec[]>(() => data.value?.ip ?? [])      // date,pmi_official,ip_yoy → 2008-02
-const pmiDm = computed<Rec[]>(() => data.value?.pmi ?? [])    // date,pmi_official,pmi_caixin,pmi_non_mfg,pmi_caixin_svc → 2012-04
+const ipDm = computed<Rec[]>(() => data.value?.ip ?? [])
+const pmiDm = computed<Rec[]>(() => data.value?.pmi ?? [])
 const cycle = computed<CycleFrame | null>(() => data.value?.cycle ?? null)
 const detailDm = computed<Rec[]>(() => data.value?.detail ?? [])
+const stockEvidence = computed(() => latestJoint(detailDm.value, ['new_orders', 'production', 'raw_material_inventory', 'finished_goods_inventory']))
+const inventoryAxes = computed(() => (cycle.value?.series ?? []).map(r => ({ ...r,
+  production_gap: typeof r.ip_yoy === 'number' && typeof r.ip_trend === 'number' ? r.ip_yoy - r.ip_trend : null,
+})))
+const modelPeriod = computed(() => cycle.value?.series.at(-1))
 
-// Options built in computeds (not the template) → one markRaw'd object per
-// rebuild that ECharts merges into the live instance (preserves zoom/legend).
 const ipOpt = themedOption(() => {
   const option = buildDualAxisLine(ipDm.value, 'pmi_official', 'ip_yoy')
   const joint: ScatterSeriesOption = {
@@ -53,7 +55,7 @@ const ipOpt = themedOption(() => {
   if (Array.isArray(option.series)) option.series.push(joint)
   return option
 })
-const quadOpt = themedOption(() => (buildScatterQuadrant(cycle.value?.series ?? [], 'pmi_official', 'ip_yoy', 'PMI', '工业增加值同比(%)', null, 50)))
+const quadOpt = themedOption(() => buildScatterQuadrant(inventoryAxes.value, 'pmi_used', 'production_gap', '制造业 PMI（点）', '工业同比减趋势（百分点）', 0, 50))
 const pmiOpt = themedOption(() => (buildMultiLine(pmiDm.value, [{ col: 'pmi_official', name: '官方制造业' }, { col: 'pmi_caixin', name: 'RatingDog 制造业' }, { col: 'pmi_non_mfg', name: '官方非制造业' }, { col: 'pmi_caixin_svc', name: 'RatingDog 服务业' }], '', 50)))
 const detailOpt = themedOption(() => (buildMultiLine(detailDm.value, [
   { col: 'new_orders', name: '新订单' },
@@ -64,28 +66,35 @@ const detailOpt = themedOption(() => (buildMultiLine(detailDm.value, [
 </script>
 
 <template>
-  <div class="p-6 space-y-5">
-    <header><h1 class="text-xl font-bold text-text">库存周期</h1>
-      <p class="text-xs text-text-3 mt-1">PMI + 工业增加值 → 主动/被动补库·去库，并拆分订单与库存分项</p>
+  <div class="p-4 sm:p-6 max-w-[1640px] mx-auto space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border-subtle">
+      <h1 class="font-editorial text-2xl font-bold text-text">库存周期</h1>
+      <div v-if="cycle?.latest_phase" class="inline-flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-card border border-border text-xs text-text-2 tnum">
+        <span class="w-2 h-2 rounded-full" :style="{ background: phaseColor(cycle.latest_phase) }" />
+        <span>{{ String(modelPeriod?.date ?? '').slice(0, 7) }}：<b class="text-text">{{ cycle.latest_phase === 'insufficient_data' ? '数据不足' : phaseLabel(cycle.latest_phase) }}</b></span>
+        <span v-if="stockEvidence" class="text-text-3">订单 {{ fmt(stockEvidence.values[0]) }} · 生产 {{ fmt(stockEvidence.values[1]) }} · 原材料 {{ fmt(stockEvidence.values[2]) }} · 产成品 {{ fmt(stockEvidence.values[3]) }}</span>
+        <span v-if="Number(modelPeriod?.pmi_stale_months) > 0" class="text-warn">（沿用 {{ modelPeriod?.pmi_stale_months }} 月前 PMI）</span>
+      </div>
     </header>
-    <div v-if="cycle?.latest_phase" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border">
-      <span class="w-2 h-2 rounded-full" :style="{ background: phaseColor(cycle.latest_phase) }" />
-      <span class="text-xs text-text-2">当前：<b class="text-text">{{ phaseLabel(cycle.latest_phase) }}</b></span>
-    </div>
-    <GraphCard title="PMI vs 工业增加值同比" tip="工业折线只画已公布的单月同比。菱形为国家统计局公布的 1–2 月累计同比，不是 2 月单月数，也不参与库存周期判定。" :loading="loading" :error="error" @retry="load">
-      <p class="mb-2 text-xs text-text-2">每年 1–2 月合报值以菱形单独显示；不拿合报值补单月折线。</p>
-      <EChart :option="ipOpt" height="320px" />
-    </GraphCard>
-    <GraphCard title="库存周期四象限" tip="PMI vs 工业增加值同比的阶段分布。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="quadOpt" :not-merge="true" height="360px" />
-    </GraphCard>
-    <GraphCard title="PMI 订单、生产与库存分项" tip="NBS 制造业 PMI 分项：新订单、生产、原材料库存、产成品库存，50 为荣枯线。新订单高于生产且库存偏低通常对应主动补库；订单走弱而产成品库存上升则偏向被动累库。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="detailOpt" height="320px" />
-    </GraphCard>
-    <GraphCard title="PMI：官方与民间调查" tip="官方制造业、官方非制造业、RatingDog 制造业和服务业（旧称财新）；50 为荣枯线。不同调查样本与口径，分开比较。" :loading="loading" :error="error" @retry="load">
-      <EChart :option="pmiOpt" height="300px" />
-    </GraphCard>
-    <SectionCommentary section="inventory" />
 
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <GraphCard title="PMI vs 工业增加值同比" tip="折线仅画单月同比；菱形为 1–2 月累计同比合报值（不进入库存相位判定）。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="ipOpt" group="inv-m" height="330px" />
+      </GraphCard>
+      <GraphCard title="库存周期四象限" tip="横轴为制造业 PMI（50 荣枯线），纵轴为工业增加值同比减 6 月均值。以产出代理生产、PMI 代理需求，非直接实物库存统计。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="quadOpt" :not-merge="true" height="330px" />
+      </GraphCard>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraphCard title="PMI 订单、生产与库存分项" tip="NBS 制造业 PMI 分项（13 个滚动月累积）：订单强于生产且库存低位偏向主动补库，订单走弱而产成品累库偏向被动补库。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="detailOpt" group="inv-m" height="300px" />
+      </GraphCard>
+      <GraphCard title="PMI：官方与民间调查" tip="官方制造/非制造 vs RatingDog 制造/服务业（50 荣枯线）；不同样本口径分开比较。" :loading="loading" :error="error" @retry="load">
+        <EChart :option="pmiOpt" group="inv-m" height="300px" />
+      </GraphCard>
+    </div>
+
+    <SectionCommentary section="inventory" />
   </div>
 </template>

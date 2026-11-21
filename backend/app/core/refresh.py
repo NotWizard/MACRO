@@ -113,8 +113,13 @@ def read_manifest_summary() -> dict:
     if not committed:
         updated = []
         msg = "衍生计算失败，未落库" if derived_failed else "未取得可用更新，保留旧数据"
+    elif updated and all(isinstance(tables[t].get("changes"), dict) for t in updated):
+        advances = sum(any(c["advanced"] for c in tables[t]["changes"].values()) for t in updated)
+        revisions = sum(any(c["revised"] for c in tables[t]["changes"].values()) for t in updated)
+        same = sum(not any(c["advanced"] or c["revised"] for c in tables[t]["changes"].values()) for t in updated)
+        msg = f"已核验 {len(updated)} 张表：有新观测 {advances}、有历史修订 {revisions}、无变化 {same}"
     else:
-        msg = f"已更新 {len(updated)} 张表"
+        msg = f"已更新 {len(updated)} 张表（旧记录未区分新观测与修订）"
     if kept:
         msg += f" ｜ 保留旧数据 {len(kept)} 张：{', '.join(kept)}"
     return {
@@ -191,7 +196,9 @@ def sources_health(manifest: dict, now=None) -> dict:
             warning = (f"dual-source divergence — {d.get('series')} "
                        f"{d.get('primary')} vs {d.get('secondary')} @ {d.get('date')}")
         cf = s.get("consecutive_failures", 0) or 0
-        out.append({**s, "warning": warning})
+        landed = manifest.get("committed", not str(manifest.get("derived", "")).startswith("failed"))
+        out.append({**s, "warning": warning, "attempted": tab is not None,
+                    "changes": (tab.get("changes") if landed and tab and tab.get("status") == "updated" else None)})
         if cf >= 2:
             status = "red"
         elif status != "red" and (cf == 1 or warning):

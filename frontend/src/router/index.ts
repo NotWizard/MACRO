@@ -16,6 +16,38 @@ declare module 'vue-router' {
 // emitted a wildcard chunk map that pulled every page into the graph.
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, saved) {
+    const main = document.getElementById('main')
+    const content = document.getElementById('route-content')
+    if (!main || !content) return
+    stopRestore?.()
+    if (from.path === to.path && to.hash) return
+    if (saved && positions.has(to.fullPath)) {
+      const top = positions.get(to.fullPath)!
+      const restore = () => {
+        main.scrollTop = top
+        if (Math.abs(main.scrollTop - top) < 2) stopRestore?.()
+      }
+      const observer = new ResizeObserver(restore)
+      const cancel = () => {
+        clearTimeout(timer)
+        observer.disconnect()
+        for (const event of ['wheel', 'touchstart', 'keydown']) main.removeEventListener(event, cancel)
+        stopRestore = undefined
+      }
+      const timer = setTimeout(cancel, 3000)
+      stopRestore = cancel
+      observer.observe(content)
+      for (const event of ['wheel', 'touchstart', 'keydown']) main.addEventListener(event, cancel, { once: true })
+      restore()
+    } else if (!to.hash) {
+      main.scrollTop = 0
+      if (!from.matched.length) return
+      const title = content.querySelector('h1') ?? main
+      title.tabIndex = -1
+      title.focus({ preventScroll: true })
+    }
+  },
   routes: [
     { path: '/', redirect: '/overview' },
     { path: '/overview', component: () => import('../pages/Overview.vue'), meta: { title: '综合概览', icon: '◉', dateFilter: true, refreshKind: 'macro' } },
@@ -34,6 +66,12 @@ export const router = createRouter({
     { path: '/ai-settings', component: () => import('../pages/AISettings.vue'), meta: { title: 'AI 设置', icon: '⚙', dateFilter: false, refreshKind: null } },
     { path: '/:pathMatch(.*)*', redirect: '/overview' },
   ],
+})
+
+const positions = new Map<string, number>()
+let stopRestore: (() => void) | undefined
+router.beforeEach((_to, from) => {
+  if (from.matched.length) positions.set(from.fullPath, document.getElementById('main')?.scrollTop ?? 0)
 })
 
 router.afterEach((to) => {

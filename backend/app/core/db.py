@@ -88,6 +88,9 @@ def _load_full_versioned(table: str, version: tuple) -> pd.DataFrame:
     conn = connect()
     try:
         df = pd.read_sql(f"SELECT * FROM [{table}]", conn)
+        if table == "derived_quarterly":
+            from analysis.debt_basis import upgrade_legacy_basis
+            df = upgrade_legacy_basis(df, conn)
     except Exception as e:
         # 白名单内但物理不存在的表（如尚未采集的 fiscal/external_demand）：返回空帧，
         # 而非让 "no such table" 的 OperationalError 冒泡成 HTTP 500——前端据此显示

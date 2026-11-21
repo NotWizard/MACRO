@@ -4,6 +4,7 @@ Run:  .venv312/bin/python -m pytest backend/tests/test_signal_history.py -q
 """
 
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -193,3 +194,37 @@ def test_history_endpoint_limit_bounds():
     assert len(client.get("/api/v1/signals/history").json()["items"]) <= 60
     assert client.get("/api/v1/signals/history?limit=500").status_code == 200
     assert client.get("/api/v1/signals/history?limit=501").status_code == 422
+
+
+def test_component_snapshots_migrate_compare_and_survive_staging(tmp_path, monkeypatch):
+    from analysis.macro_score import SCORE_VERSION, _previous_period
+    from scripts._pipeline import _preserve_live_tables
+
+    live = tmp_path / "live.db"
+    staging = tmp_path / "initially_without_history.db"
+    writer = _load_writer_mod()
+    # A real old layout, even for the same model version, has no dimension values.
+    with sqlite3.connect(live) as conn:
+        conn.execute(writer._CREATE.replace(", component_snapshot TEXT", ""))
+        conn.execute("insert into signal_history(ts,data_as_of,macro_score,score_version) values(?,?,?,?)",
+                     ("t0", "2026-07", 46., SCORE_VERSION))
+    sig = {f: {"phase": "p"} for f in ("credit", "merrill", "inventory", "debt")}
+    sig["macro_score"] = {"version": SCORE_VERSION, "as_of": "2026-09-01", "score": 48., "components": {
+        "growth": {"score": 55., "contribution": 1.5}, "housing": {"score": None, "contribution": None}}}
+    monkeypatch.setattr(writer, "compute_signals", lambda db: sig)
+    writer.append_signal_history(live, "t1")
+    sig["macro_score"]["components"]["growth"] = {"score": 52., "contribution": .6}
+    writer.append_signal_history(live, "t2")  # revision of the same month
+    _preserve_live_tables(staging, live)
+    for db in (staging, live):
+        with sqlite3.connect(db) as conn:
+            rows = conn.execute("select component_snapshot from signal_history order by rowid").fetchall()
+        assert len(rows) == 3 and rows[0][0] is None
+        assert json.loads(rows[-1][0])["growth"]["contribution"] == .6
+        now = [{"key": "growth", "score": 52., "contribution": 1.},  # same score, new effective weight
+               {"key": "housing", "score": 44., "contribution": -1.2}]
+        actual = _previous_period(str(db), "2026-10", 49., now)
+        assert (actual["period"], actual["snapshot_at"], actual["change"]) == ("2026-09", "t2", 1.)
+        assert actual["components"] == {"growth": {"previous_score": 52., "score_change": 0.,
+            "previous_contribution": .6, "contribution_change": .4}}
+        assert _previous_period(str(db), "2026-09", 48., now)["components"] == {}  # no backfill

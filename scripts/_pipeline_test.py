@@ -33,7 +33,7 @@ def check(name, cond, detail=""):
 # 1) validate() unit cases
 # ──────────────────────────────────────────────────────────────────────────────
 def good_money(n=500):
-    return pd.DataFrame({"date": pd.date_range("2000-01-01", periods=n, freq="MS").strftime("%Y-%m-%d"),
+    return pd.DataFrame({"date": pd.date_range(end="2024-12-01", periods=n, freq="MS").strftime("%Y-%m-%d"),
                          "m2_yoy": [8.0 + i * 0.01 for i in range(n)]})
 
 
@@ -81,7 +81,8 @@ check("freshness: recent monthly ppi passes", P.validate(_ppi("2026-07-01"), "pp
 ok, reason = P.validate(_ppi("2025-06-01"), "ppi", today=_TODAY)   # ~14 months stale
 check("freshness: stale (frozen) ppi rejected", not ok)
 check("freshness: reason names max_date_lag", "max_date_lag" in reason and "stale" in reason)
-check("freshness: future newest never false-rejects", P.validate(_ppi("2030-01-01"), "ppi", today=_TODAY)[0])
+ok, reason = P.validate(_ppi("2030-01-01"), "ppi", today=_TODAY)
+check("freshness: future newest cannot mask stale actuals", not ok and "future date" in reason)
 check("freshness: table without max_date_lag is exempt (old money_supply ok)",
       P.validate(good_money(500), "money_supply", today=_TODAY)[0])
 
@@ -120,6 +121,8 @@ with tempfile.TemporaryDirectory() as d:
 
     # good fetch → should update
     fmod.save_to_db(good_money(581), "money_supply", conn)
+    change = fmod._MANIFEST["tables"]["money_supply"]["changes"]["m2_yoy"]
+    check("accepted refetch has a real receipt, not a new period", not change["advanced"] and not change["revised"])
     # empty fetch → must keep previous
     fmod.save_to_db(pd.DataFrame(), "money_supply", conn)
     # partial fetch (1 row) → must keep previous

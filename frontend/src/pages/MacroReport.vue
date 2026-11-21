@@ -13,7 +13,8 @@ const generatedAt = computed(() => data.value.provenance?.generated_at ?? '—')
 const dataAsOf = computed(() => data.value.provenance?.data_as_of?.macro_score ?? '—')
 
 function close() {
-  router.replace('/overview')
+  if (router.options.history.state.back === '/overview') router.back()
+  else void router.replace('/overview')
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -34,10 +35,10 @@ onUnmounted(() => {
 
 <template>
   <div class="min-h-full bg-bg">
-    <header class="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur px-6 py-3">
+    <header class="border-b border-border bg-bg px-6 py-4">
       <div class="max-w-[980px] mx-auto flex items-center gap-4">
         <div class="min-w-0 flex-1">
-          <h1 ref="titleRef" tabindex="-1" class="mt-0.5 text-base font-semibold text-text outline-none">
+          <h1 ref="titleRef" tabindex="-1" class="mt-0.5 font-editorial text-xl font-bold text-text outline-none">
             {{ data.stale ? '中国宏观分析报告 · 历史版本' : '中国宏观分析报告' }}
           </h1>
         </div>
@@ -54,7 +55,7 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <main class="px-6 py-8">
+    <article class="px-6 py-8">
       <div class="max-w-[900px] mx-auto">
         <div v-if="data.status === 'generating' && !reportReady" class="bg-card border border-border rounded-2xl p-8 text-sm text-text-2 animate-pulse">
           {{ data.msg || '完整报告生成中…' }}
@@ -89,6 +90,6 @@ onUnmounted(() => {
           </div>
         </template>
       </div>
-    </main>
+    </article>
   </div>
 </template>

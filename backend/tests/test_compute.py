@@ -1,4 +1,5 @@
 """Compute facts are isolated, versioned and calculated only on comparable inputs."""
+import hashlib
 import json
 import threading
 import time
@@ -294,3 +295,146 @@ def test_rental_history_keeps_weekly_observations_and_licensing():
 def test_guidance_cannot_be_mislabeled_actual():
     with pytest.raises(ValidationError):
         Observation.model_validate(point(metric="revenue_guidance"))
+
+
+def test_rebuild_hash_excludes_ingest_metadata_but_includes_earlier_revisions(monkeypatch, tmp_path):
+    old, new = point(), point(value=110, published_at="2025-06-01")
+    store.import_batch(batch(old, new))
+    digest, count = store.fact_identity()
+    assert count == 2
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "replay.db")
+    store.import_batch(batch(*(p | {"observed_at": "2025-06-03"} for p in (new, old))))
+    assert store.fact_identity() == (digest, count)
+    store.import_batch(batch(old | {"value": 99, "published_at": "2025-05-05"}))
+    assert store.observations()[0]["value"] == 110
+    assert store.fact_identity()[0] != digest
+
+
+def test_legacy_report_requires_exact_match_and_is_point_in_time(monkeypatch):
+    store.import_batch(batch(point()))
+    raw = store.observations(legacy_order=True)
+    original = hashlib.sha256(json.dumps(raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    payload = make_report().model_dump(mode="json")
+    payload.pop("hash_version")
+    monkeypatch.setattr(store, "now", lambda: "2025-05-02T16:01:00Z")  # May 3 locally
+    store.save_report(original, "local", payload)
+    assert analysis.overview("2025-05-02", compact=True)["analysis"] is None
+    result = analysis.overview("2025-05-03", compact=True)
+    assert not result["analysis"]["stale"] and original != result["data_hash"]
+    store.import_batch(batch(point(value=99, published_at="2025-05-03T16:20:00Z")))
+    assert not analysis.overview("2025-05-03", compact=True)["analysis"]["stale"]
+    assert analysis.overview("2025-05-04", compact=True)["analysis"]["stale"]
+    with pytest.raises(ValueError, match="数据已变化"):
+        service.publish(make_report(), dry_run=False)  # today's digest with a May 1 report
+    store.save_report("future", "local", payload | {"as_of": "2025-06-01"})
+    assert store.report("2025-05-20")["data_hash"] == original
+
+
+def test_lazy_http_contract_and_provenance():
+    store.import_batch(batch(point()))
+    client = TestClient(app)
+    prefix = "/api/v1/compute"
+    home = client.get(prefix + "/overview").json()
+    assert all(set(p) == {"title", "id"} for p in home["panels"])
+    assert "expectation_vintages" not in home
+    query = {"as_of": "2025-05-01", "version": home["data_hash"]}
+    url = prefix + "/panels/earnings"
+    panel = client.get(url, params=query).json()
+    s = panel["series"][0]
+    assert s["points"] == [{"period_end": "2025-03-31", "value": 100}] and not s["stale"]
+    source_path = url + "/series/" + s["id"]
+    evidence = client.get(source_path, params=query).json()["points"]
+    assert evidence[0]["source_excerpt"] == point()["source_excerpt"]
+    assert client.get(source_path, params={"as_of": "2025-04-30"}).status_code == 404
+    assert client.get(prefix + "/overview?full=true").json()["panels"][0]["series"][0]["points"] == evidence
+    store.import_batch(batch(point(value=200, published_at="2025-06-01")))
+    assert client.get(url, params={"version": query["version"]}).status_code == 409
+    assert client.get(url, params=query).status_code == 200
+
+
+def test_fixed_quarter_eps_only_compares_homogeneous_vintages(monkeypatch):
+    import backend.app.schemas.compute as schema
+    monkeypatch.setattr(schema, "today", lambda: date(2026, 11, 21))
+    def snap(e, day, value, **extra):
+        _, start, end = analysis.EPS_TARGETS[e]
+        return point(entity=e, period_start=start, period_end=end, metric="eps_consensus", kind="consensus",
+                     unit="currency/share", published_at=day, value=value) | extra
+    store.import_batch(batch(
+        snap("NVDA", "2026-11-18", 1.2), snap("NVDA", "2026-11-18T04:00:00Z", 1.4),
+        snap("NVDA", "2026-11-20", 1.25), snap("NVDA", "2026-11-20", 8, source_id="someone-else"),
+        snap("NVDA", "2026-11-18", 17, basis="non-GAAP"), snap("AMD", "2026-11-20", 0.9),
+        snap("AMD", "2026-11-19", 7, definition_version="another"),
+        snap("AMD", "2026-11-17", 2), snap("AMD", "2026-11-17", 8),
+        snap("AMD", "2026-11-18", 9, period_start="2026-06-28", period_end="2026-09-26")))
+    vintages = store.expectation_vintages("2026-11-21")
+    pilot = analysis.eps_pilot(vintages, "2026-11-21")
+    cohort = next(c for c in pilot["NVDA"]["cohorts"] if c["count"] == 2)
+    assert cohort["delta"] == -.15 and cohort["previous"]["value"] == 1.4
+    assert sum(c["delta"] is not None for c in pilot["NVDA"]["cohorts"]) == 1
+    assert all(c["delta"] is None for c in pilot["AMD"]["cohorts"])
+    assert analysis.eps_pilot(vintages, "2026-11-20") == {}
+    assert analysis.eps_pilot([], "2026-11-21")["AMD"]["cohorts"] == []
+
+
+def test_amazon_ttm_is_not_a_fiscal_year_or_a_quarter():
+    facts = [fact(120, "2024-10-01", "2025-09-30"), fact(88, "2024-01-01", "2024-12-31")]
+    rows = collect.sec_points("AMZN", sec_payload("PaymentsToAcquireProductiveAssets", facts), as_of="2025-11-02")
+    assert {p.period_end.isoformat(): p.frequency for p in rows} == {"2025-09-30": "ttm", "2024-12-31": "annual"}
+    # A pre-fix archive can still be replayed; correct in the read model.
+    store.import_batch(batch(*(p.model_dump(mode="json") | {"frequency": "annual"} for p in rows)))
+    visible = [s for s in analysis.panel_view("demand")["series"] if s["metric"] == "cash_capex"]
+    assert [(s["frequency"], [p["period_end"] for p in s["points"]]) for s in visible] == [("annual", ["2024-12-31"])]
+
+
+def test_sec_rpo_extracts_point_in_time_only():
+    facts = [
+        {"end": "2025-03-31", "val": 315e9, "filed": "2025-04-30", "form": "10-Q", "accn": "1"},
+        {"start": "2025-01-01", "end": "2025-03-31", "val": 99e9, "filed": "2025-04-30", "form": "10-Q", "accn": "2"},
+    ]
+    rows = collect.sec_points("MSFT", sec_payload("RevenueRemainingPerformanceObligation", facts), as_of="2025-05-05")
+    assert len(rows) == 1 and rows[0].metric == "rpo" and rows[0].value == 315e9 and rows[0].period_start is None
+
+
+def test_calculate_fcf_and_capex_intensity():
+    pos = analysis.calculate([
+        point(entity="MSFT", metric="operating_cash_flow", value=300),
+        point(entity="MSFT", metric="cash_capex", value=120),
+    ])
+    fcf = next(p for p in pos if p["metric"] == "free_cash_flow")
+    ratio = next(p for p in pos if p["metric"] == "capex_to_ocf")
+    assert fcf["value"] == 180 and ratio["value"] == 40
+    neg = analysis.calculate([
+        point(entity="MSFT", metric="operating_cash_flow", value=80),
+        point(entity="MSFT", metric="cash_capex", value=120),
+    ])
+    assert next(p for p in neg if p["metric"] == "free_cash_flow")["value"] == -40
+    zero_ocf = analysis.calculate([
+        point(entity="MSFT", metric="operating_cash_flow", value=-10),
+        point(entity="MSFT", metric="cash_capex", value=50),
+    ])
+    assert next(p for p in zero_ocf if p["metric"] == "free_cash_flow")["value"] == -60
+    assert not any(p["metric"] == "capex_to_ocf" for p in zero_ocf)
+
+
+def test_collect_valuation_respects_currency_and_feeds_panel_and_pulse(monkeypatch):
+    import backend.app.schemas.compute as schema
+    for mod in (schema, collect, store):
+        monkeypatch.setattr(mod, "today", lambda: date(2026, 11, 21))
+    sample = {
+        "NVDA": {"forwardPE": 28.5, "trailingPE": 42.1, "enterpriseToEbitda": 33.2, "marketCap": 3.4e12},
+        "TSM": {"forwardPE": 21.0, "trailingPE": 26.4, "enterpriseToEbitda": 14.5, "marketCap": 9.8e11},
+    }
+    monkeypatch.setattr(collect, "_fetch_yf_info", lambda entity, day, force=False: sample.get(entity, {}))
+    monkeypatch.setattr(collect, "_fetch_finnhub_metrics", lambda *a, **kw: {})
+    rows = collect.collect_valuation()
+    assert not any(r.entity == "TSM" and r.metric == "market_cap" for r in rows)
+    tsm_pe = next(r for r in rows if r.entity == "TSM" and r.metric == "forward_pe")
+    nvda_mc = next(r for r in rows if r.entity == "NVDA" and r.metric == "market_cap")
+    assert tsm_pe.currency is None and nvda_mc.currency == "USD"
+    store.import_batch(ObservationBatch(observations=rows))
+    panel = analysis.panel_view("earnings", as_of="2026-11-21")
+    assert panel["valuation"]["NVDA"]["forward_pe"] == 28.5
+    assert "market_cap" not in panel["valuation"]["TSM"]
+    home = analysis.overview(as_of="2026-11-21", compact=True)
+    nvda_pulse = next(r for r in home["pulse"]["earnings_leaders"] if r["entity"] == "NVDA")
+    assert nvda_pulse["forward_pe"]["value"] == 28.5

@@ -25,11 +25,10 @@ def _tmp_db(monkey):
     return Path(tmp.name)
 
 
-def _usdc_series(yoy_pct: float) -> list[tuple[str, float]]:
+def _usdc_series(yoy_pct: float, base: date = date(2026, 8, 20)) -> list[tuple[str, float]]:
     """400 天合成序列，末值相对 365 天前为 yoy_pct。"""
     from datetime import timedelta
 
-    base = date(2026, 8, 20)
     pts = []
     for i in range(400):
         d = base - timedelta(days=399 - i)
@@ -113,11 +112,22 @@ def test_yellow_distribution_cost():
         _tmp_db(m)
         _write_fundamentals(m, [], annual=[{"period": "2024", "distribution_cost_ratio_pct": 62.0}])
         status, msg = _run("y_distribution_cost")
-        assert status == "triggered", msg
-        _write_fundamentals(m, [], annual=[{"period": "2024", "distribution_cost_ratio_pct": 55.0}])
+        assert status == "insufficient_data" and "2024 年度 62% 仅作参考" in msg
+        _write_fundamentals(m, [{"period": "2026Q3", "distribution_cost_ratio_pct": 65.0},
+                                {"period": "2026Q2", "distribution_cost_ratio_pct": 68.0}],
+                            annual=[{"period": "2024", "distribution_cost_ratio_pct": 49.0}])
         status, msg = _run("y_distribution_cost")
-        assert status == "ok", msg
-        print("PASS yellow y_distribution_cost: 62% → triggered, 55% → ok")
+        assert status == "ok" and "68% → 2026Q3 65%" in msg
+        _write_fundamentals(m, [{"period": "2026Q1", "distribution_cost_ratio_pct": 65.0},
+                                {"period": "2026Q3", "distribution_cost_ratio_pct": 65.0}])
+        assert _run("y_distribution_cost")[0] == "insufficient_data"
+        _write_fundamentals(m, [{"period": "2025Q4", "distribution_cost_ratio_pct": 63.0},
+                                {"period": "2026Q1", "distribution_cost_ratio_pct": 64.0}],
+                            annual=[{"period": "2024", "distribution_cost_ratio_pct": 49.0}])
+        assert _run("y_distribution_cost")[0] == "triggered"
+        _write_fundamentals(m, [{"period": "2026Q1", "distribution_cost_ratio_pct": 65.0},
+                                {"period": "2026Q2", "distribution_cost_ratio_pct": None}])
+        assert _run("y_distribution_cost")[0] == "insufficient_data"
     finally:
         m.undo()
 
@@ -126,21 +136,22 @@ def test_red_thesis_falsified():
     m = _Monkey()
     try:
         _tmp_db(m)
-        crcl_db.upsert_points("usdc_circ", _usdc_series(8.0))
+        crcl_db.upsert_points("usdc_circ", _usdc_series(8.0, date(2027, 7, 1)))
         _write_fundamentals(
             m,
             [{"period": "2026Q2", "nonreserve_share_pct": 6.0}],
             flags={"fed_cutting": True},
         )
-        # 检查点之前 → ok
+        # 未到期不是“已评估正常”；到期也不能沿用之前的季报。
         m.setattr(crcl_alerts, "_today", lambda: date(2026, 8, 20))
         status, msg = _run("r_thesis_falsified")
-        assert status == "ok", msg
-        # 检查点之后且组合条件满足 → triggered
+        assert status == "not_due", msg
         m.setattr(crcl_alerts, "_today", lambda: date(2027, 7, 1))
+        assert _run("r_thesis_falsified")[0] == "insufficient_data"
+        _write_fundamentals(m, [{"period": "2027Q2", "nonreserve_share_pct": 6.0}], flags={"fed_cutting": True})
         status, msg = _run("r_thesis_falsified")
         assert status == "triggered", msg
-        print("PASS red r_thesis_falsified: 检查点前 ok, 检查点后组合满足 → triggered")
+        print("PASS red r_thesis_falsified: 未到期、到期缺数与已触发分别显示")
     finally:
         m.undo()
 
@@ -157,9 +168,20 @@ def test_confirm_thesis_confirmed():
         )
         status, msg = _run("c_thesis_confirmed")
         assert status == "triggered", msg
+        _write_fundamentals(m, [{"period": "2026Q2", "nonreserve_share_pct": 16.5}])
+        status, msg = _run("c_thesis_confirmed")
+        assert status == "insufficient_data" and "未核实" in msg
         print("PASS confirm c_thesis_confirmed: 组合满足 → triggered")
     finally:
         m.undo()
+
+
+def test_usdc_yoy_requires_calendar_match_not_dense_row_count(monkeypatch):
+    points = [{"date": "2025-01-01", "value": 100.0}, {"date": "2026-01-07", "value": 110.0}]
+    monkeypatch.setattr(crcl_db, "get_series", lambda key: points)
+    assert round(crcl_alerts._usdc_yoy(), 1) == 10
+    points[-1]["date"] = "2026-02-01"
+    assert crcl_alerts._usdc_yoy() is None
 
 
 if __name__ == "__main__":

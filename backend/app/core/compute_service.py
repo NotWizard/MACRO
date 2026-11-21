@@ -15,10 +15,10 @@ def contract():
                                      for s in p["series"]]} for p in snapshot["panels"]])
 
 def publish(report: AgentReport, *, dry_run=True):
-    current = compute_analysis.overview(months=36)
-    if report.data_hash != current["data_hash"]:
+    as_of = report.as_of.isoformat()
+    if report.data_hash != store.fact_identity()[0] or report.data_hash != store.fact_identity(as_of)[0]:
         raise ValueError("报告绑定的数据已变化，请重新读取 overview 核对后再发布")
-    if report.as_of.isoformat() > current["as_of"]:
+    if report.as_of > store.today():
         raise ValueError("报告日期不能晚于当前可见日期")
     if not dry_run:
         store.save_report(report.data_hash, report.agent, report.model_dump(mode="json"))

@@ -43,10 +43,10 @@ NET_DELEVERAGING_PP = 3 * SECTOR_DELEVERAGING_PP    # −1.5 pp of GDP / 4 quart
 
 def _classify_sector(change: pd.Series) -> pd.Series:
     """Classify a sector's 4-quarter change into leveraging/deleveraging/stable."""
-    return np.where(
+    return np.where(change.isna(), INSUFFICIENT_DATA, np.where(
         change > SECTOR_LEVERAGING_PP, "leveraging",
         np.where(change < SECTOR_DELEVERAGING_PP, "deleveraging", "stable")
-    )
+    ))
 
 
 @db_versioned_cache(maxsize=4)
@@ -114,9 +114,10 @@ def classify_debt(db_path: str) -> pd.DataFrame:
         })
 
     # ── 4-quarter change in leverage ────────────────────────────────────────
-    lev["hh_change"] = lev["household"].diff(4)
-    lev["corp_change"] = lev["non_fin_corp"].diff(4)
-    lev["gov_change"] = lev["gov_total"].diff(4)
+    quarters = lev["date"].dt.to_period("Q")
+    for field, col in (("household", "hh_change"), ("non_fin_corp", "corp_change"), ("gov_total", "gov_change")):
+        history = lev.set_index(quarters)[field]
+        lev[col] = lev[field] - (quarters - 4).map(history)
 
     lev["household_phase"] = _classify_sector(lev["hh_change"])
     lev["corp_phase"] = _classify_sector(lev["corp_change"])
@@ -170,7 +171,7 @@ def classify_debt(db_path: str) -> pd.DataFrame:
 
     cols = [
         "date", "household", "non_fin_corp", "gov_total", "net_change",
-        "gdp_yoy", "gdp_trend",
+        "gdp_yoy", "gdp_trend", "hh_change", "corp_change", "gov_change",
         "household_phase", "corp_phase", "gov_phase", "overall_phase",
     ]
     return lev[cols]

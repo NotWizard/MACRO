@@ -101,6 +101,24 @@ def _hh_income(income_by_year, with_available_from=True):
 QUARTERS = [f"{y}-{m:02d}-01" for y in (2019, 2020, 2021, 2022) for m in (3, 6, 9, 12)]
 
 
+def test_debt_basis_uses_eligible_gdp_not_later_full_year():
+    from analysis.debt_basis import with_debt_basis
+
+    frame = pd.DataFrame({"date": ["2025-03-01", "2025-06-01", "2025-12-01", "2026-03-01"],
+                          "household": [50] * 4, "income_abs": [100] * 4})
+    gdp = pd.DataFrame({"date": ["2024-10-01", "2025-01-01", "2025-10-01"],
+                        "gdp_abs": [200, 75, 500]})
+    result = with_debt_basis(frame, gdp)
+    assert result.hh_gdp_period.tolist() == ["2024Q4", "2024Q4", "2024Q4", "2025Q4"]
+    assert result.hh_debt_abs.tolist() == [100, 100, 100, 250]
+    # Only Q1 available: don't pretend it was published by March 31 or label it a full year.
+    fallback = with_debt_basis(frame.iloc[:2], gdp.iloc[[1]])
+    assert pd.isna(fallback.iloc[0].hh_debt_abs)
+    assert fallback.iloc[1].hh_debt_abs == 150 and fallback.iloc[1].hh_gdp_basis == "累计额年化估算"
+    delayed = with_debt_basis(frame, gdp.iloc[[0]].assign(available_from="2025-05-12"))
+    assert pd.isna(delayed.iloc[0].hh_debt_abs) and delayed.iloc[1].hh_debt_abs == 100
+
+
 # ── P-M1: a partial rolling window may not masquerade as a YoY ────────────────
 def test_sf_stock_yoy_head_is_nan_not_a_bogus_number(tmp_path):
     """min_periods=12: the 12-month stock estimate needs a FULL year before any

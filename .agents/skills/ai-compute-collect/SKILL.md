@@ -17,8 +17,9 @@ description: 在本地运行 Agent，更新本项目 AI 算力全景的财务、
 .venv312/bin/python scripts/ai_compute.py overview
 ```
 
-- collect 包含 SEC、台湾月营收、固定GPU报价及 `rental_history`；可用 `--sources sec tw gpu rental_history` 选择来源，失败保留旧值，不无限重试。
-- contract 是事实与报告两套 JSON Schema、实体/指标字典和当前覆盖；overview 是供你推理的事实快照，**不会替你生成结论**。
+- collect 包含 SEC（含 `rpo`）、台湾月营收、固定GPU报价、`rental_history`；传入 `--sources valuation` 时额外通过 `yfinance`（及可选 `FINNHUB_API_KEY`）采集日频估值倍数快照。可用 `--sources sec tw gpu rental_history valuation` 选择来源，失败保留旧值，不无限重试。多渠道估值接口对比与韩/欧非 SEC 缺口补采见 [references/sources.md](references/sources.md)。
+- contract 是事实与报告两套 JSON Schema、实体/指标字典和当前覆盖；overview 是供你推理的事实快照（含定量 `pulse` 截面），**不会替你生成结论**。
+- `free_cash_flow`（单季 OCF − 现金 CapEx）与 `capex_to_ocf`（%）由 `compute_analysis.calculate` 在读取阶段按同口径自动派生，不要再重复以 Agent 事实导入。
 - 检查季度连续性：尤其 EPS 每逢Q4缺失、ADR/普通股、拆股与年度/单季混淆。程序不拆分全年EPS，去官方Q4业绩稿、10-K季度表或8-K/6-K附件读取直接单季EPS。NVIDIA等对比列可能已做拆股调整，必须与现有序列一致。
 - 检查单点：确实只披露一期的数据保留为研究证据；能回补比较列则逐期补齐，不能插值或将单点扩成历史。订单TTM/季度/年度频率不同，不为Vertiv虚造季度序列。单期披露、目标期指引、单家当前报价不需要独立页面栏目，按重要性融入解读。
 
@@ -72,6 +73,8 @@ GetDeploying的`tracked_since`不是已取得数据，添加date_start也不会�
 
 若用户只要求改写、未要求重采集，用当前已入库事实重新核验并写报告，不重跑全量、不把新的撰写日期说成新的数据日期。
 
+固定财季 EPS 试点：自 2026-11-21 优先核 NVIDIA FY2027 Q4（2026-10-26 至 2027-01-31）与 AMD FY2026 Q4（2026-09-27 至 2026-12-26）。维护可依法本地留存、来源可复查的当日供应商共识快照：`kind=consensus, metric=eps_consensus, frequency=quarterly, unit=currency/share, currency=USD`；明确 `period_start/end`、GAAP 或 non-GAAP、`scope`、稳定的供应商品牌 `source_id`、`definition_version`、原页链接和原文表/列/快照日期。相同目标的不同版本是独立事实，禁止覆盖旧快照。没有可信历史时从首次真实观察建档，只有同供应商、覆盖范围、会计与定义版本相同的两个不同公开日期才谈变动；无法核实则写“方向未知”。月度盈利实绩、公司指引、年度预测、滚动十二月估计与业绩惊喜均不得代替。不要从当前可变网页反推过去，不获取需另行付费或禁止留存的资料。后续换季先核并新增固定目标，勿让跨季滚动产生假修订。
+
 ## 4. 发布与回读
 
 ```bash
@@ -81,6 +84,8 @@ GetDeploying的`tracked_since`不是已取得数据，添加date_start也不会�
 ```
 
 报告hash必须与最新事实一致；如果变了，重新读取并复核后再绑定新hash，不能只改hash跳过研究。检查六块文字、来源、更新日期和stale标记；应用运行时GET `/api/v1/compute/overview` 可回读。不要调用任何POST采集/解读接口。
+
+核对历史时使事实、原文、报告共用同一 `as_of`（上海日期，以公开/发布时点为准）；不要把今天才发布的解读回填到过去的画面。新报告用 `evidence-v2` 指纹，包含所有可见证据版本，排除本地采集时刻。CLI `overview` 保留全量合约；网页总览默认轻量，完整研究快照用 `?full=true`。切换公司时报告不会重写，涉及 Oracle 等特定公司的板块观察要点名公司，并明确它与当前屏幕的公司不是同一个口径。Amazon 非年末的十二月滚动期间是 TTM，不作财年或单季比较。
 
 ## 必须保持的解释边界
 

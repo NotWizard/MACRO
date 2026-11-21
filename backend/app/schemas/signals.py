@@ -18,23 +18,57 @@ class MacroScoreComponent(BaseModel):
     label: str
     score: float | None = None
     weight: float
-    contribution: float
+    contribution: float | None
     available: bool
     parts: list[MacroScorePart] = []
     as_of: str | None = None
+
+
+class MacroScoreAxis(BaseModel):
+    key: str
+    label: str
+    role: str
+    weight: float
+    score: float | None = None
+    contribution: float | None = None
+    available: bool
+    component_keys: list[str] = []
+    as_of: str | None = None
+
+
+class ComponentChange(BaseModel):
+    previous_score: float
+    score_change: float
+    previous_contribution: float
+    contribution_change: float
+
+
+class ScoreComparison(BaseModel):
+    period: str
+    score: float
+    snapshot_at: str
+    change: float
+    components: dict[str, ComponentChange]
 
 
 class MacroScore(BaseModel):
     version: str
     score: float | None = None
     label: str
+    structure: str
+    comparison: ScoreComparison | None = None
     pressure: float | None = None
     pressure_components: dict[str, float | None] = {}
+    price_regime: str = "未知"
+    data_reliability: float = 0.0
+    divergence: float = 0.0
     confidence: float
     freshness: float
     agreement: float
     coverage: float
+    dimension_coverage: float
     as_of: str | None = None
+    axes: dict[str, MacroScoreAxis] = {}
     components: dict[str, MacroScoreComponent]
     positives: list[str] = []
     negatives: list[str] = []

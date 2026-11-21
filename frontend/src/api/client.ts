@@ -308,7 +308,7 @@ export const api = {
   getRealEstate: (cities?: string[], opts?: ReqOpts, frames = false) => {
     const q = new URLSearchParams()
     for (const c of cities ?? []) q.append('cities', c)
-    if (frames) q.set('frames', 'true')
+    q.set('frames', String(frames))
     const s = q.toString()
     return getJSON<RealEstateResponse>(`/real-estate${s ? '?' + s : ''}`, opts)
   },
