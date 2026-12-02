@@ -10,6 +10,8 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from backend.app.core.compute_catalog import ENTITIES, METRICS
+from backend.app.core.compute_memory_prices import validate_memory_observation
+from backend.app.core.compute_davis import validate_davis_observation
 
 
 def today():
@@ -33,6 +35,7 @@ class Observation(BaseModel):
     source_locator: str = Field(min_length=2, max_length=1200)
     source_excerpt: str = Field(default="", max_length=2400)
     published_at: str
+    estimate_as_of: date | None = None
     observed_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     method: Literal["api", "parser", "agent"]
     source_id: str = Field(min_length=1, max_length=200)
@@ -66,6 +69,7 @@ class Observation(BaseModel):
 
     @model_validator(mode="after")
     def contract(self):
+        validate_davis_observation(self)
         if self.entity not in ENTITIES or self.metric not in METRICS:
             raise ValueError("未知公司或指标，请先更新数据字典")
         m = METRICS[self.metric]
@@ -92,8 +96,9 @@ class Observation(BaseModel):
         if self.method == "agent":
             if len(self.source_excerpt.strip()) < 10:
                 raise ValueError("Agent 数据须包含可复核原文摘录")
-            if self.metric in {"dio", "dso", "monthly_revenue_3m_yoy"}:
+            if self.metric in {"dio", "dso", "finished_inventory_days", "monthly_revenue_3m_yoy"}:
                 raise ValueError("周转/滚动指标由程序计算，不能由 Agent 写入")
+        validate_memory_observation(self)
         return self
 
 
@@ -109,6 +114,15 @@ class ReportSummary(BaseModel):
     id: Literal["earnings", "outlook", "conditions"]
     headline: str = Field(min_length=5, max_length=120)
     text: str = Field(min_length=10, max_length=1500)
+    research_path: Literal["orders", "cash", "bonds", "memory", "assets", "earnings", "eps"] | None = None
+    focus_entity: str | None = None
+
+    @field_validator("focus_entity")
+    @classmethod
+    def known_entity(cls, value):
+        if value is not None and value not in ENTITIES:
+            raise ValueError("判断依据须链接到已登记的观察对象")
+        return value
 
 
 class PanelInterpretation(BaseModel):

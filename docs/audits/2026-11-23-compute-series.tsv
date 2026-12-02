@@ -1,0 +1,697 @@
+panel	chart	entity	metric	series_id	kind	frequency	basis	scope	points	first	last	single_status	compare	gap_intervals	gap_boundaries_and_expected_slots	note	as_of	version
+earnings	收入与增速	NVDA	revenue	3e373f189c92278f	actual	annual	US-GAAP	consolidated	8	2019-01-27	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	NVDA	revenue	4f00686da7613911	actual	quarterly	US-GAAP	consolidated	32	2019-01-27	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	NVDA	segment_revenue	9cd34dae8d4e742c	actual	quarterly	reported	Data Center; 包含计算与网络，非纯加速器	5	2025-10-26	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	NVDA	revenue_yoy	3b66a073987e36e5	actual	annual	US-GAAP	consolidated	7	2020-01-26	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	NVDA	revenue_yoy	cf3498ec16a86e1a	actual	quarterly	US-GAAP	consolidated	28	2020-01-26	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	NVDA	segment_revenue_yoy	d25168297ef762d9	actual	quarterly	reported	Data Center; 包含计算与网络，非纯加速器	2	2026-07-26	2026-10-25	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	NVDA	gross_margin	3538826e88177d90	actual	quarterly	US-GAAP	consolidated	32	2019-01-27	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	NVDA	operating_margin	a9b788aba7ac9b4b	actual	quarterly	US-GAAP	consolidated	31	2019-04-28	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	NVDA	eps	daf283b6923bce37	actual	annual	US-GAAP	consolidated	8	2019-01-27	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	NVDA	eps	134c1b722c7b698c	actual	quarterly	US-GAAP	consolidated	32	2019-01-27	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	NVDA	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	NVDA	eps_yoy	0b0612fa79ee85ec	actual	annual	US-GAAP	consolidated	7	2020-01-26	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	NVDA	eps_yoy	9f781e31a0f8d6c3	actual	quarterly	US-GAAP	consolidated	28	2020-01-26	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	NVDA	forward_pe	c121d88cf8090309	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	NVDA	trailing_pe	0d1931c8e6da5be9	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	NVDA	ev_to_ebitda	8123b04eaa1ea18c	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	revenue	0391893c622eda2f	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	revenue	8b48c3351e11ad4e	actual	annual	US-GAAP	consolidated	7	2019-12-28	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	segment_revenue	bfe94dbab8b24de0	actual	quarterly	reported	Data Center; EPYC CPU 与 Instinct GPU 合并	5	2025-09-27	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	revenue_yoy	9ae50bd2dcaaff10	actual	quarterly	US-GAAP	consolidated	27	2020-03-28	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	revenue_yoy	e34449f9c41f16b6	actual	annual	US-GAAP	consolidated	6	2020-12-26	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AMD	segment_revenue_yoy	59260770d3e6d552	actual	quarterly	reported	Data Center; EPYC CPU 与 Instinct GPU 合并	1	2026-09-26	2026-09-26	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	AMD	gross_margin	8db85cb013c55aa6	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	AMD	operating_margin	1723e071744f266a	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AMD	eps	d21962d720d53703	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AMD	eps	5947e7de432f0323	actual	annual	US-GAAP	consolidated	7	2019-12-28	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AMD	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AMD	eps_yoy	bf1544fbf617c369	actual	quarterly	US-GAAP	consolidated	26	2020-03-28	2026-09-26	图线	可比候选	1	2023-12-30..2024-06-29 (1)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AMD	eps_yoy	204b88a1eacbdd0c	actual	annual	US-GAAP	consolidated	6	2020-12-26	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AMD	forward_pe	67cef6984923c679	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AMD	trailing_pe	4fd211b496cf7910	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AMD	ev_to_ebitda	7f9fc7e74b3275df	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	revenue	97556f773b44766e	actual	quarterly	US-GAAP	consolidated	31	2019-02-03	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	revenue	421ea854a04ea7e0	actual	annual	US-GAAP	consolidated	7	2019-11-03	2025-11-02	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	segment_revenue	a8ccf163e7fab85e	actual	quarterly	reported	管理层定义 AI semiconductor; 定制加速器与网络合并	1	2026-08-02	2026-08-02	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	revenue_yoy	d488dcdeee379f06	actual	quarterly	US-GAAP	consolidated	27	2020-02-02	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	revenue_yoy	f55b4fda0bf2f0ea	actual	annual	US-GAAP	consolidated	6	2020-11-01	2025-11-02	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	AVGO	segment_revenue_yoy	10e2017911e45659	actual	quarterly	reported	管理层定义 AI semiconductor; 定制加速器与网络合并	1	2026-08-02	2026-08-02	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	AVGO	gross_margin	66eae4b6691d8474	actual	quarterly	US-GAAP	consolidated	31	2019-02-03	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	AVGO	operating_margin	c8450478976eabfa	actual	quarterly	US-GAAP	consolidated	31	2019-02-03	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AVGO	eps	b9016e22589dabd8	actual	quarterly	US-GAAP	consolidated	31	2019-02-03	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AVGO	eps	f71e919509f13d5d	actual	annual	US-GAAP	consolidated	7	2019-11-03	2025-11-02	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AVGO	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AVGO	eps_yoy	cb8d56ee201340dc	actual	quarterly	US-GAAP	consolidated	26	2020-02-02	2026-08-02	图线	可比候选	1	2025-05-04..2025-11-02 (1)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	AVGO	eps_yoy	9f215a5937a58a84	actual	annual	US-GAAP	consolidated	6	2020-11-01	2025-11-02	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AVGO	forward_pe	c316ca2e75ad2c96	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AVGO	trailing_pe	1ad6d77706aea519	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	AVGO	ev_to_ebitda	0b3a5f532ad57d28	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	revenue	1c45baf288e09c4c	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	revenue	500ea406a8322703	actual	annual	US-GAAP	consolidated	8	2019-08-29	2026-09-03	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	segment_revenue	a0cc56b1f121611d	actual	quarterly	reported	Cloud Memory Business Unit; 含全部数据中心HBM及DDR/LPDDR/GDDR，非独立HBM收入	5	2025-08-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	revenue_yoy	ed8ea120dd820464	actual	quarterly	US-GAAP	consolidated	27	2020-02-27	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	revenue_yoy	02878201a908b4be	actual	annual	US-GAAP	consolidated	7	2020-09-03	2026-09-03	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MU	segment_revenue_yoy	37f811bb910ed93d	actual	quarterly	reported	Cloud Memory Business Unit; 含全部数据中心HBM及DDR/LPDDR/GDDR，非独立HBM收入	1	2026-09-03	2026-09-03	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	MU	gross_margin	3a52b4252fbe7d5a	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	MU	operating_margin	db54bb897b806244	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MU	eps	70a84eac931fde60	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MU	eps	d80187329211b330	actual	annual	US-GAAP	consolidated	8	2019-08-29	2026-09-03	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MU	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MU	eps_yoy	18327df7c8c42bcf	actual	quarterly	US-GAAP	consolidated	22	2020-02-27	2026-09-03	图线	可比候选	1	2023-08-31..2025-02-27 (5)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MU	eps_yoy	ba8245c35dfa2b2d	actual	annual	US-GAAP	consolidated	6	2020-09-03	2026-09-03	年频非首选		1	2023-08-31..2025-08-28 (1)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MU	forward_pe	d7646f0eb41b629f	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MU	trailing_pe	c17b853990639994	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MU	ev_to_ebitda	b390301b467a51a4	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	revenue	56fc4f61f850e6b6	actual	annual	IFRS	consolidated	6	2019-12-31	2024-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	revenue	853ff3682a55e1b4	actual	quarterly	TIFRS	consolidated	12	2023-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	revenue_yoy	4b29a8ce3d746042	actual	annual	IFRS	consolidated	5	2020-12-31	2024-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	revenue_yoy	2f439a65510be5cb	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	TSM	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	TSM	gross_margin	2548957e52967a2a	actual	quarterly	TIFRS	consolidated	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	TSM	operating_margin	922ba4e62813ab3f	actual	quarterly	TIFRS	consolidated	4	2025-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	TSM	eps	63f25aa842d92ba3	actual	annual	IFRS	consolidated	6	2019-12-31	2024-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	TSM	eps	d8ffe14bf3c6e995	actual	quarterly	TIFRS	consolidated	12	2023-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	TSM	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	TSM	eps_yoy	e706f47e44381334	actual	annual	IFRS	consolidated	5	2020-12-31	2024-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	TSM	eps_yoy	6546307600f2de73	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	TSM	forward_pe	3aeed74b1fb532bb	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	TSM	trailing_pe	56bd8ab126c27123	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	TSM	ev_to_ebitda	be940afab7d8fe6e	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	revenue	ac6aca4345f0175b	actual	annual	US-GAAP	consolidated	7	2020-02-01	2026-01-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	revenue	329fbf6c7df7e7ea	actual	quarterly	US-GAAP	consolidated	26	2020-05-02	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	segment_revenue	72ab197445036cc4	actual	quarterly	reported	Data Center; 连接/定制、服务器与存储，不等于纯AI	1	2026-08-01	2026-08-01	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	revenue_yoy	bb95eea2a7d41575	actual	annual	US-GAAP	consolidated	6	2021-01-30	2026-01-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	revenue_yoy	9615a51079deafc2	actual	quarterly	US-GAAP	consolidated	22	2021-05-01	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	收入与增速	MRVL	segment_revenue_yoy	03f089b0a292c38c	actual	quarterly	reported	Data Center; 连接/定制、服务器与存储，不等于纯AI	1	2026-08-01	2026-08-01	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	MRVL	gross_margin	1f7ae0c6dfe251e9	actual	quarterly	US-GAAP	consolidated	26	2020-05-02	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	经营利润率	MRVL	operating_margin	5e7f12e0fb351439	actual	quarterly	US-GAAP	consolidated	26	2020-05-02	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MRVL	eps	57ca9e88f6352079	actual	annual	US-GAAP	consolidated	7	2020-02-01	2026-01-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MRVL	eps	05ac0f9a5cf9655e	actual	quarterly	US-GAAP	consolidated	26	2020-05-02	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MRVL	eps_consensus						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MRVL	eps_yoy	0115ebfe3370ebd5	actual	annual	US-GAAP	consolidated	1	2021-01-30	2021-01-30	仅单点		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	单季 EPS 与同比	MRVL	eps_yoy	34ec633e46fa75c5	actual	quarterly	US-GAAP	consolidated	7	2022-01-29	2026-08-01	图线	可比候选	3	2022-01-29..2023-01-28 (3); 2023-01-28..2023-07-29 (1); 2023-10-28..2026-01-31 (8)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MRVL	forward_pe	31830c2718a8b129	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MRVL	trailing_pe	5d62900d6d7783d0	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+earnings	估值倍数	MRVL	ev_to_ebitda	515130392951bae8	actual	daily	reported	market-snapshot	2	2026-11-21	2026-11-23	快照散点	可比候选	1	2026-11-21..2026-11-23 (1)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	MSFT	cash_capex	dfcbd6b15e354735	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	MSFT	cash_capex	7df0d2756ba119d3	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	MSFT	reported_capex	f1f8316eaad305ef	actual	quarterly	company-defined	公司口径（含新融资租赁）	5	2025-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	MSFT	finance_lease_additions	d7fc6691a6ece53b	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	MSFT	finance_lease_additions	55b917b7debfd1f1	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	MSFT	finance_lease_principal	f69cf9d44d5ff583	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	MSFT	finance_lease_principal	db9d9b9f015af55b	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	MSFT	cloud_revenue	5b8f18830c4342de	actual	quarterly	reported	Azure product revenue; FY2027重述比较; 非Intelligent Cloud或Microsoft Cloud	9	2024-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	MSFT	cloud_revenue_yoy	e9409f19217ad966	actual	quarterly	reported	Azure product revenue; FY2027重述比较; 非Intelligent Cloud或Microsoft Cloud	5	2025-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	MSFT	cloud_operating_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	net_income	cfaad79be6610cce	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	net_income	b489ec98f13d7785	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	operating_cash_flow	dd328cbd6f8bce8d	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	operating_cash_flow	c8ecc7af3ff714bf	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	free_cash_flow	6e890fb33dbdea66	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	MSFT	capex_to_ocf	1bed5bdc055b878f	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	MSFT	rpo	859cdd94e111c3e4	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	MSFT	rpo	971813bfc825dac3	actual	quarterly	US-GAAP	Commercial RPO; weighted duration approximately 2.3 years; not total-company683bn	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	MSFT	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	AMZN	cash_capex	0c86473ca8ca5588	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	AMZN	cash_capex	20f3e99d1f0260ed	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	AMZN	reported_capex						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	AMZN	finance_lease_additions	55bae6a453b9475b	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	AMZN	finance_lease_additions	6cfef40486ad3222	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	AMZN	finance_lease_principal	b45d6dc9bc0288a6	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	AMZN	finance_lease_principal	0bcdaafc9d4dae1b	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	AMZN	cloud_revenue	7e5dea8ff01ba03f	actual	quarterly	reported	AWS segment	9	2024-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	AMZN	cloud_revenue_yoy	353473b178366213	actual	quarterly	reported	AWS segment	5	2025-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	AMZN	cloud_operating_margin	5b12390c0ac3304b	actual	quarterly	reported	AWS segment	9	2024-09-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	net_income	7fb5304b4492257d	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	net_income	c8adce5221d125af	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	operating_cash_flow	99d3e376ea471b89	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	operating_cash_flow	17fd6b34c5cafc93	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	free_cash_flow	025df6dd74da5a6b	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	AMZN	capex_to_ocf	644ee70c00c9bd9e	actual	quarterly	US-GAAP	consolidated	30	2019-03-31	2026-09-30	图线	可比候选	1	2021-12-31..2022-06-30 (1)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	AMZN	rpo	460bd4258a1c1755	actual	quarterly	US-GAAP	consolidated	6	2019-03-31	2020-06-30	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	AMZN	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	GOOGL	cash_capex	c30507a2c9849dce	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	GOOGL	cash_capex	5187a62b11aa2ac6	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	GOOGL	reported_capex						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	GOOGL	finance_lease_additions	6daa694e6159f708	actual	annual	US-GAAP	consolidated	4	2022-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	GOOGL	finance_lease_additions	64081add9869ab56	actual	quarterly	US-GAAP	consolidated	11	2024-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	GOOGL	finance_lease_principal	a7b8507914fa2a72	actual	annual	US-GAAP	consolidated	4	2022-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	GOOGL	finance_lease_principal	3eafd33176b7af9f	actual	quarterly	US-GAAP	consolidated	11	2024-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	GOOGL	cloud_revenue	310945e2395a72eb	actual	quarterly	reported	Google Cloud segment; 含TPU系统硬件销售，不全为云服务使用	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	GOOGL	cloud_revenue_yoy	a1354382deecdc24	actual	quarterly	reported	Google Cloud segment; 含TPU系统硬件销售，不全为云服务使用	4	2025-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	GOOGL	cloud_operating_margin	c4830582dd26b757	actual	quarterly	reported	Google Cloud segment; 含TPU系统硬件销售，不全为云服务使用	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	net_income	6ce8bc557c172bb1	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	net_income	07c3543fdc2d8fc1	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	operating_cash_flow	a55be4813dfefea3	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	operating_cash_flow	5d59d779f6b4e06b	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	free_cash_flow	5214963fbb6847a9	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	GOOGL	capex_to_ocf	84860b619f4e2c3a	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	GOOGL	rpo	cd6a02f71607c5a2	actual	quarterly	US-GAAP	consolidated	28	2019-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	GOOGL	rpo	f2bc01813631f3c5	actual	quarterly	US-GAAP	Google Cloud RPO; since Q1 2026 includes original terms <=1year; 24-month window is not12months	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	GOOGL	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	META	cash_capex	19b78623a540c6cd	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	META	cash_capex	67490a422856ea38	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	META	reported_capex	ab81bdb431d9e56e	actual	quarterly	company-defined	公司口径（含租赁还本）	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	META	finance_lease_additions	60945b2caa535c23	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	META	finance_lease_additions	5bb9dec55d1e8b65	actual	quarterly	US-GAAP	consolidated	12	2021-03-31	2023-12-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	META	finance_lease_principal	2986c8bbcc2901be	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	META	finance_lease_principal	578362f6b4173144	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	META	cloud_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	META	cloud_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	META	cloud_operating_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	net_income	c92fe50b752c53af	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	net_income	16080bc596251f63	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	operating_cash_flow	ea780faa625b0806	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	operating_cash_flow	9b21c1c22bba474f	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	free_cash_flow	17cb7088d22e5e2a	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	META	capex_to_ocf	562b7a718d105005	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	META	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	META	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	ORCL	cash_capex	d65a1d50589186f2	actual	annual	US-GAAP	consolidated	8	2019-05-31	2026-05-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	ORCL	cash_capex	f77bd879aced8e14	actual	quarterly	US-GAAP	consolidated	30	2019-05-31	2026-08-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	ORCL	reported_capex						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	ORCL	finance_lease_additions	119d28928d71e111	actual	annual	US-GAAP	consolidated	3	2024-05-31	2026-05-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	ORCL	finance_lease_additions	ffc3654263d9679a	actual	quarterly	US-GAAP	consolidated	4	2025-05-31	2026-08-31	图线	可比候选	1	2025-08-31..2026-05-31 (2)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	ORCL	finance_lease_principal	6818eb6840c137d3	actual	quarterly	US-GAAP	consolidated	7	2024-08-31	2026-02-28	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	ORCL	finance_lease_principal	039278ab2fde6be7	actual	annual	US-GAAP	consolidated	1	2025-05-31	2025-05-31	仅单点		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	ORCL	cloud_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	ORCL	cloud_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	ORCL	cloud_operating_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	net_income	2cea06716e290470	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-08-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	net_income	f108664e26cc3080	actual	annual	US-GAAP	consolidated	8	2019-05-31	2026-05-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	operating_cash_flow	1612b377686e4319	actual	annual	US-GAAP	consolidated	8	2019-05-31	2026-05-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	operating_cash_flow	b0eba20b6b0ae4aa	actual	quarterly	US-GAAP	consolidated	30	2019-05-31	2026-08-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	free_cash_flow	33476866889744ac	actual	quarterly	US-GAAP	consolidated	30	2019-05-31	2026-08-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	ORCL	capex_to_ocf	949d7849dbfbe4b5	actual	quarterly	US-GAAP	consolidated	29	2019-05-31	2026-08-31	图线	可比候选	1	2021-08-31..2022-02-28 (1)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	ORCL	rpo	75e481b194c636f4	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-08-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	ORCL	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	CRWV	cash_capex	49e50fde983a396a	actual	quarterly	US-GAAP	集团（含资本化内部软件）	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	CRWV	reported_capex						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	CRWV	finance_lease_additions						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	CRWV	finance_lease_principal						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	CRWV	cloud_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	CRWV	cloud_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	CRWV	cloud_operating_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	CRWV	net_income						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	CRWV	operating_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	CRWV	free_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	CRWV	capex_to_ocf						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	CRWV	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	CRWV	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	NBIS	cash_capex	e0910bf5cf139dc7	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	NBIS	cash_capex	dbc14d7273030742	actual	quarterly	US-GAAP	集团持续经营（含无形资产）	8	2024-12-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	资本开支（CapEx）	NBIS	reported_capex						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	NBIS	finance_lease_additions	c7815183479fd5e6	actual	annual	US-GAAP	consolidated	5	2019-12-31	2023-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	融资租赁	NBIS	finance_lease_principal	1c7a55e09dca24b8	actual	annual	US-GAAP	consolidated	5	2019-12-31	2023-12-31	年频非首选		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	NBIS	cloud_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	NBIS	cloud_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	云业务兑现	NBIS	cloud_operating_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	NBIS	net_income	a78803b3080ca7b9	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	NBIS	operating_cash_flow	ad05b5202e0a444e	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	NBIS	free_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	利润、现金与投入强度	NBIS	capex_to_ocf						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	NBIS	rpo	f8562d579d6a44a8	actual	quarterly	US-GAAP	consolidated	1	2025-12-31	2025-12-31	仅单点		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+demand	合同承接 (RPO)	NBIS	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	DELL	new_orders	043642203721429c	actual	quarterly	company-defined	AI 优化服务器	11	2024-02-02	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	DELL	backlog	f5f359d3c0ce5844	actual	quarterly	company-defined	AI 优化服务器	12	2023-11-03	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	DELL	ai_server_revenue	4b40894ac4e1228d	actual	quarterly	reported	AI 优化服务器	10	2024-05-03	2026-07-31	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	DELL	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	DELL	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	DELL	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	DELL	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	DELL	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	DELL	gross_margin	7e7a886e21968da4	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	HPE	new_orders	f59704853cfafdeb	actual	quarterly	company-defined	AI 系统（不含 AI 网络）	8	2024-10-31	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	HPE	backlog	9a374967d1c54aa5	actual	quarterly	company-defined	AI 系统（不含 AI 网络）	8	2024-10-31	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	HPE	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	HPE	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	HPE	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	HPE	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	HPE	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	HPE	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	HPE	gross_margin	334a4a7424f6bf45	actual	quarterly	US-GAAP	consolidated	8	2019-01-31	2020-10-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6669	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6669	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6669	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW6669	monthly_revenue	f45398bb56162c23	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6669	monthly_revenue_yoy	8115478613b027b2	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6669	monthly_revenue_3m_yoy	272aa86b876004e2	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6669	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6669	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6669	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2382	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2382	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2382	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2382	monthly_revenue	e6e0356771c8ff63	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2382	monthly_revenue_yoy	88d83583c366fae3	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2382	monthly_revenue_3m_yoy	194c7a88fa038b21	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2382	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2382	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2382	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2317	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2317	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2317	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2317	monthly_revenue	18ef39cb27d61e14	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2317	monthly_revenue_yoy	c43e41bb18bf48b8	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2317	monthly_revenue_3m_yoy	4f97bfd2ba779bb9	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2317	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2317	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2317	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3231	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3231	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3231	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW3231	monthly_revenue	ae5fa75e06c10008	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3231	monthly_revenue_yoy	5684aaffdff94c94	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3231	monthly_revenue_3m_yoy	379d3e152e820486	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3231	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3231	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3231	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2356	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2356	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2356	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2356	monthly_revenue	1bd3f7dc6a2b95d1	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2356	monthly_revenue_yoy	29ddc85e92159d08	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2356	monthly_revenue_3m_yoy	7e5a15159fcb43a9	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2356	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2356	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2356	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2308	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2308	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2308	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2308	monthly_revenue	9a4205a9f0b162c6	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2308	monthly_revenue_yoy	bf1a6b2cb12d80f4	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2308	monthly_revenue_3m_yoy	77a4397c08825ffc	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2308	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2308	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2308	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3017	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3017	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3017	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW3017	monthly_revenue	77d26e1725ad5311	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3017	monthly_revenue_yoy	e67567b4712cf403	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3017	monthly_revenue_3m_yoy	e6114a37c7e3d906	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3017	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3017	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3017	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2301	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2301	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2301	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2301	monthly_revenue	e6b5a9578694e628	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2301	monthly_revenue_yoy	24a20e9ddba7f06a	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2301	monthly_revenue_3m_yoy	3915ee0dfa28440c	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2301	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2301	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2301	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3324	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3324	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3324	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW3324	monthly_revenue	98043b29fae625b2	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3324	monthly_revenue_yoy	972510ee7616caf9	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3324	monthly_revenue_3m_yoy	fb475d91be4fb26b	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3324	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3324	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3324	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2368	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2368	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2368	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2368	monthly_revenue	2a5a56e5cd1b08b1	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2368	monthly_revenue_yoy	391ac798e36c5364	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2368	monthly_revenue_3m_yoy	19f0d6ee4be60379	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2368	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2368	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2368	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2383	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2383	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2383	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2383	monthly_revenue	703ec60832737d52	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2383	monthly_revenue_yoy	958ad4ba9eec2a73	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2383	monthly_revenue_3m_yoy	918159ed7fa0c06e	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2383	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2383	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2383	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3044	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3044	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3044	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW3044	monthly_revenue	3dbcea0cc74c07a2	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3044	monthly_revenue_yoy	7104f830a5cfb0ae	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3044	monthly_revenue_3m_yoy	c5408c1e031f48b1	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3044	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3044	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3044	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6274	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6274	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6274	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW6274	monthly_revenue	2010472d0c0edb02	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6274	monthly_revenue_yoy	2814ac88ea628794	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6274	monthly_revenue_3m_yoy	9415ee7bd824f2c7	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6274	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6274	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6274	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TSM	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TSM	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TSM	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TSM	monthly_revenue	a45500ad5b23ed44	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TSM	monthly_revenue_yoy	e866cf9458640f8b	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TSM	monthly_revenue_3m_yoy	5a6f8aa2b45d3693	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TSM	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TSM	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TSM	gross_margin	2548957e52967a2a	actual	quarterly	TIFRS	consolidated	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ASX	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ASX	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ASX	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	ASX	monthly_revenue	f2e11aa44851d8e4	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	ASX	monthly_revenue_yoy	a2c5db6d833a71fa	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	ASX	monthly_revenue_3m_yoy	84795c4802bbf2e0	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ASX	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ASX	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ASX	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SKHYNIX	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SKHYNIX	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SKHYNIX	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	SKHYNIX	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SKHYNIX	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SKHYNIX	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SKHYNIX	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SKHYNIX	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SKHYNIX	gross_margin	8429195c2f1510d3	actual	quarterly	K-IFRS	consolidated	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MU	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MU	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MU	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	MU	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	MU	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	MU	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MU	segment_revenue	a0cc56b1f121611d	actual	quarterly	reported	Cloud Memory Business Unit; 含全部数据中心HBM及DDR/LPDDR/GDDR，非独立HBM收入	5	2025-08-28	2026-09-03	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MU	segment_revenue_yoy	37f811bb910ed93d	actual	quarterly	reported	Cloud Memory Business Unit; 含全部数据中心HBM及DDR/LPDDR/GDDR，非独立HBM收入	1	2026-09-03	2026-09-03	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MU	gross_margin	3a52b4252fbe7d5a	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SAMSUNG	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SAMSUNG	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SAMSUNG	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	SAMSUNG	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SAMSUNG	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SAMSUNG	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SAMSUNG	segment_revenue	3973cb9f51062388	actual	quarterly	reported	Device Solutions; 含存储、系统LSI与晶圆代工；非独立HBM或AI收入	5	2025-09-30	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SAMSUNG	segment_revenue_yoy	f85253ee4ae725f1	actual	quarterly	reported	Device Solutions; 含存储、系统LSI与晶圆代工；非独立HBM或AI收入	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SAMSUNG	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AVGO	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AVGO	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AVGO	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	AVGO	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	AVGO	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	AVGO	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AVGO	segment_revenue	a8ccf163e7fab85e	actual	quarterly	reported	管理层定义 AI semiconductor; 定制加速器与网络合并	1	2026-08-02	2026-08-02	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AVGO	segment_revenue_yoy	10e2017911e45659	actual	quarterly	reported	管理层定义 AI semiconductor; 定制加速器与网络合并	1	2026-08-02	2026-08-02	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AVGO	gross_margin	66eae4b6691d8474	actual	quarterly	US-GAAP	consolidated	31	2019-02-03	2026-08-02	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MRVL	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MRVL	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	MRVL	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	MRVL	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	MRVL	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	MRVL	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MRVL	segment_revenue	72ab197445036cc4	actual	quarterly	reported	Data Center; 连接/定制、服务器与存储，不等于纯AI	1	2026-08-01	2026-08-01	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MRVL	segment_revenue_yoy	03f089b0a292c38c	actual	quarterly	reported	Data Center; 连接/定制、服务器与存储，不等于纯AI	1	2026-08-01	2026-08-01	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	MRVL	gross_margin	1f7ae0c6dfe251e9	actual	quarterly	US-GAAP	consolidated	26	2020-05-02	2026-08-01	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ANET	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ANET	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	ANET	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	ANET	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	ANET	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	ANET	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ANET	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ANET	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	ANET	gross_margin	8c5bb689ba4dbf60	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	COHR	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	COHR	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	COHR	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	COHR	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	COHR	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	COHR	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	COHR	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	COHR	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	COHR	gross_margin	5cda3d08576af616	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AMKR	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AMKR	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	AMKR	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	AMKR	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	AMKR	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	AMKR	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AMKR	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AMKR	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	AMKR	gross_margin	7fd402027b4fa4b4	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SMCI	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SMCI	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	SMCI	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	SMCI	monthly_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SMCI	monthly_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	SMCI	monthly_revenue_3m_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SMCI	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SMCI	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	SMCI	gross_margin	daf9eb5d2a50e40a	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3653	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3653	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW3653	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW3653	monthly_revenue	8ace199197ff4c47	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3653	monthly_revenue_yoy	306ca1bc8351549e	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW3653	monthly_revenue_3m_yoy	448c0bd44bbc48ca	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3653	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3653	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW3653	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2421	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2421	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW2421	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW2421	monthly_revenue	15faa9e1b53e6174	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2421	monthly_revenue_yoy	3b5025a51e4840c1	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW2421	monthly_revenue_3m_yoy	cdd0515ab1d746f8	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2421	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2421	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW2421	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6282	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6282	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6282	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW6282	monthly_revenue	0e5a65b44f5a389a	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6282	monthly_revenue_yoy	97829ae7c3af6762	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6282	monthly_revenue_3m_yoy	d598ba1f87caae87	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6282	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6282	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6282	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6412	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6412	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW6412	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW6412	monthly_revenue	19094517e06d5a2e	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6412	monthly_revenue_yoy	6e265a148086fa92	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW6412	monthly_revenue_3m_yoy	bf4f3ca82093d0f2	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6412	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6412	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW6412	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW4938	new_orders						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW4938	backlog						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	订单与排期	TW4938	ai_server_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度合并营收	TW4938	monthly_revenue	6e43e901cdf3b09e	actual	monthly	TIFRS	consolidated	50	2022-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW4938	monthly_revenue_yoy	6d3de3f4e83e446f	actual	monthly	TIFRS	consolidated	38	2023-09-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	月度营收增速	TW4938	monthly_revenue_3m_yoy	28f84b057b96b130	actual	monthly	TIFRS	consolidated	36	2023-11-30	2026-10-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW4938	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW4938	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+manufacturing	季度业务与利润	TW4938	gross_margin						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	GETDEPLOYING_H100	gpu_hour_price	0b9b4af26dc31e07	actual	weekly	reported	GetDeploying / ON_DEMAND / listing-median / weekly	54	2025-11-17	2026-11-23	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	GETDEPLOYING_H200	gpu_hour_price	ee8e9be7bdc4a8a3	actual	weekly	reported	GetDeploying / ON_DEMAND / listing-median / weekly	54	2025-11-17	2026-11-23	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	GETDEPLOYING_B200	gpu_hour_price	0e2623d7f55ea4bd	actual	weekly	reported	GetDeploying / ON_DEMAND / listing-median / weekly	54	2025-11-17	2026-11-23	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	GETDEPLOYING_B300	gpu_hour_price	4522ac05ed1c172e	actual	weekly	reported	GetDeploying / ON_DEMAND / listing-median / weekly	54	2025-11-17	2026-11-23	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	RUNPOD_H100_SXM	gpu_hour_price	9d5aceff5ed0830c	actual	daily	reported	Secure Cloud / global catalog / on-demand starting quote	2	2026-11-17	2026-11-23	未进入单公司图线		1	2026-11-17..2026-11-23 (5)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	RUNPOD_H200	gpu_hour_price	3829afa02087c1f5	actual	daily	reported	Secure Cloud / global catalog / on-demand starting quote	2	2026-11-17	2026-11-23	未进入单公司图线		1	2026-11-17..2026-11-23 (5)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	RUNPOD_B200	gpu_hour_price	fa765ffff9ce5479	actual	daily	reported	Secure Cloud / global catalog / on-demand starting quote	2	2026-11-17	2026-11-23	未进入单公司图线		1	2026-11-17..2026-11-23 (5)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	RUNPOD_B300	gpu_hour_price	c153dd8f06507df1	actual	daily	reported	Secure Cloud / global catalog / on-demand starting quote	2	2026-11-17	2026-11-23	未进入单公司图线		1	2026-11-17..2026-11-23 (5)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	按需挂牌周价 · GetDeploying	AZURE_H100_8	gpu_hour_price	af98f87a4efec14b	actual	daily	reported	East US / Linux / on-demand / 8-GPU VM incl host resources	2	2026-11-17	2026-11-23	未进入单公司图线		1	2026-11-17..2026-11-23 (5)	快照间隔不等于漏发	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	长期合成基准 · SemiAnalysis	SEMIANALYSIS_H100	gpu_rental_composite	e1b710f9bdf4e682	actual	daily	reported	SemiAnalysis / Spot-Contract Composite / H100	1139	2023-10-10	2026-11-23	图线		1	2026-05-22..2026-05-25 (2)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	长期合成基准 · SemiAnalysis	SEMIANALYSIS_A100	gpu_rental_composite	7a1a3446d6db6db3	actual	daily	reported	SemiAnalysis / Spot-Contract Composite / A100	1260	2023-06-13	2026-11-23	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+rental	长期合成基准 · SemiAnalysis	SEMIANALYSIS_B200	gpu_rental_composite	acabefd5dcdfa52c	actual	daily	reported	SemiAnalysis / Spot-Contract Composite / B200	532	2025-06-08	2026-11-23	图线		1	2026-05-22..2026-05-25 (2)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	ETN	revenue	3bdaf461109ee29a	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	ETN	revenue	4a3c83983aa0174f	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	ETN	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	ETN	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	ETN	rpo	c8f5491524fd4ca2	actual	quarterly	US-GAAP	consolidated	15	2020-09-30	2024-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	ETN	orders_yoy	db277d2c403ebf68	actual	annual	reported	Electrical Americas; organic; rolling 12 months	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	ETN	orders_yoy	8efd12443dd2b6c0	actual	annual	reported	Electrical Global; organic; rolling 12 months	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	ETN	backlog_yoy	b0057436c32e9f00	actual	quarterly	reported	Electrical Americas; backlog at quarter end	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	ETN	backlog_yoy	a15f4d27a5ce61b4	actual	quarterly	reported	Electrical Global; backlog at quarter end	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	ETN	book_to_bill	5db0832482634a45	actual	annual	reported	Combined Electrical businesses; rolling 12 months; 非Americas1.3	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	ETN	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	ETN	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SCHNEIDER	revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SCHNEIDER	segment_revenue	637d0fd3f1f5563b	actual	quarterly	reported	Energy Management; reported revenues; 非独立数据中心业务	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SCHNEIDER	segment_revenue_yoy	45755959c4a9fc7b	actual	quarterly	reported	Energy Management; organic growth; 与reported金额独立定义	1	2026-09-30	2026-09-30	仅单点		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SCHNEIDER	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SCHNEIDER	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SCHNEIDER	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	SCHNEIDER	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	SCHNEIDER	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	SCHNEIDER	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	VRT	revenue	c1bd83fe26efe76d	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	VRT	revenue	c2ee767e564c5087	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	VRT	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	VRT	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	VRT	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	VRT	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	VRT	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	VRT	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	VRT	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	VRT	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	DLR	revenue	b92264019559644b	actual	quarterly	US-GAAP	consolidated	29	2019-03-31	2026-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	DLR	revenue	5c5b2d1dabf5f5cd	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	DLR	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	DLR	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	DLR	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	DLR	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	DLR	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	DLR	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	DLR	it_capacity_mw	5e8916ba9a1050ca	actual	quarterly	reported	Operating portfolio; 100% share incl unconsolidated JVs; excludes held for sale/contribution; UPS-backed IT capacity, 非实际耗电	5	2025-09-30	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	DLR	occupied_it_mw	5904e46ab0e1cd0a	actual	quarterly	reported	Operating portfolio; 100% share incl unconsolidated JVs; excludes held for sale/contribution; UPS-backed IT capacity, 非实际耗电	5	2025-09-30	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	D	revenue	e9dc44cfa6efc203	actual	quarterly	US-GAAP	consolidated	29	2019-03-31	2026-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	D	revenue	f019a475914ddd96	actual	annual	US-GAAP	consolidated	7	2019-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	D	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	D	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	D	rpo	7116c228e2f069fe	actual	quarterly	US-GAAP	consolidated	18	2019-03-31	2023-06-30	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	D	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	D	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	D	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	D	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	D	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	GEV	revenue	9dc8649f247d3e0b	actual	annual	US-GAAP	consolidated	4	2022-12-31	2025-12-31	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	GEV	revenue	0fc427f5887478f1	actual	quarterly	US-GAAP	consolidated	15	2023-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	GEV	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	GEV	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	GEV	rpo	bb48fcc658c77ef9	actual	quarterly	US-GAAP	consolidated	11	2024-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	GEV	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	GEV	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	GEV	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	GEV	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	GEV	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SIEMENS_ENERGY	revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SIEMENS_ENERGY	segment_revenue	549e8c2290467914	actual	quarterly	reported	Grid Technologies; 单季电网设备事业部，含非数据中心客户	4	2025-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	SIEMENS_ENERGY	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SIEMENS_ENERGY	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SIEMENS_ENERGY	orders_yoy	350206a6f055c794	actual	quarterly	reported	Grid Technologies; 单季电网设备事业部，含非数据中心客户	4	2025-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	SIEMENS_ENERGY	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	SIEMENS_ENERGY	book_to_bill	f5d40125ca647f97	actual	quarterly	reported	Grid Technologies; 单季电网设备事业部，含非数据中心客户	4	2025-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	SIEMENS_ENERGY	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	SIEMENS_ENERGY	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HITACHI_ENERGY	revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HITACHI_ENERGY	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HITACHI_ENERGY	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HITACHI_ENERGY	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HITACHI_ENERGY	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HITACHI_ENERGY	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	HITACHI_ENERGY	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HITACHI_ENERGY	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HITACHI_ENERGY	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HD_HYUNDAI	revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HD_HYUNDAI	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HD_HYUNDAI	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HD_HYUNDAI	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HD_HYUNDAI	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HD_HYUNDAI	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	HD_HYUNDAI	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HD_HYUNDAI	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HD_HYUNDAI	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HYOSUNG	revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HYOSUNG	segment_revenue						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	设备交付	HYOSUNG	segment_revenue_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HYOSUNG	rpo						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HYOSUNG	orders_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	在手合同与积压	HYOSUNG	backlog_yoy						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	订单销售比	HYOSUNG	book_to_bill						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HYOSUNG	it_capacity_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+power	运营与占用容量	HYOSUNG	occupied_it_mw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	NVDA	inventory_raw	75bd4617c9ad918c	actual	quarterly	US-GAAP	consolidated	24	2021-01-31	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	NVDA	inventory_wip	fd76a38235610d01	actual	quarterly	US-GAAP	consolidated	24	2021-01-31	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	NVDA	inventory_finished	c6a2c475708089cb	actual	quarterly	US-GAAP	consolidated	24	2021-01-31	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	NVDA	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	NVDA	inventory_total	781322b265320235	actual	quarterly	US-GAAP	consolidated	32	2019-01-27	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	NVDA	dio	65c71137dae221d3	actual	quarterly	US-GAAP	consolidated	31	2019-04-28	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	NVDA	dso	87682a0fa3306160	actual	quarterly	US-GAAP	consolidated	31	2019-04-28	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	NVDA	net_income	9465b246cc08bf84	actual	annual	US-GAAP	consolidated	8	2019-01-27	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	NVDA	net_income	bf7a97e879898ec5	actual	quarterly	US-GAAP	consolidated	32	2019-01-27	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	NVDA	operating_cash_flow	c95a79629f5226e2	actual	annual	US-GAAP	consolidated	8	2019-01-27	2026-01-25	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	NVDA	operating_cash_flow	3dc77d2a2dc89396	actual	quarterly	US-GAAP	consolidated	31	2019-04-28	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	NVDA	free_cash_flow	690bce483a03c539	actual	quarterly	US-GAAP	consolidated	31	2019-04-28	2026-10-25	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	AMD	inventory_raw	ce19f37758711725	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	AMD	inventory_wip	f029d954a3c659c5	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	AMD	inventory_finished	24140c93db51b424	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	AMD	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	AMD	inventory_total	21fcf46042c91bf4	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	AMD	dio	c257352f71019a6d	actual	quarterly	US-GAAP	consolidated	30	2019-06-29	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	AMD	dso	dbb23605693be1ab	actual	quarterly	US-GAAP	consolidated	30	2019-06-29	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	AMD	net_income	29b3dcfb15aae2f5	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	AMD	net_income	b17b20ee65407a6e	actual	annual	US-GAAP	consolidated	7	2019-12-28	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	AMD	operating_cash_flow	3ffda572af466f63	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	AMD	operating_cash_flow	c0c32ff252bae5a1	actual	annual	US-GAAP	consolidated	7	2019-12-28	2025-12-27	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	AMD	free_cash_flow	8935031297bd216c	actual	quarterly	US-GAAP	consolidated	31	2019-03-30	2026-09-26	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MU	inventory_raw	38f2c89f30f24fc7	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MU	inventory_wip	ada555644ee4200a	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MU	inventory_finished	77feae4dd348a943	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MU	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MU	inventory_total	136003759c32c06b	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	MU	dio	43805dc3999fe415	actual	quarterly	US-GAAP	consolidated	30	2019-05-30	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	MU	dso	0fa1e59c19094d47	actual	quarterly	US-GAAP	consolidated	30	2019-05-30	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MU	net_income	6c09b07679c967b3	actual	quarterly	US-GAAP	consolidated	31	2019-02-28	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MU	net_income	8a2ac90971f8cf53	actual	annual	US-GAAP	consolidated	8	2019-08-29	2026-09-03	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MU	operating_cash_flow	0f0da991d594baa1	actual	quarterly	US-GAAP	consolidated	30	2019-05-30	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MU	operating_cash_flow	b5c467962ad8540a	actual	annual	US-GAAP	consolidated	8	2019-08-29	2026-09-03	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MU	free_cash_flow	29d4cba96ffc5946	actual	quarterly	US-GAAP	consolidated	30	2019-05-30	2026-09-03	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_raw	3c719dcd3e826a95	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_wip	d6e36aa5a1e41b38	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_finished	80f5b50b108362e0	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_other	ed462e3d5ccd511f	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_total	a8bc8a30477c9f29	actual	quarterly	IFRS	consolidated	7	2019-12-31	2024-12-31	图线		6	2019-12-31..2020-12-31 (3); 2020-12-31..2021-06-30 (1); 2021-06-30..2021-12-31 (1); 2021-12-31..2022-12-31 (3); 2022-12-31..2023-12-31 (3); 2023-12-31..2024-12-31 (3)	末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TSM	inventory_total	bef570020b2b3131	actual	quarterly	TIFRS	consolidated	8	2024-12-31	2026-09-30	图线		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	TSM	dio	82361b07e4ba8bbc	actual	quarterly	TIFRS	consolidated	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	TSM	dso	670e4c9579615aee	actual	quarterly	TIFRS	consolidated	7	2025-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TSM	net_income	f014bd7c328163ac	actual	annual	IFRS	consolidated	6	2019-12-31	2024-12-31	图线		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TSM	operating_cash_flow	840e385c9ccaa9a3	actual	annual	IFRS	consolidated	6	2019-12-31	2024-12-31	图线		0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TSM	free_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TW6669	inventory_raw						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TW6669	inventory_wip						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TW6669	inventory_finished						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TW6669	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	TW6669	inventory_total						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	TW6669	dio						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	TW6669	dso						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TW6669	net_income						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TW6669	operating_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	TW6669	free_cash_flow						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	DELL	inventory_raw	487f61df03eca8fd	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	DELL	inventory_wip	502db00a6fcde1a6	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	DELL	inventory_finished	0498b305084c23d5	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	DELL	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	DELL	inventory_total	e82b787d81b6ef55	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	DELL	dio	e57206055600a862	actual	quarterly	US-GAAP	consolidated	30	2019-05-03	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	DELL	dso	2e716b29cca6cffa	actual	quarterly	US-GAAP	consolidated	27	2019-05-03	2026-07-31	图线	可比候选	1	2023-05-05..2024-05-03 (3)		2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	DELL	net_income	dac47369a4144db9	actual	annual	US-GAAP	consolidated	8	2019-02-01	2026-01-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	DELL	net_income	a8c5d7e37fe65f82	actual	quarterly	US-GAAP	consolidated	31	2019-02-01	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	DELL	operating_cash_flow	fa71630e29ff30a3	actual	annual	US-GAAP	consolidated	8	2019-02-01	2026-01-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	DELL	operating_cash_flow	cffeeebb85f9ac8d	actual	quarterly	US-GAAP	consolidated	30	2019-05-03	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	DELL	free_cash_flow	eca6bffb25954e1b	actual	quarterly	US-GAAP	consolidated	30	2019-05-03	2026-07-31	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	SMCI	inventory_raw	1120f26fe144f841	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	SMCI	inventory_wip	ab0cb83276e4e16c	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	SMCI	inventory_finished	6289f8e6de9f912b	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	SMCI	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	SMCI	inventory_total	ee0bc5e2be68e13d	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	SMCI	dio	1ca1567210c850cb	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	SMCI	dso	9c309b27df07f56c	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	SMCI	net_income	da2e33b0922b3162	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	SMCI	net_income	d8c92a7fa2a42105	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	SMCI	operating_cash_flow	71f987af83284828	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	SMCI	operating_cash_flow	d23bf7e7e585ab51	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	SMCI	free_cash_flow	ac8afe48be4f0632	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MSFT	inventory_raw	95df4b78296999af	actual	quarterly	US-GAAP	consolidated	25	2019-03-31	2025-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MSFT	inventory_wip	d663da1aa0d05081	actual	quarterly	US-GAAP	consolidated	25	2019-03-31	2025-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MSFT	inventory_finished	a319686a9b008e83	actual	quarterly	US-GAAP	consolidated	25	2019-03-31	2025-03-31	图线	可比候选	0		末期较旧，需核实披露	2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MSFT	inventory_other						0			无同指标事实；不等于零／不等于公司未披露					2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存分类	MSFT	inventory_total	57ae22669cada997	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	MSFT	dio	1841dd777e8a029d	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	库存与贸易回款天数	MSFT	dso	34604322ba3b9000	actual	quarterly	US-GAAP	consolidated	30	2019-06-30	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MSFT	net_income	cfaad79be6610cce	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MSFT	net_income	b489ec98f13d7785	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MSFT	operating_cash_flow	dd328cbd6f8bce8d	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MSFT	operating_cash_flow	c8ecc7af3ff714bf	actual	annual	US-GAAP	consolidated	8	2019-06-30	2026-06-30	年频非首选		0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25
+quality	利润与经营现金	MSFT	free_cash_flow	6e890fb33dbdea66	actual	quarterly	US-GAAP	consolidated	31	2019-03-31	2026-09-30	图线	可比候选	0			2026-11-23	2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25

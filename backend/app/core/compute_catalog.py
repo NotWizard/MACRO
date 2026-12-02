@@ -118,22 +118,62 @@ for key, label, desc in [
 _metric("dio", "平均存货周转天数", "days", "期初期末平均库存 / 同期销售成本 × 财季实际天数。", derived=True)
 _metric("dso", "平均贸易应收周转天数", "days", "期初期末平均贸易应收 / 同期收入 × 财季实际天数；总收入为信用销售代理。", derived=True)
 
+_entity("ANTH", "Anthropic", "应用厂商", currency="USD", note="按发行人单季财报和采购/租赁到期口径跟踪。")
+for key, name in [("MEM_DDR4", "DDR4 8Gb 3200"), ("MEM_DDR5", "DDR5 16Gb 4800/5600"),
+                  ("MEM_NAND", "512Gb TLC NAND")]:
+    _entity(key, name, "存储现货", note="固定规格的渠道报价，并非企业合同价或 HBM 成交价。")
+
+for key, label, unit, desc in [
+    ("price_to_book", "市净率 PB", "ratio", "交易日普通股股价 / 当时已公开的每股普通股净资产；台积电用台湾普通股。"),
+    ("pb_median_5y", "五年中位数", "ratio", "当日向前五年同口径交易日 PB 的中位数。"),
+    ("pb_p20_5y", "五年 P20", "ratio", "滚动五年 PB 的第 20 百分位，不是价格下限。"),
+    ("pb_p80_5y", "五年 P80", "ratio", "滚动五年 PB 的第 80 百分位，不是价格上限。"),
+    ("pb_percentile_5y", "PB 历史分位", "%", "窗口中不高于当日 PB 的有效交易日比例；只与本公司比。"),
+    ("roe_ttm", "滚动四季 ROE", "%", "滚动四季归母净利润 / 平均归母权益；按公开财报期更新。"),
+    ("bond_yield_pct", "成交收益率", "%", "固定券最后核实成交所报收益率，不是发行票息、融资成本或 CDS。"),
+    ("treasury_matched_yield", "同期限美债基准", "%", "同成交日、剩余期限插值的美国国债收益率。"),
+    ("bond_spread_bp", "对美债利差", "bp", "债券收益率减同日同期限美债利率，以基点表示；非期权调整利差或 CDS。"),
+    ("bond_trade_price", "债券成交净价", "USD/100 par", "每 100 美元面值的净价；不以估值报价代替成交。"),
+    ("memory_spot_price", "DRAM 芯片现货", "USD/chip", "固定规格品牌芯片渠道平均报价，非模组、合约或 HBM。"),
+    ("nand_wafer_spot_price", "TLC 裸晶现货", "USD/die", "512Gb TLC 晶圆市场每颗裸晶报价，不是整片晶圆价格。"),
+]:
+    _metric(key, label, unit, desc, nonnegative=key not in {"roe_ttm", "bond_spread_bp", "treasury_matched_yield"})
+
+for key, label, desc in [
+    ("cash_unrestricted","可用现金及现金等价物","不含受限现金；不将未提用授信算入现金。"),
+    ("credit_undrawn","已承诺未提用授信","仅计核实可提用额度，不用剩余融资意向代替。"),
+    ("debt_due_12m","未来十二个月到期债务","披露本金与账面流动部分不可混算，见逐期口径。"),
+    ("lease_due_12m","未来十二个月租赁本金","排除未来利息，不用未折现付款代替本金。"),
+    ("purchase_due_12m","未来十二个月合同承诺付款","按原文范围（可含采购与租赁），只接受确切十二个月窗口，不把多年承诺年化。"),
+    ("purchase_commitments_total","跨期采购与租赁承诺","原文披露的综合承诺，不是当年应付款；详见到期及已签范围。"),
+    ("interest_expense_net","单季净利息费用","当季列报口径，不是票息，也不一定等于当季已付利息。"),
+    ("depreciation","折旧费用","仅同口径折旧，不以含无形资产摊销的合计替代。"),
+    ("depreciation_amortization","折旧及摊销合计","仅在发行人披露此合计时展示；不是纯折旧。"),
+    ("current_debt_carrying","流动债务账面额","资产负债表流动债务的账面值，不等于未来十二个月合同应付本金。"),
+    ("current_finance_lease_carrying","流动融资租赁账面额","融资租赁流动部分的账面额，不代替到期本金。"),
+    ("operating_cash_flow_9m","前九个月经营现金流","财年初起九个月累计，不与单季现金流连线。"),
+]:
+    _metric(key,label,"currency",desc,nonnegative=key not in {"interest_expense_net","operating_cash_flow_9m"})
+_metric("share_close","普通股收盘价","currency/share","常规交易收盘价；不填非交易日。",nonnegative=True)
+_metric("annual_eps_consensus","固定财年 EPS 共识","currency/share","固定完整财年，同公司/币种/每股基础/来源的共识快照；不滚动换年。")
+_metric("finished_inventory_days","成品库存覆盖天数","days","期初期末平均成品库存 / 同期集团销售成本 × 季度天数；不是成品单独的周转率。",derived=True)
+
 PANELS = [
     dict(id="earnings", title="盈利现状与预期", question="盈利规模与增长速度，正在怎样变化？", entities=["NVDA", "AMD", "AVGO", "MU", "TSM", "MRVL"],
          charts=[("收入与增速", ["revenue", "segment_revenue", "revenue_yoy", "segment_revenue_yoy"]), ("经营利润率", ["gross_margin", "operating_margin"]), ("单季 EPS 与同比", ["eps", "eps_consensus", "eps_yoy"]), ("估值倍数", ["forward_pe", "trailing_pe", "ev_to_ebitda"])],
          caveat="实际、指引、共识分线；同比增速降低与收入绝对下降分别判断。"),
-    dict(id="demand", title="客户需求与资本投入", question="大客户实际花了多少资本开支，云收入有没有跟上？", entities=["MSFT", "AMZN", "GOOGL", "META", "ORCL", "CRWV", "NBIS"],
+    dict(id="demand", title="客户投入与融资", question="客户花了多少钱？收入、现金流和融资条件能否支持后续采购？", entities=["MSFT", "AMZN", "GOOGL", "META", "ORCL", "CRWV", "NBIS"],
          charts=[("资本开支（CapEx）", ["cash_capex", "reported_capex"]), ("融资租赁", ["finance_lease_additions", "finance_lease_principal"]), ("云业务兑现", ["cloud_revenue", "cloud_revenue_yoy", "cloud_operating_margin"]), ("利润、现金与投入强度", ["net_income", "operating_cash_flow", "free_cash_flow", "capex_to_ocf"]), ("合同承接 (RPO)", ["rpo", "backlog"])],
          caveat="优先用现金资本开支比较；公司披露值受租赁与确认时点影响，不跨公司直接加总。集团投入不是独立云业务或纯 AI 投入。Meta 不填云分部收入，未披露的 Azure 独立利润留空。"),
     dict(id="manufacturing", title="制造与交付", question="新订单有没有接上？在手订单何时能兑现为营收？", entities=["DELL", "HPE", "TW6669", "TW2382", "TW2317", "TW3231", "TW2356", "TW2308", "TW3017", "TW2301", "TW3324", "TW2368", "TW2383", "TW3044", "TW6274", "TSM", "ASX", "SKHYNIX", "MU", "SAMSUNG", "AVGO", "MRVL", "ANET", "COHR", "AMKR", "SMCI", "TW3653", "TW2421", "TW6282", "TW6412", "TW4938"],
          charts=[("订单与排期", ["new_orders", "backlog", "ai_server_revenue"]), ("月度合并营收", ["monthly_revenue"]), ("月度营收增速", ["monthly_revenue_yoy", "monthly_revenue_3m_yoy"]), ("季度业务与利润", ["segment_revenue", "segment_revenue_yoy", "gross_margin"])],
          caveat="期末在手订单是余额，不与当季订单或营收相加；没有连续披露的量产或交付窗口见板块解读。合并月营收不是 AI 单项或出货量；纬创与纬颖不加总。"),
-    dict(id="rental", title="算力租赁与使用条件", question="同一配置的算力报价与可观察供给怎样变化？", entities=[],
+    dict(id="rental", title="GPU 租价与存储现货", question="租一张 GPU 和买一颗存储芯片，各自的同规格报价在上涨还是下跌？", entities=[],
          charts=[("按需挂牌周价 · GetDeploying", ["gpu_hour_price"]), ("长期合成基准 · SemiAnalysis", ["gpu_rental_composite"])], caveat="挂牌周中位数与现货/合约合成基准口径不同，分图展示，不拼接、不等同成交或利用率。"),
     dict(id="power", title="电力与部署条件", question="设备订单是否兑现为可运营的 IT 容量？", entities=["ETN", "SCHNEIDER", "VRT", "DLR", "D", "GEV", "SIEMENS_ENERGY", "HITACHI_ENERGY", "HD_HYUNDAI", "HYOSUNG"],
          charts=[("设备交付", ["revenue", "segment_revenue", "segment_revenue_yoy"]), ("在手合同与积压", ["rpo", "orders_yoy", "backlog_yoy"]), ("订单销售比", ["book_to_bill"]), ("运营与占用容量", ["it_capacity_mw", "occupied_it_mw"])],
          caveat="合同 MW、运营 IT MW 与实际耗电不同。Vertiv 订单披露频率变化保留，旧交期不视作当前。"),
-    dict(id="quality", title="库存与盈利质量", question="扩张占用的资金，能否随交付和回款释放？", entities=["NVDA", "AMD", "MU", "TSM", "TW6669", "DELL", "SMCI", "MSFT"],
+    dict(id="quality", title="库存、盈利质量与重资产估值", question="备货能否变成回款？对重资产厂商，当前市净率处在自身历史的什么位置？", entities=["NVDA", "AMD", "MU", "TSM", "TW6669", "DELL", "SMCI", "MSFT"],
          charts=[("库存分类", ["inventory_raw", "inventory_wip", "inventory_finished", "inventory_other", "inventory_total"]), ("库存与贸易回款天数", ["dio", "dso"]), ("利润与经营现金", ["net_income", "operating_cash_flow", "free_cash_flow"])],
          caveat="未单列分类不填零；DIO 用销售成本，DSO 用贸易应收。云服务器属 PP&E，不能用云商存货推 GPU 闲置。"),
 ]
@@ -159,7 +199,40 @@ for gpu in ("H100", "A100", "B200"):
 ENTITIES["TSM"]["code"] = "2330"
 ENTITIES["ASX"]["code"] = "3711"
 
+# Secondary research views share the panel's version and source drawer. They do
+# not become extra top-level panels or leak into the default company's charts.
+LENSES = {
+    "earnings": {"expectations": dict(title="固定目标期 EPS", entities=["NVDA","AMD","MU"], charts=[],
+        note="单季共识用于看修订；双杀只比同一完整财年正 EPS 和同基普通股收盘计算的倍数。")},
+    "demand": {"payment": dict(title="付款能力", entities=["ANTH","CRWV","MSFT","AMZN","GOOGL","META","ORCL","NBIS"], charts=[
+        ("单季经营",["revenue","operating_cash_flow","operating_income"]), ("九个月经营现金流（累计）",["operating_cash_flow_9m"]),
+        ("可用现金及授信",["cash_unrestricted","credit_undrawn"]), ("一年内合同付款与本金",["purchase_due_12m","debt_due_12m","lease_due_12m"]),
+        ("流动负债账面额（非到期本金）",["current_debt_carrying","current_finance_lease_carrying"]),
+        ("单季净利息",["interest_expense_net"]), ("跨期采购及租赁承诺",["purchase_commitments_total"])],
+        note="经营现金流、未用授信和未来付款分别核验。未披露的分母不补零，不用多年采购承诺推算一年付款能力。"),
+        "bonds": dict(title="债券融资", entities=["CRWV"], charts=[
+        ("成交利差", ["bond_spread_bp"]), ("固定券与同期限美债", ["bond_yield_pct", "treasury_matched_yield"]),
+        ("每百元面值成交价", ["bond_trade_price"])],
+        note="固定券仅展示有凭据的成交日，不填充无成交日。利差不是 CDS 或发行人的综合借款成本。")},
+    "rental": {"memory": dict(title="存储现货", entities=["MEM_DDR4", "MEM_DDR5", "MEM_NAND"],
+        charts=[("同规格现货报价", ["memory_spot_price", "nand_wafer_spot_price"])],
+        note="品牌 DRAM 芯片和 NAND 裸晶分别计价。报价不等于成交，不代表企业 SSD 合约价或 HBM 价格。")},
+    "quality": {"assets": dict(title="重资产周期", entities=["MU", "TSM"], charts=[
+        ("PB 与滚动五年区间", ["price_to_book", "pb_p20_5y", "pb_median_5y", "pb_p80_5y"]),
+        ("盈利能力", ["roe_ttm", "gross_margin"]), ("库存周转", ["dio", "finished_inventory_days"]),
+        ("再投资与折旧", ["cash_capex","depreciation","depreciation_amortization"])],
+        note="历史带仅与本公司比较。美光属于存储、台积电属于晶圆代工；历史 PB 不倒灌后来披露的净资产。")},
+}
+
+def research_entities(panel):
+    """Load specialty facts without adding a NAND chip to the GPU company's picker."""
+    return list(dict.fromkeys([*panel["entities"],
+        *(e for lens in LENSES.get(panel["id"], {}).values() for e in lens["entities"])]))
+
 SOURCES = [
+    dict(id="pb", name="重资产 PB · 交易日与可见财报", method="公开行情 / SEC / 台湾证交所", url="https://www.twse.com.tw/zh/trading/historical/bwibbu.html", cadence="按交易日，本地 CLI", history="美光普通股收盘配当时已披露权益与股数；台积电台湾普通股。五年历史带不使用未来财报。", status="available"),
+    dict(id="credit_trades", name="CoreWeave 2030 固定券成交", method="人工核验公开成交与美债", url="https://news.kilambi.com/leverage/bond/21873sab4/", cadence="有新成交并核对后追加", history="公开转录样本，并非实时 TRACE 授权行情；重放归档不会产生新观测。", status="available"),
+    dict(id="memory_spot", name="DRAM / NAND 同规格现货", method="本地 Agent 核验供应商报价", url="https://www.trendforce.com/price", cadence="报价日 / 周报", history="有限可核验样本，仅本地研究；不同规格、交易单位或合约不混接，基期缺失不计算变化。", status="available"),
     dict(id="semianalysis_public", name="SemiAnalysis 公开长期曲线", method="浏览器公开页面取数", url="https://gpu-index.semianalysis.com/", cadence="Agent按需核验并追加", history="2026-11-17浏览器取得H100自2023-10-10、A100自2023-06-13、B200自2025-06-08的日期点；合成基准，非免费开放许可证数据集", status="available"),
     dict(id="rental_history", name="GetDeploying 租价历史", method="开放 JSON 数据集", url="https://getdeploying.com/dataset/gpu-prices", cadence="周度，每日修订本周", history="免费 CC BY 4.0，滚动53周；按需挂牌中位数，保留样本数与暂定标记", status="available"),
     dict(id="sec", name="SEC 标准财务", method="API", url="https://www.sec.gov/search-filings/edgar-application-programming-interfaces", cadence="按申报更新", history="按公司/tag 回填，保留修订；季度派生需要预热", status="available"),

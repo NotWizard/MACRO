@@ -15,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     collect = commands.add_parser("collect")
-    collect.add_argument("--sources", nargs="+", choices=["sec", "tw", "gpu", "rental_history", "valuation"], default=["sec", "tw", "gpu", "rental_history"])
+    collect.add_argument("--sources", nargs="+", choices=["sec", "tw", "gpu", "rental_history", "valuation", "bonds", "pb"], default=["sec", "tw", "gpu", "rental_history"])
     collect.add_argument("--months", type=int, default=36)
     collect.add_argument("--force", action="store_true")
     imp = commands.add_parser("import")

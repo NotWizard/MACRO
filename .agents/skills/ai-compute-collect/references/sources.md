@@ -17,7 +17,7 @@
 
 ## 客户投入：现金资本开支与公司口径
 
-- [Amazon SEC Company Facts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json) 的 `us-gaap:PaymentsToAcquireProductiveAssets` 已核对 [2026 Q3 财报购置行](https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/)；只对 AMZN 启用。财报的净现金 CapEx 已扣除处置所得与激励，不能替代总额，也不把集团项称为 AWS 投入。同标签的同财年累计可拆季，不用 TTM 或总投资现金流。
+- [Amazon SEC Company Facts](https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json) 的 `us-gaap:PaymentsToAcquireProductiveAssets` 已核对 [2026 Q3 财报购置行](https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/)；AMZN原文为购置物业设备。NVDA在[业绩稿现金流投资段](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027)的同名标签包括无形资产，单独核验启用。不可据此放行其他发行人。财报的净现金 CapEx 已扣除处置所得与激励，不能替代总额，也不把集团项称为 AWS 投入。同标签的同财年累计可拆季，不用 TTM 或总投资现金流。
 - [微软财报与电话会](https://www.microsoft.com/en-us/investor/earnings) 核对 CFO 的当季总 CapEx 与现金流 Additions to property and equipment；[Meta 财报](https://investor.atmeta.com/financials/) 查公告的当季 CapEx（含租赁还本）与现金流购置、还本两行。只补直接披露的实绩，年度指引或单次预告写解读，不连成实际曲线。
 - [CoreWeave 财报](https://investors.coreweave.com/financials/quarterly-results/) 和 [Nebius 财报](https://nebius.com/financials) 分别取含资本化内部软件、含无形资产的现金购置行，保留原范围、单季列与重列说明。不要用资产负债表期末净额相减。
 - AWS 取 Amazon 业绩的 Supplemental Financial Information and Business Metrics，Google Cloud 取 Alphabet 分部附注：同一分部的收入和营业利润逐季录入，利润率由程序算。Google Cloud 包括 TPU 系统销售，不等于全是云服务消费。

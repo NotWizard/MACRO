@@ -1,0 +1,143 @@
+{
+  "schema_version": "ai-compute-report-v2",
+  "hash_version": "evidence-v2",
+  "data_hash": "2d873f70a47b65a1a6e6c7454a6e2b8c5036bce98709acc07fbdb39bf34c9b25",
+  "as_of": "2026-11-23",
+  "agent": "Codex · 本地公开资料核验",
+  "overall": "截至11月23日，已披露利润未出现行业性收缩。英伟达10月季收入和稀释EPS分别同比增长约103%和108%，但EPS增速低于上季。云厂商仍在投入，部分公司的单季现金开支已超过经营现金流，资金压力比订单总量更值得跟踪。固定财季尚无两次同口径EPS共识快照，不能认定市场已经下调盈利预期。",
+  "summary": [
+    {
+      "id": "earnings",
+      "headline": "利润仍增长，增速和现金转化已分化",
+      "text": "英伟达最新单季EPS为2.70美元，前季2.46美元；同比由约128%降到108%，属于增长放慢，不是利润下降。AMD 9月季GAAP稀释EPS为1.46美元，上年0.75美元。两家公司财季不同，不将增速求平均。"
+    },
+    {
+      "id": "outlook",
+      "headline": "公司指引可以验证，市场盈利修订方向仍未知",
+      "text": "英伟达FY27Q4给出收入中点1,300亿美元、上下3%，GAAP毛利率指引71%–72%，低于上季实际74.8%；该季含额外一周。它没有给出市场一致EPS。两家试点缺同目标财季、同供应商、同会计口径的双时点观察；前瞻P/E变动也不等于EPS下修。"
+    },
+    {
+      "id": "conditions",
+      "headline": "资本开支和在手订单仍高，设备新单不再齐涨",
+      "text": "微软9月季现金CapEx为393.67亿美元，占经营现金流67.9%；亚马逊为772.59亿美元、182.1%。Siemens Energy电网事业部9月季订单销售比仍为1.30，但名义新订单同比已转负，说明有积压可交付，不代表新单仍在加速。"
+    }
+  ],
+  "panels": {
+    "earnings": {
+      "headline": "英伟达已披露10月季，盈利绝对额上升，增速较前一季收窄",
+      "evidence": "当季合并收入为1,158.44亿美元、GAAP EPS 2.70美元，数据中心收入约1,076亿美元（含网络，不等于纯GPU收入）。GAAP毛利率约74.8%，前季75.0%。AMD 9月季数据中心收入85.46亿美元、较上年同季43.41亿美元上升。样本公司覆盖月份不同；此前FYQ4历史缺口已按业绩稿补值，亏损基期的同比不画百分比。 台积电单季营业利润率从2026Q1的58.1%升至Q2的60.3%，Q3回落至58.7%。",
+      "watch": "验证下一季实际收入与毛利率是否落在指引区间，再对照同目标期的EPS共识版本；不能由股价、目标价或行业新闻倒推EPS下修。"
+    },
+    "demand": {
+      "headline": "云收入在增长，部分厂商已不能用本季经营现金流完全覆盖资本开支",
+      "evidence": "微软FY27新定义的Azure产品收入在2026年3、6、9月季分别为260.08、294.17、331.65亿美元，按9月2日重述表衔接，未混入旧的Intelligent Cloud分部。9月季集团现金CapEx/经营现金流：微软67.9%、Alphabet 121.4%、Meta 103.5%、亚马逊182.1%；甲骨文截至8月季为123.4%。微软9月季合并RPO为6,830亿美元，较6月的6,840亿美元略降。RPO不是当季付款或纯AI订单。",
+      "watch": "同时看云收入、RPO转收入以及现金CapEx/经营现金流；租赁交付、公司披露的CapEx和现金购置额不相加。"
+    },
+    "manufacturing": {
+      "headline": "整机订单和ODM营收支持交付，并非所有厂商都披露未来订单",
+      "evidence": "戴尔最近已披露的是截至7月31日的财季：AI服务器新接订单609亿美元、期末在手950亿美元、确认收入164亿美元；HPE同期AI系统新单24亿美元、在手68亿美元，定义独立。10月台湾月营收滚动三个月同比：广达约116%、鸿海约45%、纬颖约76%、纬创约122%，均为集团收入。它们不能相加，也不等于排期待交订单。三星DS部门单季营收从二季度127.5万亿韩元增至三季度147.1万亿韩元，不单独代表HBM。 美光云内存部门FY26Q1至Q4收入依次为52.84、77.49、137.69、162.83亿美元，不是单独HBM收入。",
+      "watch": "戴尔已公告11月24日美中部时间举行下一季财报会；本次检查时结果尚未披露。后续先核新接订单、积压余额、已确认收入，再核验订单转收入的速度。"
+    },
+    "rental": {
+      "headline": "周度挂牌价与日度合成基准近端温和变动，没有普遍降价信号",
+      "evidence": "11月23日GetDeploying暂定周按需挂牌中位数（美元/GPU时）：H100 4.09、H200 4.895、B200 8.19、B300 9.50。其中H100前周约4.06、B200为8.12。SemiAnalysis公开合成基准同日H100 3.51、A100 1.64、B200 6.24；H100和B200在5月23–24日原页缺值，不补线。样本、加权和合同口径不同，两套报价不能拼接，更不是卡的实际利用率。",
+      "watch": "看同一型号、相同供给样本连续数周的方向和供应商数；最新一周可修订，单日或单厂商报价不作全市场推断。"
+    },
+    "power": {
+      "headline": "电网设备在交付，但新增订单与可投运容量要分开读",
+      "evidence": "Siemens Energy Grid Technologies在FY26四个财季的订单销售比依次为1.95、2.28、1.48、1.30；末季仍大于1，但名义新订单同比从上季+27.3%转为−17.9%，公司称上年同期含大型高压直流项目。9月季分部收入43.62亿欧元，不宜解释为仅数据中心设备。Digital Realty的100%运营组合中，已占用IT容量由2,799升至2,874MW。施耐德11月3日美国指南中LVDO部分按单制造产品为50周，SURESET为20–50周，均从释放制造开始。",
+      "watch": "设备公司的订单不等于机房已取得电力；分别核原订单定义、排产和现场送电。交期指南是产品和地区限定的规划参考，不是行业每季承诺交付周期。"
+    },
+    "quality": {
+      "headline": "英伟达备货集中在原材料和在制品，应收周转变慢；台积电库存天数则回落",
+      "evidence": "英伟达10月末库存397.24亿美元，7月末315.75亿美元。原材料升至158.02亿美元、在制品升至177.67亿美元，产成品反由68.57亿降至61.55亿美元。DIO约108.4→111.2天，DSO约49.1→56.6天；当季经营现金流482.53亿美元，扣44.22亿美元现金购置后平台口径FCF为438.31亿美元。台积电9月末TIFRS存货约4,277.53亿新台币，DIO约74.5天，较6月77.3天下降；不同公司核算与业务周期不宜横比绝对天数。",
+      "watch": "若产成品和应收天数同时持续增加、经营现金流相对净利也转弱，才更接近交付不畅或回款恶化；原料/WIP单独增加不足以证明积压。"
+    }
+  },
+  "sources": [
+    {
+      "title": "英伟达 FY27Q3 业绩、指引和现金流量表",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+    },
+    {
+      "title": "英伟达 FY27Q3 补充附表：存货构成",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm"
+    },
+    {
+      "title": "AMD 2026Q3 分部营收及单季GAAP利润",
+      "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results"
+    },
+    {
+      "title": "微软 FY27 重述：两整年单季 Azure 产品收入",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526380280/d291965dex991.htm"
+    },
+    {
+      "title": "微软 FY27Q1 财报与产品收入原表",
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast"
+    },
+    {
+      "title": "亚马逊 2026Q3 财务业绩",
+      "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"
+    },
+    {
+      "title": "Alphabet 2026Q3 10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+    },
+    {
+      "title": "戴尔已披露 FY27Q2 AI 订单原表",
+      "url": "https://investors.delltechnologies.com/_assets/_fd06632c0c625ac8127aa6deaadb8836/delltechnologies/db/3576/34751/pdf/Q2_FY27_Performance_Review.pdf#page=10"
+    },
+    {
+      "title": "戴尔 FY27Q3 财报发布日期公告",
+      "url": "https://investors.delltechnologies.com/news-events/press-releases/detail/1661/dell-technologies-to-hold-conference-call-nov-24-to-discuss-third-quarter-fiscal-2027-financial-results"
+    },
+    {
+      "title": "HPE FY26Q3 AI系统订单及在手订单",
+      "url": "https://investors.hpe.com/~/media/Files/H/HP-Enterprise-IR/documents/q3-2026/q3-2026-earnings-presentation.pdf#page=9"
+    },
+    {
+      "title": "台湾MOPS 2026年10月集团营收",
+      "url": "https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_115_10_0.html"
+    },
+    {
+      "title": "三星电子 2026Q3 DS部门业绩",
+      "url": "https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results"
+    },
+    {
+      "title": "GetDeploying 周度按需挂牌价",
+      "url": "https://getdeploying.com/dataset/gpu-prices"
+    },
+    {
+      "title": "SemiAnalysis 公开Spot-Contract综合租价",
+      "url": "https://gpu-index.semianalysis.com/"
+    },
+    {
+      "title": "Siemens Energy FY26Q4 第3页电网设备事业部",
+      "url": "https://assets.siemens-energy.com/dam/23e549e5-fb37-4db4-99d3-b4ff00539ccb/ER_Q4_26_EN_final-pdf_Original%20file.pdf#page=3"
+    },
+    {
+      "title": "施耐德11月美国制造交期参考",
+      "url": "https://www.se.com/us/en/download/document/Monthly_Lead/"
+    },
+    {
+      "title": "Digital Realty Q3运营组合",
+      "url": "https://investor.digitalrealty.com/static-files/dbe7bde5-da83-4211-8f76-0f7624c48eab"
+    },
+    {
+      "title": "台积电 Q3 台湾认可IFRS合并财报及附注",
+      "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000801/a2026q3consolidatedreport-.htm"
+    },
+    {
+      "title": "台积电2026Q1：单季营业利润率原文",
+      "url": "https://pr.tsmc.com/english/news/3297"
+    },
+    {
+      "title": "美光FY26Q1季度业务部门收入表",
+      "url": "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-First-Quarter-of-Fiscal-2026-12-17-2025/default.aspx"
+    },
+    {
+      "title": "美光FY26Q2季度业务部门收入表",
+      "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Results-for-the-Second-Quarter-of-Fiscal-2026-03-18-2026/default.aspx"
+    }
+  ]
+}

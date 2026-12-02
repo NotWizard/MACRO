@@ -1,0 +1,129 @@
+{
+  "schema_version": "ai-compute-report-v2",
+  "hash_version": "evidence-v2",
+  "data_hash": "38217aa0d161961e8f8790e35e5b9c6eb273865d794c434ed9c18173bab06eea",
+  "as_of": "2026-11-26",
+  "agent": "Codex",
+  "overall": "上游仍在交货：戴尔本季确认的 AI 服务器收入创新高，新单略低于上季，积压继续增加。风险先出现在部分买家的融资和存储渠道报价，还没有足够证据认定芯片厂普遍遭遇砍单或盈利双杀。",
+  "summary": [
+    {
+      "id": "earnings",
+      "headline": "戴尔在手订单增加，新增订单没有同步加速",
+      "text": "截至 10 月 30 日的财季，新单从 609 亿降至 602 亿美元，确认收入从 164 亿升至 220 亿，期末在手订单从 950 亿升至 1,323 亿。订单要看能否交付与收款，不能把余额当成下一季度收入。",
+      "research_path": "orders",
+      "focus_entity": "DELL"
+    },
+    {
+      "id": "conditions",
+      "headline": "下游有收入，也面临更贵的再融资",
+      "text": "Anthropic 三季度收入约 169.56 亿美元，单季经营现金净流入 26.40 亿；CoreWeave 的单季净利息费用为 8.46 亿。后者 2030 年固定券最近核实的成交利差两日间扩大约 69 个基点，不等于全部贷款在那一天重新定价。",
+      "research_path": "bonds",
+      "focus_entity": "CRWV"
+    },
+    {
+      "id": "outlook",
+      "headline": "局部现货转弱，尚未验证行业性 EPS 下修",
+      "text": "512Gb TLC 裸晶 11 月 23 日报价较四周前下降约 18%，但这不是 HBM 合同价。英伟达两次同一财年调整后 EPS 共识上调，倍数下行；这组样本只验证估值收缩，不能外推到全行业。",
+      "research_path": "eps",
+      "focus_entity": "NVDA"
+    }
+  ],
+  "panels": {
+    "earnings": {
+      "headline": "英伟达的两次固定财年快照显示倍数收缩，EPS 并未下修。",
+      "evidence": "英伟达 FY2027 调整后年度 EPS 共识在 11 月 12 日为 9.32 美元，11 月 24 日为 9.67 美元。对应普通股收盘为 166.19 与 155.38 美元，经同一目标期重算，P/E 为 17.83 与 16.07 倍。本季已实现业绩、公司指引及单季 EPS 修订分别观察。",
+      "watch": "等下一个同供应商、同财年、同口径的观察。美光和 AMD 暂无足够配对，未确认既不是已双杀，也不是证实安全。"
+    },
+    "demand": {
+      "headline": "应用收入正在兑现，但现金余额、授信和多年合同不能直接相抵。",
+      "evidence": "Anthropic 三季度收入 169.56 亿美元，营业亏损 5.67 亿，单季经营现金流为正 26.40 亿；前九月现金流 65.69 亿不是单季。招股书披露的跨期采购及租赁承诺含季后签约，未来一年付款披露也含附条件部分。CoreWeave 三季度末现金 41.22 亿，尚可提用授信 56.53 亿，后者有融资条件，不是账上现金。其 2030 年 6 月到期的 9.25% 固定券于 11 月 25 日最近可核成交收益率 17.48%；插值同期限美债后利差约 1,284bp。",
+      "watch": "观察后续成交是否持续弱于国债、授信是否可用以及订单是否被推迟。现有流动债务账面额不是未来一年应付本金，不能据此宣布覆盖不足。"
+    },
+    "manufacturing": {
+      "headline": "新单仍大于当季确认收入；待交订单高，不代表客户付款能力已经锁定。",
+      "evidence": "戴尔 FY27Q3 的 602 亿美元新接订单、1,323 亿在手订单和 220 亿已确认收入属于同一 AI 服务器业务。公司称在采购单及开工前复核客户能力；这项风控措施不是已发生的订单取消。本季度没有据此可量化的取消率。台湾 ODM 的月营收仍是集团实绩、不是未交订单。",
+      "watch": "盯下一季新单与履约、应收和回款。具体延期要区分客户资金、机房接电、设备交货；没有披露合同减额，不把改期记作砍单。"
+    },
+    "rental": {
+      "headline": "渠道存储报价走弱；GPU 挂牌和 HBM 合同市场不能用同一条线解释。",
+      "evidence": "DDR4 8Gb 3200 的 11 月 24 日报价为 43.32 美元/颗；512Gb TLC 在 11 月 23 日为 13.786 美元/颗裸晶，四周约跌 18.34%。DDR5 有独立的品牌芯片观测，但四周和十三周缺少精确基期。本次 11 月 23 日 GPU 按需挂牌基准为 H100 每卡小时 4.16 美元、B200 为 8.18 美元；它们不是实际成交或利用率。",
+      "watch": "看同一规格的降价是否延续，并核对企业 SSD 采购、原厂平均售价和毛利率；不以旧规格 DDR4 的波动断言 HBM 产能过剩。"
+    },
+    "power": {
+      "headline": "设备端仍有订单，机房能否按期取得电力要另行核查。",
+      "evidence": "Siemens Energy 电网业务最近财季订单销售比为 1.30；Digital Realty 披露的已占用 IT 容量从 2,799 升至 2,874 MW。作为历史对照，CoreWeave 2025 年三季度披露过第三方带电机房延迟、客户同意重排且保留合同价值。那次事件不能证明这次融资压力已经造成取消。",
+      "watch": "把设备厂排产、机房通电和实际可用容量分开。只有发行人明确披露客户延期、金额或合同变化才更新对应证据。"
+    },
+    "quality": {
+      "headline": "美光与台积电 PB 均高于自身五年中位；这是估值位置，不是利润下跌的预测。",
+      "evidence": "美光 11 月 25 日 PB 4.91 倍、约在自身近五年第 80 百分位；台积电台湾普通股 11 月 26 日为 7.95 倍、约第 78 百分位。两家公司最近财报的滚动四季 ROE 分别约 88.26% 和 42.48%。美光 9 月季成品库存成本覆盖约 10.77 天，台积电约 6.89 天；分母为各公司销售成本，不是成品独立周转率。",
+      "watch": "看存储厂成品库存上升是否与实现售价、毛利下降同时出现。对照资本开支与同季折旧；美光单季折旧摊销合计不作纯折旧，与台积电纯折旧也不横比。"
+    }
+  },
+  "sources": [
+    {
+      "title": "英伟达 FY27Q3 业绩、指引和现金流量表",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+    },
+    {
+      "title": "GetDeploying 周度按需挂牌价",
+      "url": "https://getdeploying.com/dataset/gpu-prices"
+    },
+    {
+      "title": "Siemens Energy FY26Q4 第3页电网设备事业部",
+      "url": "https://assets.siemens-energy.com/dam/23e549e5-fb37-4db4-99d3-b4ff00539ccb/ER_Q4_26_EN_final-pdf_Original%20file.pdf#page=3"
+    },
+    {
+      "title": "Digital Realty Q3运营组合",
+      "url": "https://investor.digitalrealty.com/static-files/dbe7bde5-da83-4211-8f76-0f7624c48eab"
+    },
+    {
+      "title": "戴尔 FY27Q3：AI 服务器新单、收入和在手订单",
+      "url": "https://investors.delltechnologies.com/_assets/_5b64cbf22e11364c446c3016e2c6b866/delltechnologies/db/3576/34781/pdf/Q3_FY27_Performance_Review_.pdf"
+    },
+    {
+      "title": "戴尔 FY27Q3 电话会：订单与客户资金审查",
+      "url": "https://investors.delltechnologies.com/_assets/_4168568ad3b2a99ca990b00268d4e269/delltechnologies/db/3595/34778/webcast_transcript/Q3_FY27_Transcript.pdf#page=4"
+    },
+    {
+      "title": "Anthropic 招股书：现金流和合同义务",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+    },
+    {
+      "title": "CoreWeave 三季度 10-Q：现金、授信与净利息",
+      "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm"
+    },
+    {
+      "title": "CoreWeave 2030 固定券公开成交转录",
+      "url": "https://news.kilambi.com/leverage/bond/21873sab4/"
+    },
+    {
+      "title": "美国财政部：每日国债期限结构",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+    },
+    {
+      "title": "TrendForce 11 月 25 日：分规格存储现货周报",
+      "url": "https://www.trendforce.com/news/2026/11/25/insights-memory-spot-price-update-ddr4-ddr3-bear-the-brunt-of-weak-consumer-demand-mainstream-ddr4-down-1-61/"
+    },
+    {
+      "title": "美光 FY2026 年报：普通股股数和股东权益",
+      "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+    },
+    {
+      "title": "台湾证交所：普通股逐日市净率",
+      "url": "https://www.twse.com.tw/zh/trading/historical/bwibbu.html"
+    },
+    {
+      "title": "英伟达 FY2027 调整后 EPS：11 月 12 日存档",
+      "url": "https://web.archive.org/web/20261112172438/https://stockanalysis.com/stocks/nvda/forecast/"
+    },
+    {
+      "title": "英伟达 FY2027 共识：供应商当前页",
+      "url": "https://stockanalysis.com/stocks/nvda/forecast/"
+    },
+    {
+      "title": "CoreWeave 2025Q3 电话会：机房改期与合同价值",
+      "url": "https://s205.q4cdn.com/133937190/files/doc_financials/2025/q3/CORRECTED-TRANSCRIPT_-CoreWeave-Inc-CRWV-US-Q3-2025-Earnings-Call-10-November-2025-5_00-PM-ET.pdf"
+    }
+  ]
+}

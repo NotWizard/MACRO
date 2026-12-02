@@ -172,11 +172,12 @@ def test_sec_future_filing_is_not_actual_and_original_currency_only():
         collect.sec_points("TSM", sec_payload("Revenues", [fact(10, "2025-01-01", "2025-03-31")]), as_of="2025-11-02")
 
 
-def test_amazon_cash_capex_uses_issuer_verified_gross_purchases_tag():
+@pytest.mark.parametrize("issuer", ["AMZN", "NVDA"])
+def test_cash_capex_uses_only_issuer_verified_productive_assets(issuer):
     ytd = [fact(-421, "2025-01-01", "2025-03-31"), fact(-963, "2025-01-01", "2025-06-30")]
     payload = sec_payload("PaymentsToAcquireProductiveAssets", ytd.copy())
     payload["facts"]["us-gaap"].update(sec_payload("NetIncomeLoss", ytd)["facts"]["us-gaap"])
-    rows = collect.sec_points("AMZN", payload, as_of="2025-11-02")
+    rows = collect.sec_points(issuer, payload, as_of="2025-11-02")
     capex = [p for p in rows if p.metric == "cash_capex"]
     assert [(p.period_end.month, p.value) for p in capex] == [(3, 421), (6, 542)]
     assert "PaymentsToAcquireProductiveAssets" in capex[-1].source_locator
@@ -185,7 +186,39 @@ def test_amazon_cash_capex_uses_issuer_verified_gross_purchases_tag():
     payload["facts"]["us-gaap"]["PaymentsToAcquireProductiveAssets"]["units"]["USD"].pop(0)
     payload["facts"]["us-gaap"].update(sec_payload("PaymentsToAcquirePropertyPlantAndEquipment", ytd[:1])["facts"]["us-gaap"])
     assert not any(p.metric == "cash_capex" and p.period_end.month == 6
-                   for p in collect.sec_points("AMZN", payload, as_of="2025-11-02"))
+                   for p in collect.sec_points(issuer, payload, as_of="2025-11-02"))
+
+
+def test_eps_split_uses_filing_vintage_and_cutoff_not_period_or_retrieval_date():
+    p = point(metric="eps", value=2.31, period_end="2021-01-31", period_start="2020-10-26",
+              published_at="2021-02-24", observed_at="2026-11-23", unit="currency/share",
+              source_id="issuer-printed-eps:NVDA")
+    f = analysis._eps_share_basis
+    assert f(p, "2021-07-19")["value"] == 2.31
+    assert f(p, "2021-07-20")["value"] == 2.31 / 4
+    assert f(p, "2024-06-10")["value"] == 2.31 / 40
+    assert p["value"] == 2.31 and len(f(p, "2024-06-10")["source_urls"]) == 3
+    comparative = dict(p, value=0.49, period_end="2024-01-28", published_at="2025-02-26",
+                       source_id="official-quarter-backfill:NVDA", source_locator="split-adjusted comparison basis")
+    assert f(comparative, "2026-11-23") is comparative
+    unverified = f(dict(p, source_id="unverified-third-party"), "2026-11-23")
+    assert unverified["eps_basis_unknown"] and unverified["value"] == p["value"]
+    assert not [r for r in analysis.calculate([unverified, dict(unverified, period_end="2022-01-30")]) if r["metric"] == "eps_yoy"]
+    for changes in [dict(entity="TSM", currency="TWD"), dict(scope="ADR"), dict(kind="consensus"),
+                    dict(basis="non-GAAP"), dict(metric="revenue", unit="currency")]:
+        other = dict(p, **changes)
+        assert f(other, "2026-11-23") is other
+
+
+def test_azure_restatement_merges_only_the_verified_reclassification_table():
+    p = point(entity="MSFT", metric="cloud_revenue", basis="reported",
+              scope="Azure product revenue; FY2027重述比较; 非Intelligent Cloud或Microsoft Cloud",
+              source_url="https://www.sec.gov/Archives/edgar/data/789019/000119312526380280/d291965dex991.htm")
+    october = dict(p, period_end="2026-09-30", source_url="https://www.microsoft.com", definition_version="FY2027-recast")
+    other = dict(p, scope="Intelligent Cloud")
+    series = analysis._dated_series([p, october, other], date(2026,11,23))
+    labels = {(s["scope"],s["definition_version"]):len(s["points"]) for s in series if s["metric"]=="cloud_revenue"}
+    assert labels == {(p["scope"],"FY2027-recast"):2,("Intelligent Cloud","v1"):1}
 
 
 def test_tw_parser_requires_real_table_date_and_converts_thousands():

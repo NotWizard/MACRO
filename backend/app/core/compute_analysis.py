@@ -9,7 +9,8 @@ from collections import defaultdict
 from datetime import date, datetime, timezone, timedelta
 
 from backend.app.core import compute_store as store
-from backend.app.core.compute_catalog import ENTITIES, METRICS, PANELS, SOURCES
+from backend.app.core.compute_catalog import ENTITIES, METRICS, PANELS, SOURCES, LENSES, research_entities
+from backend.app.core.compute_memory_prices import memory_horizons, METRIC_IDS as MEMORY_PRICES
 
 
 def _date(s):
@@ -20,18 +21,59 @@ def _date(s):
 EPS_TARGETS = {
     "NVDA": ("FY2027 Q4", "2026-10-26", "2027-01-31"),
     "AMD": ("FY2026 Q4", "2026-09-27", "2026-12-26"),
+    "MU": ("FY2027 Q1", "2026-09-04", "2026-12-03"),
+}
+
+# Ratios apply to the common share, not to ADRs, consensus or non-GAAP series.
+# An SEC comparative is already restated through the date of the filing that
+# contains it, which is not necessarily the financial period being compared.
+EPS_SPLITS = {
+    "NVDA": [
+        ("2021-07-20", 4, "https://investor.nvidia.com/files/doc_downloads/doc_faq/06/21/NVIDIA-2021-Stock-Split-FAQ.pdf"),
+        ("2024-06-10", 10, "https://investor.nvidia.com/files/doc_downloads/2024/05/NVIDIA-2024-Stock-Split-FAQ.pdf"),
+    ],
+    "AVGO": [("2024-07-15", 10, "https://investors.broadcom.com/static-files/e90fe911-25c9-47eb-afbe-8e763b71eb64")],
 }
 
 
-def eps_pilot(vintages, cutoff=None):
+def _eps_share_basis(p, cutoff):
+    e = p["entity"]
+    if (e not in EPS_SPLITS or p["metric"] != "eps" or p["kind"] != "actual"
+            or p["unit"] != "currency/share" or p.get("currency") != "USD"
+            or p["scope"] != "consolidated" or p["basis"] != "US-GAAP"):
+        return p
+    relevant = [(day, ratio, url) for day, ratio, url in EPS_SPLITS[e] if p["period_end"] < day <= cutoff]
+    if not relevant:
+        return p
+    # Only use the original filing's date on a verified original-vintage input.
+    # A third-party backfill timestamp says nothing about its share denominator.
+    known = ((p["source_id"] == "sec:" + e and p["source_locator"].startswith("us-gaap:EarningsPerShareDiluted;"))
+             or p["source_id"] == "issuer-printed-eps:" + e
+             or (p["source_id"] == "official-quarter-backfill:" + e and "split-adjusted" in p["source_locator"]))
+    if not known:
+        return {**p, "definition_version": p["definition_version"] + ":unverified-share-basis",
+                "eps_basis_unknown": True, "scope": p["scope"] + " · 历史每股基准未核，不计算同比"}
+    missing = [(d, n, url) for d, n, url in relevant if p["published_at"][:10] < d]
+    if not missing:
+        return p
+    factor = math.prod(n for _, n, _ in missing)
+    return {**p, "value": p["value"] / factor, "method": "calculated",
+            "source_locator": p["source_locator"] + f"；原披露 EPS {p['value']} ÷ {factor}（按所查日股本）",
+            "source_urls": [p["source_url"], *(url for _, _, url in missing)],
+            "source_excerpt": p.get("source_excerpt", "") + "；拆股生效日：" + "、".join(d for d, _, _ in missing)}
+
+def eps_pilot(vintages, cutoff=None, *, closes=None):
     """Compare the latest two DISTINCT source dates inside each comparable cohort."""
     if cutoff and cutoff < "2026-11-21":  # The pilot did not yet exist.
         return {}
-    out = {e: {"target": q, "period_end": end, "cohorts": []} for e, (q, _, end) in EPS_TARGETS.items()}
+    from backend.app.core import compute_davis
+    day_cutoff = cutoff or store.today().isoformat()
+    out = {e: {"target": q, "period_end": end, "cohorts": []} for e, (q, _, end) in EPS_TARGETS.items()
+           if e != "MU" or day_cutoff >= compute_davis.FIRST_CHECK}
     groups = defaultdict(dict)
     for p in vintages:
         target = EPS_TARGETS.get(p["entity"])
-        if (not target or p["kind"] != "consensus" or p["metric"] != "eps_consensus"
+        if (p["entity"] not in out or not target or p["kind"] != "consensus" or p["metric"] != "eps_consensus"
                 or p["frequency"] != "quarterly" or (p.get("period_start"), p["period_end"]) != target[1:]
                 or p["basis"] not in {"US-GAAP", "non-GAAP"} or p["currency"] != "USD"):
             continue
@@ -59,6 +101,12 @@ def eps_pilot(vintages, cutoff=None):
         out[e]["cohorts"].append({"vendor": vendor, "basis": basis, "scope": scope, "version": version,
                                   "latest": points[-1], "previous": points[-2] if len(points) >= 2 else None,
                                   "count": len(points), "delta": delta})
+    if day_cutoff >= compute_davis.FIRST_CHECK:
+        if closes is None:
+            closes = compute_davis.close_vintages(day_cutoff) if any(
+                p.get("metric") == "annual_eps_consensus" for p in vintages) else []
+        for e, status in compute_davis.verify(vintages, closes, day_cutoff, EPS_SPLITS).items():
+            out[e]["davis"] = status
     return out
 
 
@@ -69,7 +117,7 @@ def _derived(base, metric, value, inputs, formula):
             "method": "calculated", "source_locator": formula,
             "published_at": max(p["published_at"] for p in inputs),
             "observed_at": max(p["observed_at"] for p in inputs),
-            "source_urls": list(dict.fromkeys(p["source_url"] for p in inputs)),
+            "source_urls": list(dict.fromkeys(url for p in inputs for url in p.get("source_urls", [p["source_url"]]))),
             "source_excerpt": "程序按同公司、同口径原始数据计算；所需基期缺失则不生成。"}
 
 
@@ -94,7 +142,7 @@ def calculate(points):
                 if not candidates:
                     continue
                 old = min(candidates, key=lambda x: abs((t - _date(x["period_end"])).days - 365))
-                if old["value"] <= 0:
+                if old["value"] <= 0 or old.get("eps_basis_unknown") or p.get("eps_basis_unknown"):
                     continue
                 if frequency == "monthly" and (t.month != _date(old["period_end"]).month):
                     continue
@@ -130,7 +178,8 @@ def calculate(points):
             if not p.get("period_start"):
                 continue
             days = (_date(end) - _date(p["period_start"])).days + 1
-            for stock, denom, metric in [("inventory_total", cost, "dio"), ("trade_receivables", p, "dso")]:
+            for stock, denom, metric in [("inventory_total", cost, "dio"), ("trade_receivables", p, "dso"),
+                                         ("inventory_finished", cost, "finished_inventory_days")]:
                 current = metrics.get(stock, {}).get(end)
                 previous = [x for d, x in metrics.get(stock, {}).items()
                             if abs((_date(p["period_start"]) - _date(d)).days - 1) <= 7]
@@ -182,7 +231,19 @@ def _series(points, cutoff=None):
 def _dated_series(raw, cutoff, months=None):
     # Early imports classified Amazon's Sep/Jun/Mar trailing-12-month cash
     # flow columns as fiscal years. Never use those rows in yearly series.
-    points = calculate([{**p, "frequency": "ttm"} if store.amazon_ttm(p) else p for p in raw])
+    day = cutoff.isoformat()
+    def presentation_fact(p):
+        if store.amazon_ttm(p):
+            return {**p, "frequency": "ttm"}
+        # The Sep 2 exhibit is the very same FY27 Azure definition used in
+        # the Oct comparative. Repair the one known malformed import in the
+        # read model; archive IDs, other scopes and historical cutoffs survive.
+        if (p["entity"] == "MSFT" and p["metric"] == "cloud_revenue" and p["definition_version"] == "v1"
+                and p["scope"] == "Azure product revenue; FY2027重述比较; 非Intelligent Cloud或Microsoft Cloud"
+                and p["source_url"] == "https://www.sec.gov/Archives/edgar/data/789019/000119312526380280/d291965dex991.htm"):
+            return {**p, "definition_version": "FY2027-recast"}
+        return _eps_share_basis(p, day)
+    points = calculate([presentation_fact(p) for p in raw])
     if months is not None:
         n = cutoff.year * 12 + cutoff.month - 1 - months
         y, m = divmod(n, 12)
@@ -193,13 +254,21 @@ def _dated_series(raw, cutoff, months=None):
 
 def _panel(panel, series):
     wanted = {m for _, ms in panel["charts"] for m in ms}
-    ss = [s for s in series if s["entity"] in panel["entities"] and s["metric"] in wanted and s["frequency"] != "ttm"]
-    return {**panel, "series": ss,
+    lenses = LENSES.get(panel["id"], {})
+    for lens in lenses.values():
+        wanted.update(m for _, ms in lens["charts"] for m in ms)
+    if "assets" in lenses:
+        wanted.add("pb_percentile_5y")
+    allowed = set(research_entities(panel))
+    ss = [s for s in series if s["entity"] in allowed and s["metric"] in wanted
+          and (s["frequency"] != "ttm" or s["metric"] == "roe_ttm")]
+    return {**panel, "lenses": lenses, "series": ss,
             "as_of": max((p["period_end"] for s in ss if s["kind"] == "actual" for p in s["points"]), default=None)}
 
 
 _VALUATION_METRICS = ("forward_pe", "trailing_pe", "ev_to_ebitda", "market_cap")
 _PULSE_ENTITIES = (
+    "CRWV", "DELL", "MEM_DDR4", "MEM_DDR5", "MEM_NAND",
     "MSFT", "AMZN", "GOOGL", "META", "ORCL",
     "NVDA", "AMD", "AVGO", "MU", "TSM",
     "TW6669", "TW2382", "TW2317",
@@ -245,6 +314,32 @@ def _latest_metric(series, entity, metric, *, freq_order=("quarterly", "monthly"
     return {"value": pt["value"], "period_end": pt["period_end"], "unit": best["unit"], "currency": best["currency"]}
 
 
+def _key_changes(series):
+    # At most one comparable movement per question. Never cross cohorts or
+    # present a missing baseline / an unchanged snapshot as a new signal.
+    changes = []
+    for panel, lens, candidates in [
+        ("demand", "bonds", [("CRWV", "bond_spread_bp")]),
+        ("rental", "memory", [("MEM_NAND", "nand_wafer_spot_price"), ("MEM_DDR4", "memory_spot_price"), ("MEM_DDR5", "memory_spot_price")]),
+        ("quality", "assets", [("MU", "price_to_book"), ("TSM", "price_to_book")]),
+        ("manufacturing", "", [("DELL", "new_orders")]),
+    ]:
+        available = [s for s in series if (s["entity"], s["metric"]) in candidates
+                     and s["kind"] == "actual" and not s["stale"] and len(s["points"]) >= 2]
+        for s in sorted(available, key=lambda s: s["points"][-1]["period_end"], reverse=True):
+            a, b = s["points"][-2:]
+            gap = (_date(b["period_end"]) - _date(a["period_end"])).days
+            if s["frequency"] == "quarterly" and not 65 <= gap <= 105:
+                continue
+            if a["value"] == b["value"]:
+                continue
+            changes.append(dict(panel=panel, lens=lens, entity=s["entity"], metric=s["metric"],
+                                series_id=s["id"], previous_date=a["period_end"], date=b["period_end"],
+                                previous=a["value"], value=b["value"], unit=s["unit"], currency=s["currency"]))
+            break
+    return changes
+
+
 def _build_pulse(as_of, cutoff):
     raw = store.observations(as_of, _PULSE_ENTITIES)
     series = _dated_series(raw, cutoff, months=36) if raw else []
@@ -287,6 +382,7 @@ def _build_pulse(as_of, cutoff):
         if item:
             rental_snapshot.append({"entity": entity, "name": label, "metric": metric, **item})
     return {
+        "key_changes": _key_changes(series),
         "hyperscaler_capex": hyperscaler_capex,
         "earnings_leaders": earnings_leaders,
         "odm_momentum": odm_momentum,
@@ -298,12 +394,17 @@ def panel_view(panel_id, as_of=None, months=None, *, series_id=None):
     panel = next((p for p in PANELS if p["id"] == panel_id), None)
     if panel is None:
         return None
-    ss = _dated_series(store.observations(as_of, panel["entities"]), _date(as_of or store.today().isoformat()), months)
+    ss = _dated_series(store.observations(as_of, research_entities(panel)), _date(as_of or store.today().isoformat()), months)
     result = _panel(panel, ss)
     if series_id is not None:
         return next((s for s in result["series"] if s["id"] == series_id), None)
     valuation = _valuation_snapshot(ss) if panel_id in {"earnings", "demand", "power"} else None
     for s in result["series"]:
+        if s["metric"] in MEMORY_PRICES:
+            s["horizons"] = memory_horizons(s)
+        if s["metric"] in {"purchase_due_12m", "purchase_commitments_total"}:
+            latest = s["points"][-1]
+            s["disclosure_note"] = latest["source_locator"] + "。 " + latest["source_excerpt"]
         s["points"] = [{"period_end": p["period_end"], "value": p["value"]} for p in s["points"]]
     if panel_id == "earnings":
         result["eps_pilot"] = eps_pilot(store.expectation_vintages(as_of), as_of)

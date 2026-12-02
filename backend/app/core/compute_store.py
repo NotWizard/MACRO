@@ -62,6 +62,8 @@ def import_batch(batch: ObservationBatch, *, dry_run=False):
     points = []
     for o in batch.observations:
         d = o.model_dump(mode="json")
+        if d.get("estimate_as_of") is None:
+            d.pop("estimate_as_of", None)  # preserve the identity of previously imported observations
         identity = {k: v for k, v in d.items() if k != "observed_at"}
         key = hashlib.sha256(json.dumps(identity, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         points.append((key, d))

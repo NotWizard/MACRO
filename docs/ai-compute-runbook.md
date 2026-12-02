@@ -10,6 +10,17 @@
 
 ## 更新数据
 
+经营总览只列最多四条**不同问题的同口径实际变化**及观测日期，不产生自动评级；原四张截面表在各板块「同业读数」。`#compute-demand` 等旧链接继续有效；可用 `?lens=bonds&entity=CRWV#compute-demand`、`?lens=memory&entity=MEM_NAND#compute-rental`、`?lens=assets&entity=MU#compute-quality`、`?lens=expectations&entity=NVDA#compute-earnings` 直达。页面只有 GET；收费源、CDS 和盘中价不自动启用。
+
+### 资金、市场价格与重资产的增量更新
+
+1. **固定债券**：先读[本券条款、成交与美债曲线归档规则](../data/ai_compute_evidence/bonds/README.md)。核对新成交日、CUSIP、成交时间、净价和报告收益率后再追加。运行 `.venv312/bin/python scripts/ai_compute.py collect --sources bonds` 是重算已复核资料，不表示刚获得实时 TRACE。无新成交不填日线。
+2. **存储**：按[固定规格与本地留存规则](ai-compute-memory-spots.md)取样。4/13 周只配实际基期；另两种规格没有共同基准日时不绘指数。合同、HBM、企业 SSD 与现货分开。
+3. **PB**：按[交易日估值、折旧与 ROE 手册](ai-compute-pb.md)核对后运行 `.venv312/bin/python scripts/ai_compute.py collect --sources pb`。用各自交易所的普通股、当日已公开的权益及股数；数据不足不报分位。
+4. **付款与交付**：按[首批现金与义务取证记录](../data/ai_compute_evidence/2026-11-26-payment-capacity.md)处理。使用 `import --file …` 校验后才加 `--apply`；按发行人、期间、范围对比，单季 CFO、九个月 CFO 和未来付款不连线；未披露到期本金就列账面额并注明。没有同日、同范围且互不重叠的到期义务，不算覆盖倍数。制造仅将已核准新订单、积压、确认收入入账；延迟/重排是否涉及取消或合同减额须查原文。
+5. **固定目标期盈利与倍数**：按[年度共识和同日收盘配对规则](ai-compute-davis-check.md)处理；现有季度试点只判断 EPS 修订。合格的年度快照不足两日、股基/口径不同、同日报价缺失或 EPS 非正，都不能确认双杀。
+6. **发布**：用实际入库结果撰写“上游兑现、下游承受力、价格与盈利预期”三项和六板块解读。每项可带 `research_path`（orders/cash/bonds/memory/assets/earnings/eps）及 `focus_entity`；旧报告保留原分类。最后按下文校验当前事实哈希并发布，不直接改库。
+
 ```bash
 .venv312/bin/python scripts/ai_compute.py collect --months 36
 .venv312/bin/python scripts/ai_compute.py collect --sources rental_history
@@ -41,7 +52,14 @@ Agent读取最新overview，亲自撰写报告JSON：`schema_version: ai-compute
 
 ## 图表与历史缺口
 
-- 客户投入默认「资本开支（CapEx）」，只用单季事实。现金资本开支是现金流表的毛购置，不等同于纯 AI 或云业务支出。SEC 自动采集已补 AMZN 专用 `PaymentsToAcquireProductiveAssets`（2026 Q3 772.59 亿美元，净额 758.78 亿美元是另一口径）。其他发行人不复用该标签。微软、Meta 的公司披露 CapEx 分别计入新增融资租赁、租赁还本；曲线不相加、不用通用公式重建。融资租赁另图。CoreWeave（含资本化内部软件）、Nebius（含无形资产）及 AWS、Google Cloud 分部历史，见 `data/ai_compute_evidence/2026-11-19-customer-capex.json`；以后按对应财报续补。
+逐图验收使用与**实际网页相同**的公司、图表与同业选择逻辑，而不是只数数据库行。后端在8000启动后，从 `frontend/` 执行 `./node_modules/.bin/vite-node scripts/audit-compute-charts.ts -- YYYY-MM-DD`；输出为 TSV，可另存带核验日期的快照。所有请求是 GET，前后验证相同事实 hash，出现 409 则重取总览并重新审计。逐系列记录首末期、内部断段、有效点、快照散点、待披露、被更细频率替代的年线、数据陈旧；未采到和统计不适用分开说明。数据线用实线，不跨缺期补值；估值及固定配置租价是采样点，不声称每天有实绩。
+
+- 全部公开源（含估值）用 `scripts/ai_compute.py collect --sources sec tw gpu rental_history valuation --months 36`。确需强制再次联网才加 `--force`。单次TLS/超时保留旧值并记录任务名；若仅SEC和当期台湾月报失败，可不带force运行 `collect --sources sec tw --months 0`，复用新鲜成功缓存。检查逐源日志，不能仅看CLI退出码：`partial`可能退出0。对比本轮前后真实财季/版本和市场未发布时点。
+- Companyfacts 成功时仍将核心公司数据的末期对照最新 IR 正式财报/8-K。实际已披露但标签未更新时可逐项从单季原表和资产负债表附注回补。杜绝把年度EPS差分为Q4；普通股和ADR、GAAP和调整后值不混，拆股按**原文列的披露版本**与当时已生效公告核验，不按财季末重复除权。来源表要同时看原值、除数和调整后数值。未核基准不要用于同比。
+- Azure 产品财季历史应查[重述的分季附表](https://www.sec.gov/Archives/edgar/data/789019/000119312526380280/d291965dex991.htm)的 As Restated 行；单位百万美元。导入前后同时比对 `entity/metric/frequency/basis/scope/currency/definition_version`，FY27口径为 `FY2027-recast`。即使名称一样，版本不同也会拆成两条线；核实同定义才修正，不能把 Azure 与 Microsoft Cloud/Intelligent Cloud 缝起来。台积电报表相反：台湾认可准则（TIFRS）不可为延长连线强行合并到旧IFRS序列。
+- 逐日租赁综合指数的内部空值和历史回补要逐点对照原页；公开日缺一天就应看见断口，不将单家快照、合同报价带入。更新资料核验例见[11月23日全部22张算力图与逐系列明细](audits/2026-11-23-compute-charts.md)。
+
+- 客户投入默认「资本开支（CapEx）」，只用单季事实。现金资本开支是现金流表的毛购置，不等同于纯 AI 或云业务支出。SEC 的 `PaymentsToAcquireProductiveAssets` 按发行人核对：AMZN 的购置PP&E（2026 Q3 772.59 亿美元，净额 758.78 亿美元是另一口径）。NVDA 的同名标签对应购置 PP&E **与无形资产**，用于其平台口径FCF；其他发行人未经核对不能复用。微软、Meta 的公司披露 CapEx 分别计入新增融资租赁、租赁还本；曲线不相加、不用通用公式重建。融资租赁另图。CoreWeave（含资本化内部软件）、Nebius（含无形资产）及 AWS、Google Cloud 分部历史，见 `data/ai_compute_evidence/2026-11-19-customer-capex.json`；以后按对应财报续补。
 - 制造与交付默认看「订单与排期」。首批已核实 49 点：戴尔的在手订单、新接订单、AI 服务器已确认收入分别从 FY2024 Q3、FY2024 Q4、FY2025 Q1 起，均至 FY2027 Q2；HPE AI Systems 新接与积压是 FY2024 Q4 至 FY2026 Q3，不含 AI 网络，未找到连续同口径营收。来源逐点保存在 `data/ai_compute_evidence/2026-11-19-manufacturing-orders.json`。历史出货不替代收入；没有连续订单就保留缺口，单次交付窗口写入本地 Agent 解读，原有营收曲线照常展示。此项按官方财报手动续补，不加入默认自动采集。
 - EPS第四季度缺口：SEC标准companyfacts常只有全年值，不能用全年减九个月推EPS。Agent从官方Q4业绩稿直接取单季GAAP/非GAAP列，核对普通股/ADR和拆股调整。本轮新增34项官方事实，六家核心公司在近三年已披露单季EPS序列中均无跨季缺口。
 - 年度与单季不混线；未找到的季度仍断线，不插值。EPS同比上年基数非正时不计算增长百分比，这不影响绝对EPS曲线。

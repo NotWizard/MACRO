@@ -37,6 +37,8 @@ TAGS = {
     "cash_capex": ["PaymentsToAcquirePropertyPlantAndEquipment", "PurchaseOfPropertyPlantAndEquipment"],
     "finance_lease_additions": ["FinanceLeaseRightOfUseAssetObtainedInExchangeForFinanceLeaseLiability", "RightOfUseAssetObtainedInExchangeForFinanceLeaseLiability"],
     "finance_lease_principal": ["FinanceLeasePrincipalPayments"],
+    "depreciation": ["Depreciation", "DepreciationExpense"],
+    "depreciation_amortization": ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization"],
     "inventory_total": ["InventoryNet", "Inventories"],
     "inventory_raw": ["InventoryRawMaterialsNetOfReserves", "InventoryRawMaterialsAndSuppliesNetOfReserves"],
     "inventory_wip": ["InventoryWorkInProcessNetOfReserves"],
@@ -47,7 +49,10 @@ TAGS = {
 STOCK = {"inventory_total", "inventory_raw", "inventory_wip", "inventory_finished", "trade_receivables", "rpo"}
 # Amazon's filing tags the gross purchases line this way. The taxonomy label
 # is broader than PP&E, so this fallback is not safe for other issuers.
-AMAZON_PPE_TAG = "PaymentsToAcquireProductiveAssets"
+# Verified in the issuers' cash-flow statements: AMZN gross property/equipment;
+# NVDA purchases of property/equipment AND intangible assets. Do not infer this
+# meaning for unrelated issuers merely because their XBRL tag has the same name.
+PRODUCTIVE_ASSETS_TAG = "PaymentsToAcquireProductiveAssets"
 
 
 def fetch(url, cache_key, *, body=None, force=False, ttl=21600):
@@ -95,8 +100,8 @@ def sec_points(entity, payload, *, as_of=None):
     for taxonomy in ("us-gaap", "ifrs-full"):
         facts = payload.get("facts", {}).get(taxonomy, {})
         for metric, tags in TAGS.items():
-            if entity == "AMZN" and taxonomy == "us-gaap" and metric == "cash_capex":
-                tags = [*tags, AMAZON_PPE_TAG]
+            if entity in {"AMZN", "NVDA"} and taxonomy == "us-gaap" and metric == "cash_capex":
+                tags = [*tags, PRODUCTIVE_ASSETS_TAG]
             for priority, tag in enumerate(tags):
                 concept = facts.get(tag, {})
                 units = concept.get("units", {})
@@ -374,6 +379,14 @@ def collect_all(sources=("sec", "tw", "gpu", "rental_history"), history_months=3
 
 def _collect(sources, months, force, progress, stop):
     tasks = []
+    if "bonds" in sources:
+        # Archival source validation is not a fresh TRACE trade query.
+        from .compute_bonds import collect_bonds
+        tasks.append(("bonds:reviewed-crwv2030", collect_bonds))
+    if "pb" in sources:
+        from .compute_pb import fetch_pb
+        for entity in ("MU", "TSM"):
+            tasks.append(("pb:" + entity, lambda e=entity: fetch_pb(e, today(), force=force)))
     if "rental_history" in sources:
         for entity, slug, _ in RENTAL_HISTORY:
             url = f"https://getdeploying.com/dataset/gpu-prices/{slug}.json"

@@ -8,7 +8,7 @@ def contract():
     return dict(schema_version="ai-compute-v1", schema=ObservationBatch.model_json_schema(),
                 report_schema=AgentReport.model_json_schema(), data_hash=snapshot["data_hash"],
                 entities=ENTITIES, metrics=METRICS, sources=SOURCES,
-                tasks=[{"panel": p["id"], "entities": p["entities"], "question": p["question"],
+                tasks=[{"panel": p["id"], "entities": p["entities"], "lenses": p["lenses"], "question": p["question"],
                         "coverage": [{"entity": s["entity"], "metric": s["metric"], "periods": len(s["points"]),
                                       "first": s["points"][0]["period_end"], "last": s["points"][-1]["period_end"],
                                       "frequency": s["frequency"], "scope": s["scope"]}

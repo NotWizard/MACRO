@@ -1,0 +1,68 @@
+{
+  "schema_version": "ai-compute-v1",
+  "observations": [
+    {
+      "entity": "DELL",
+      "metric": "new_orders",
+      "period_start": "2026-08-01",
+      "period_end": "2026-10-30",
+      "frequency": "quarterly",
+      "kind": "actual",
+      "value": 60200000000,
+      "unit": "currency",
+      "currency": "USD",
+      "basis": "company-defined",
+      "scope": "AI 优化服务器",
+      "source_url": "https://investors.delltechnologies.com/_assets/_5b64cbf22e11364c446c3016e2c6b866/delltechnologies/db/3576/34781/pdf/Q3_FY27_Performance_Review_.pdf",
+      "source_locator": "Q3 FY27 Performance Review · AI servers · 3Q27",
+      "source_excerpt": "Orders $60.2B; revenue $22.0B; backlog $132.3B.",
+      "published_at": "2026-11-24",
+      "method": "agent",
+      "source_id": "dell-ir",
+      "definition_version": "dell-ai-optimized-servers-v1"
+    },
+    {
+      "entity": "DELL",
+      "metric": "ai_server_revenue",
+      "period_start": "2026-08-01",
+      "period_end": "2026-10-30",
+      "frequency": "quarterly",
+      "kind": "actual",
+      "value": 22000000000,
+      "unit": "currency",
+      "currency": "USD",
+      "basis": "reported",
+      "scope": "AI 优化服务器",
+      "source_url": "https://investors.delltechnologies.com/_assets/_5b64cbf22e11364c446c3016e2c6b866/delltechnologies/db/3576/34781/pdf/Q3_FY27_Performance_Review_.pdf",
+      "source_locator": "Q3 FY27 Performance Review · AI servers · 3Q27",
+      "source_excerpt": "Orders $60.2B; revenue $22.0B; backlog $132.3B.",
+      "published_at": "2026-11-24",
+      "method": "agent",
+      "source_id": "dell-ir",
+      "definition_version": "dell-ai-optimized-servers-v1"
+    },
+    {
+      "entity": "DELL",
+      "metric": "backlog",
+      "period_start": null,
+      "period_end": "2026-10-30",
+      "frequency": "quarterly",
+      "kind": "actual",
+      "value": 132300000000,
+      "unit": "currency",
+      "currency": "USD",
+      "basis": "company-defined",
+      "scope": "AI 优化服务器",
+      "source_url": "https://investors.delltechnologies.com/_assets/_5b64cbf22e11364c446c3016e2c6b866/delltechnologies/db/3576/34781/pdf/Q3_FY27_Performance_Review_.pdf",
+      "source_locator": "Q3 FY27 Performance Review · AI servers · 3Q27",
+      "source_excerpt": "Orders $60.2B; revenue $22.0B; backlog $132.3B.",
+      "published_at": "2026-11-24",
+      "method": "agent",
+      "source_id": "dell-ir",
+      "definition_version": "dell-ai-optimized-servers-v1"
+    }
+  ],
+  "notes": [
+    "订单为单季流量，积压为期末余额；收入为单季已确认 AI 服务器收入。"
+  ]
+}
