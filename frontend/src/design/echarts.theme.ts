@@ -32,7 +32,8 @@ const DARK = {
     zoomDataArea: 'rgba(181, 176, 166, 0.07)',
     pointer: 'rgba(73, 166, 173, 0.38)',
   },
-  palette: ['#49a6ad', '#dfa34d', '#7ba4d9', '#46b889', '#e06c65', '#c098e6', '#e69b6c', '#9ec56e'],
+  // The same ten series identities in both themes; never borrow the UI accent or status green.
+  palette: ['#729aff', '#ffb35f', '#b599ff', '#46d5a2', '#ff8dba', '#55ccdc', '#ff8275', '#c7ce75', '#b6c1d5', '#d7a5d3'],
 }
 
 const LIGHT = {
@@ -63,7 +64,7 @@ const LIGHT = {
     zoomDataArea: 'rgba(99, 93, 84, 0.08)',
     pointer: 'rgba(13, 110, 117, 0.35)',
   },
-  palette: ['#0d6e75', '#a86412', '#2d5f9a', '#187953', '#c0392b', '#6d4c9c', '#b8532a', '#4f7a28'],
+  palette: ['#2f5bff', '#b45309', '#7c3aed', '#047857', '#be185d', '#087c98', '#cb342c', '#68751e', '#475569', '#96568a'],
 }
 
 export type ChartTheme = { colors: typeof DARK.colors; palette: string[] }
@@ -124,6 +125,7 @@ function isLongSpan(data: unknown[]): boolean {
 // renders each series with a clean number. Only used for trigger:'axis'.
 function fmtNum(v: unknown): string {
   if (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v))) return '—'
+  if (typeof v === 'number' && v !== 0 && Math.abs(v) < 0.005) return v > 0 ? '<0.01' : '>−0.01'
   return typeof v === 'number' ? v.toFixed(2) : String(v)
 }
 export const axisTooltipFormatter = (params: any): string => {
@@ -226,8 +228,8 @@ export function applyTheme(option: Record<string, any>): Record<string, any> {
     legend: {
       textStyle: { color: C.text2, fontSize: 11 },
       top: 0,
-      icon: 'circle',
-      itemWidth: 8,
+      // Let ECharts draw the series glyph (stroke, bar or diamond), not identical dots.
+      itemWidth: 22,
       itemHeight: 8,
       inactiveColor: C.text4,
     },
@@ -261,5 +263,22 @@ export function applyTheme(option: Record<string, any>): Record<string, any> {
     }
   }
   applyDateFormat(merged)
+  // A solid stroke cannot show an observation surrounded by nulls. Mark just
+  // those isolated values (including zero), without joining across a gap.
+  for (const trace of Array.isArray(merged.series) ? merged.series : []) {
+    if (trace.type !== 'line' || trace.connectNulls || !Array.isArray(trace.data)) continue
+    if (trace.showSymbol !== false && trace.symbol !== 'none') continue
+    const observed = (i: number) => Number.isFinite(trace.data[i])
+    const isolated = new Set<number>()
+    for (let i = 0; i < trace.data.length; i++) {
+      if (observed(i) && !observed(i - 1) && !observed(i + 1)) isolated.add(i)
+    }
+    if (isolated.size) {
+      trace.symbol = 'circle'
+      trace.showSymbol = true
+      trace.showAllSymbol = true
+      trace.symbolSize = (_: unknown, p: { dataIndex: number }) => isolated.has(p.dataIndex) ? 5 : 0
+    }
+  }
   return merged
 }

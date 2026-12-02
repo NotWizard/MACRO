@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { setActivePinia, createPinia } from 'pinia'
-import { useRefreshStore } from '@/stores/refresh'
+import { createRefreshStore } from '@/stores/refresh'
 
 // stores/refresh.ts 的 SSE 解析（FE-H4 + FE-L2）：分帧、progress 递增、done 触发
 // markRefreshed（同时清缓存并 bump *_refreshedAt）、job_id=null 不订阅、单个畸形
@@ -25,7 +24,6 @@ function sseRes(chunks: string[]): Response {
 let fetchMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
-  setActivePinia(createPinia())
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -40,10 +38,10 @@ describe('refresh.stream', () => {
       if (String(url).endsWith('/sources/health')) return new Response(JSON.stringify({ status: 'green' }))
       throw new Error('unexpected url ' + url)
     })
-    const s = useRefreshStore()
+    const s = createRefreshStore()
     await s.loadStatus()
-    expect(s.running).toBe(false)
-    expect(s.lastResult?.msg).toBe('上次结果')
+    expect(s.get().running).toBe(false)
+    expect(s.get().lastResult?.msg).toBe('上次结果')
   })
 
   it('macro 路径：POST 拿 job_id → GET stream → progress+done → markRefreshed', async () => {
@@ -63,13 +61,13 @@ describe('refresh.stream', () => {
       throw new Error('unexpected url ' + url)
     })
 
-    const s = useRefreshStore()
-    const before = s.lastRefreshedAt
+    const s = createRefreshStore()
+    const before = s.get().lastRefreshedAt
     await s.stream()
-    expect(s.progress).toBe(0.9)
-    expect(s.lastResult).toEqual({ msg: 'ok', ts: '2026-08-24T00:00:00' })
-    expect(s.lastRefreshedAt).toBeGreaterThan(before)
-    expect(s.running).toBe(false)
+    expect(s.get().progress).toBe(0.9)
+    expect(s.get().lastResult).toEqual({ msg: 'ok', ts: '2026-08-24T00:00:00' })
+    expect(s.get().lastRefreshedAt).toBeGreaterThan(before)
+    expect(s.get().running).toBe(false)
     // subscribe GET 必须带 job_id
     const streamCall = fetchMock.mock.calls.find(([u]) => String(u).includes('/refresh/stream'))!
     expect(String(streamCall[0])).toContain('job_id=JOB1')
@@ -88,14 +86,14 @@ describe('refresh.stream', () => {
       throw new Error('unexpected ' + url)
     })
 
-    const s = useRefreshStore()
-    const macroBefore = s.lastRefreshedAt
-    const crclBefore = s.crclRefreshedAt
+    const s = createRefreshStore()
+    const macroBefore = s.get().lastRefreshedAt
+    const crclBefore = s.get().crclRefreshedAt
     await s.stream(false, 'crcl')
-    expect(s.crclRefreshedAt).toBeGreaterThan(crclBefore)
-    expect(s.lastRefreshedAt).toBe(macroBefore)   // macro 不受影响
-    expect(s.lastCrclResult?.msg).toBe('crcl done')
-    expect(s.lastResult).toBeNull()
+    expect(s.get().crclRefreshedAt).toBeGreaterThan(crclBefore)
+    expect(s.get().lastRefreshedAt).toBe(macroBefore)   // macro 不受影响
+    expect(s.get().lastCrclResult?.msg).toBe('crcl done')
+    expect(s.get().lastResult).toBeNull()
   })
 
   it('job_id=null（池饱和）→ 只记 msg，不去订阅 stream', async () => {
@@ -106,10 +104,10 @@ describe('refresh.stream', () => {
       }
       throw new Error('不应订阅 stream，但去调了 ' + url)
     })
-    const s = useRefreshStore()
+    const s = createRefreshStore()
     await s.stream()
-    expect(s.lastResult?.msg).toBe('池已满')
-    expect(s.running).toBe(false)
+    expect(s.get().lastResult?.msg).toBe('池已满')
+    expect(s.get().running).toBe(false)
     // 没有任何 stream 调用
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/refresh/stream'))).toBe(false)
   })
@@ -128,10 +126,10 @@ describe('refresh.stream', () => {
       if (String(url).endsWith('/sources/health')) return Promise.resolve({ ok: true, status: 200, json: async () => ({}), text: async () => '' } as Response)
       throw new Error('unexpected ' + url)
     })
-    const s = useRefreshStore()
+    const s = createRefreshStore()
     await s.stream()
-    expect(s.progress).toBe(0.3)
-    expect(s.lastResult?.msg).toBe('done despite garbage')
+    expect(s.get().progress).toBe(0.3)
+    expect(s.get().lastResult?.msg).toBe('done despite garbage')
   })
 
   it('流被对端提前关闭（无 done）→ 不谎报成功', async () => {
@@ -143,9 +141,9 @@ describe('refresh.stream', () => {
       }
       throw new Error('unexpected ' + url)
     })
-    const s = useRefreshStore()
+    const s = createRefreshStore()
     await s.stream()
-    expect(s.lastResult?.msg).toContain('意外结束')
-    expect(s.progress).toBe(0.5)   // 已收的 progress 保留
+    expect(s.get().lastResult?.msg).toContain('意外结束')
+    expect(s.get().progress).toBe(0.5)   // 已收的 progress 保留
   })
 })

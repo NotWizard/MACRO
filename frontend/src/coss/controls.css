@@ -1,0 +1,275 @@
+/* Theme adapter for the coss registry components (upstream uses Tailwind 4). */
+.coss-segments {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.coss-segment-item,
+.coss-action {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  white-space: nowrap;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.coss-action {
+  border: 1px solid var(--border-hi);
+  background: var(--card);
+}
+.coss-segment-item:hover,
+.coss-action:hover {
+  color: var(--accent);
+}
+.coss-segment-item[data-checked],
+.coss-segment-item[aria-current='page'],
+.coss-action[data-selected] {
+  color: var(--accent);
+  font-weight: 650;
+}
+.coss-segment-surface {
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  border-radius: 6px;
+}
+.coss-segment-indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--active-item-width);
+  height: var(--active-item-height);
+  transform: translate(var(--active-item-left), var(--active-item-top));
+  transition:
+    transform 0.15s ease,
+    width 0.15s,
+    height 0.15s;
+}
+.coss-segment-item:focus-visible,
+.coss-action:focus-visible,
+.coss-months input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.coss-history,
+.coss-month-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.coss-section-links {
+  width: 100%;
+  justify-content: flex-start;
+}
+.coss-popover-position {
+  z-index: 150;
+  width: var(--positioner-width);
+  height: var(--positioner-height);
+  max-width: var(--available-width);
+}
+.coss-popover {
+  width: min(310px, calc(100vw - 24px));
+  max-width: 100%;
+  max-height: var(--available-height);
+  overflow: auto;
+  border: 1px solid var(--border-hi);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.16);
+}
+.coss-popover-body {
+  padding: 16px;
+}
+.coss-popover-title {
+  font-size: 15px;
+  font-weight: 650;
+}
+.coss-popover-description,
+.coss-months label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.coss-months {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.coss-months label {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+}
+.coss-months input {
+  min-width: 0;
+  border: 1px solid var(--border-hi);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 4px;
+}
+.coss-months [role='alert'] {
+  color: var(--down);
+  font-size: 12px;
+}
+.coss-month-actions {
+  justify-content: flex-end;
+}
+.coss-action[data-primary] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+@media (pointer: coarse) {
+  .coss-segment-item,
+  .coss-action {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coss-segment-indicator {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .coss-segment-item:is([aria-current='page'], [data-checked]) {
+    outline: 1px solid SelectedItem;
+  }
+}
+/* Local token mapping for the registry's Tailwind 4 slots. */
+.coss-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.coss-primary:hover {
+  color: var(--accent-ink);
+  background: var(--accent-hi);
+}
+.coss-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.macro-tip {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  color: var(--text-3);
+  margin-inline-start: 3px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
+.macro-health {
+  width: min(460px, calc(100vw - 24px));
+}
+[data-slot='dialog-backdrop'] {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  background: rgb(0 0 0 / 0.48);
+}
+[data-slot='dialog-viewport'] {
+  position: fixed;
+  inset: 0;
+  z-index: 156;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 12px;
+}
+[data-slot='dialog-popup'] {
+  grid-row: 1;
+  max-height: min(90dvh, 850px);
+  width: min(100%, 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+  border-radius: 14px;
+  opacity: 1;
+}
+[data-slot='dialog-header'] {
+  padding: 18px 20px 12px;
+}
+[data-slot='input-control'] {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+}
+[data-slot='input'],
+.settings-page textarea,
+[data-slot='dialog-popup'] select {
+  min-height: 34px;
+  padding: 5px 9px;
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 7px;
+}
+.settings-page textarea,
+[data-slot='dialog-popup'] select,
+main > header select {
+  border: 1px solid var(--border-hi);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 5px 9px;
+}
+[data-slot='input-control']:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+[data-slot='field'] {
+  gap: 4px;
+}
+[data-slot='tooltip-positioner'] {
+  z-index: 160;
+  /* Base UI measures the popup; the absolute positioner must reserve that size. */
+  width: var(--positioner-width);
+  height: var(--positioner-height);
+  max-width: min(290px, calc(100vw - 24px), var(--available-width, 100vw));
+}
+[data-slot='tooltip-popup'] {
+  border: 1px solid var(--border-hi);
+  background: var(--card);
+  color: var(--text);
+  padding: 4px 6px;
+  overflow-wrap: anywhere;
+}
+[data-slot='table-head'],
+[data-slot='table-cell'] {
+  padding: 6px 10px;
+}
+[data-slot='table-row'] {
+  border-color: var(--border);
+}
+[data-slot='table-caption'] {
+  color: var(--text-3);
+}
+.settings-page summary,
+.macro-health summary {
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .macro-tip {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   buildCreditM2Chart, buildCreditImpulseChart, buildDualAxisLine,
-  buildStackedArea, buildScatterQuadrant, buildRadar, buildBarLineCombo,
+  buildStackedArea, buildScatterQuadrant, buildRadar, buildBarLineCombo, monthlySlots,
   buildMultiLine, buildSpreadChart,
 } from '@/components/charts/options'
 import { applyTheme } from '@/design/echarts.theme'
@@ -24,6 +24,11 @@ const cycleCredit = [
 ]
 
 describe('options: 结构与配色', () => {
+  it('renders a missing reporting month as an empty slot without modifying the source or inventing January', () => {
+    const rows=[{date:'2025-12-01',x:0},{date:'2026-02-01',x:2}]
+    expect(monthlySlots(rows)).toEqual([rows[0],{date:'2026-01-01'},rows[1]])
+    expect(rows).toHaveLength(2)
+  })
   it('十字线数值最多显示两位小数，日期和整数保持原样', () => {
     const { formatter } = applyTheme({}).tooltip.axisPointer.label
     expect(formatter({ value: 670.2702702702703 })).toBe('670.27')

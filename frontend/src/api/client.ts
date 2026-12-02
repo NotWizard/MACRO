@@ -340,8 +340,8 @@ export const api = {
     putJSON<AiTemplatesSaved>('/ai/templates', { templates }, opts),
   // CRCL 监控
   getCrclOverview: (opts?: ReqOpts) => getJSON<CrclOverview>('/crcl/overview', opts),
-  getCrclMetrics: (keys?: string, opts?: ReqOpts) =>
-    getJSON<{ metrics: Record<string, CrclMetric> }>(`/crcl/metrics${qs([['keys', keys]])}`, opts),
+  getCrclMetrics: (keys?: string, opts?: ReqOpts, maxPoints?: number) =>
+    getJSON<{ metrics: Record<string, CrclMetric> }>(`/crcl/metrics${qs([['keys', keys], ['max_points', maxPoints?.toString()]])}`, opts),
   getCrclEvents: (opts?: ReqOpts) => getJSON<{ updated_at: string | null; events: CrclEvent[] }>('/crcl/events', opts),
   getCrclAlerts: (opts?: ReqOpts) => getJSON<{ rules: CrclAlertRule[]; history: CrclLogRow[] }>('/crcl/alerts', opts),
   getCrclLogs: (limit = 60, opts?: ReqOpts) => getJSON<{ logs: CrclLogRow[] }>(`/crcl/logs?limit=${limit}`, opts),

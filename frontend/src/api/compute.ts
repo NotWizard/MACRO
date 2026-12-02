@@ -8,6 +8,8 @@ export interface ComputePoint {
   source_id: string; definition_version: string
 }
 export interface ComputeSeries {
+  horizons?: {'4w':number|null; '13w':number|null}
+  disclosure_note?: string
   id: string; entity: string; metric: string; kind: string; unit: string; currency: string | null
   basis: string; scope: string; frequency: string; points: Pick<ComputePoint, 'period_end' | 'value'>[]; stale?: boolean
 }
@@ -15,8 +17,13 @@ export type ComputeEvidence = Omit<ComputeSeries, 'points'> & { points: ComputeP
 interface EpsSnapshot { date: string; value: number; url: string }
 export interface EpsPilot {
   target: string; period_end: string
+  davis?: {target:string; period_end:string; status:string; reason:string; cohorts: {
+    vendor:string; basis:string; scope:string; version:string; status:string; reason:string; count:number;
+    previous:DavisPoint|null; latest:DavisPoint|null
+  }[]}
   cohorts: { vendor: string; basis: string; scope: string; version: string; latest: EpsSnapshot; previous: EpsSnapshot | null; count: number; delta: number | null }[]
 }
+interface DavisPoint {date:string;eps:number;eps_url:string;close:number|null;close_url:string|null;pe:number|null}
 export interface ComputeEntity { id: string; name: string; group: string; currency: string; note: string; tier: string }
 export interface ComputeMetric { id: string; label: string; unit: string; description: string; derived: boolean }
 export interface ComputeValuationSnapshot {
@@ -35,6 +42,8 @@ export interface ComputePulsePoint {
   currency: string | null
 }
 export interface ComputePulse {
+  key_changes?: { panel: string; lens: string; entity: string; metric: string; series_id: string;
+    date: string; previous_date: string; value: number; previous: number; unit: string; currency: string | null }[]
   hyperscaler_capex: {
     entity: string; name: string; currency: string
     cash_capex?: ComputePulsePoint | null
@@ -58,6 +67,7 @@ export interface ComputePulse {
   }[]
 }
 export interface ComputePanel {
+  lenses?: Record<string, {title: string; note: string; entities: string[]; charts: [string, string[]][]}>
   id: string; title: string; question: string; entities: string[]; charts: [string, string[]][]
   caveat: string; as_of: string | null; series: ComputeSeries[]
   eps_pilot?: Record<string, EpsPilot>
@@ -70,7 +80,7 @@ export interface ComputeOverview {
   panels: Pick<ComputePanel, 'id' | 'title'>[]; entities: Record<string, ComputeEntity>; metrics: Record<string, ComputeMetric>
   sources: ComputeSource[]
   pulse?: ComputePulse
-  analysis: { ts: string; model: string; stale: boolean; payload: { overall: string; panels: Record<string, ComputeInterpretation>; as_of: string; agent: string; summary: { id: string; headline: string; text: string }[]; sources: { title: string; url: string }[] } } | null
+  analysis: { ts: string; model: string; stale: boolean; payload: { overall: string; panels: Record<string, ComputeInterpretation>; as_of: string; agent: string; summary: { id: string; headline: string; text: string; research_path?: string|null; focus_entity?: string|null }[]; sources: { title: string; url: string }[] } } | null
 }
 export const computeApi = {
   overview: (signal?: AbortSignal) => getJSON<ComputeOverview>('/compute/overview', { ttlMs: 0, signal }),

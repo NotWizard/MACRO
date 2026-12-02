@@ -48,6 +48,26 @@ const bottomXAxis = () => {
 }
 const dualGrid = { left: 12, right: 12, top: 42, bottom: 47, containLabel: true }
 
+// For ordered, monthly source tables only (never daily markets or quarterly
+// releases). Category axes otherwise draw Dec → Feb as consecutive months.
+// Empty slots belong to the view; they are not observations or DB backfills.
+export function monthlySlots(rows: Rec[]): Rec[] {
+  const result: Rec[] = []
+  let previous: number | undefined
+  for (const row of rows) {
+    const date = String(row.date)
+    const month = Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1
+    if (previous !== undefined) {
+      for (let m = previous + 1; m < month; m++) {
+        result.push({ date: Math.floor(m / 12) + '-' + String(m % 12 + 1).padStart(2, '0') + '-01' })
+      }
+    }
+    previous = month
+    result.push(row)
+  }
+  return result
+}
+
 export function trimEmptyEdges(rows: Rec[], cols: string[]): Rec[] {
   const hasValues = (row: Rec) => cols.some((col) => numeric(row[col]))
   const first = rows.findIndex(hasValues)
@@ -83,12 +103,12 @@ const zeroLine = (label = '共同零线'): LineSeriesOption['markLine'] => ({
   data: [{ yAxis: 0 }],
 })
 
-/** Credit cycle flagship: M2 同比 line (connectNulls) + M2 趋势 dashed +
- *  phase-background markArea + the 1991–1996 source-gap markArea + caption. */
+/** M2 observations and their trend keep real monthly gaps; the background encodes cycle phase. */
 export function buildCreditM2Chart(derived: Rec[], cycle: Rec[]): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
-  const dates = derived.map((r) => r.date as string)
-  const m2 = derived.map((r) => r.m2_yoy)
+  const { palette: PALETTE } = chartTheme()
+  const rows = trimEmptyEdges(derived, ['m2_yoy'])
+  const dates = rows.map((r) => r.date as string)
+  const m2 = rows.map((r) => r.m2_yoy)
   const trendByDate = new Map(cycle.map((r) => [r.date as string, r.m2_trend as number | null]))
   const trend = dates.map((d) => trendByDate.get(d) ?? null)
 
@@ -103,15 +123,15 @@ export function buildCreditM2Chart(derived: Rec[], cycle: Rec[]): EChartsOption 
     series: [
       {
         name: withUnit('M2同比', '%'),
-        type: 'line', smooth: false, connectNulls: true, symbol: 'none',
-        data: m2, itemStyle: { color: COLORS.accent }, lineStyle: { color: COLORS.accent, width: 2.5 },
+        type: 'line', smooth: false, connectNulls: false, symbol: 'none',
+        data: m2, itemStyle: { color: PALETTE[0] }, lineStyle: { color: PALETTE[0], width: 2.5 },
         areaStyle: { opacity: 0.1 },
         markArea: { silent: true, data: [...phaseBg] },
       },
       {
         name: withUnit('M2趋势', '%'),
-        type: 'line', connectNulls: true, symbol: 'none',
-        data: trend, itemStyle: { color: COLORS.warn }, lineStyle: { color: COLORS.warn, width: 2, type: 'dashed' },
+        type: 'line', connectNulls: false, symbol: 'none',
+        data: trend, itemStyle: { color: PALETTE[1] }, lineStyle: { color: PALETTE[1], width: 2, type: 'solid' },
       },
     ],
   })
@@ -119,7 +139,7 @@ export function buildCreditM2Chart(derived: Rec[], cycle: Rec[]): EChartsOption 
 
 /** Credit impulse — M2 growth minus its trailing trend, in percentage points. */
 export function buildCreditImpulseChart(cycle: Rec[]): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
+  const { palette: PALETTE } = chartTheme()
   const dates = cycle.map((r) => r.date as string)
   const impulse = cycle.map((r) => r.credit_impulse as number | null)
   return themed({
@@ -129,7 +149,7 @@ export function buildCreditImpulseChart(cycle: Rec[]): EChartsOption {
       {
         name: withUnit('M2 信贷脉冲', 'pp'), type: 'bar',
         data: impulse,
-        itemStyle: { color: hexA(COLORS.accent, 0.65) },
+        itemStyle: { color: hexA(PALETTE[0], 0.8) },
       },
     ],
   })
@@ -141,9 +161,9 @@ export function buildDualAxisLine(
   aColor?: string, bColor?: string,
   aName?: string, bName?: string,
 ): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
-  const aCol = aColor ?? COLORS.accent
-  const bCol = bColor ?? COLORS.up
+  const { palette: PALETTE } = chartTheme()
+  const aCol = aColor ?? PALETTE[0]
+  const bCol = bColor ?? PALETTE[1]
   const rows = trimEmptyEdges(derived, [a, b])
   const dates = rows.map((r) => r.date as string)
   const rightUnit = b.endsWith('_yoy') ? '%' : ''
@@ -159,12 +179,12 @@ export function buildDualAxisLine(
         nameTextStyle: { align: 'right' } },
     ],
     series: [
-      { name: aName ?? zh(a), type: 'line', yAxisIndex: 0, connectNulls: true, symbol: 'none',
+      { name: aName ?? zh(a), type: 'line', yAxisIndex: 0, connectNulls: false, symbol: 'none',
         data: rows.map((r) => r[a]),
-        itemStyle: { color: aCol }, lineStyle: { color: aCol, width: 2.5 }, areaStyle: { opacity: 0.08 } },
+        itemStyle: { color: aCol }, lineStyle: { color: aCol, width: 2.5 } },
       { name: withUnit(bName ?? zh(b), rightUnit), type: 'line', yAxisIndex: 1, connectNulls: false, symbol: 'none',
         data: rightValues, markLine: showRightZero ? zeroLine('右轴 0%') : undefined,
-        itemStyle: { color: bCol }, lineStyle: { color: bCol, width: 2 } },
+        itemStyle: { color: bCol }, lineStyle: { color: bCol, width: 2.2, type: 'solid' } },
     ],
   })
 }
@@ -173,7 +193,7 @@ export function buildDualAxisLine(
 export function buildStackedArea(
   derived: Rec[], cols: string[],
 ): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
+  const { palette: PALETTE } = chartTheme()
   const dates = derived.map((r) => r.date as string)
   return themed({
     xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false }) },
@@ -181,7 +201,7 @@ export function buildStackedArea(
     series: cols.map((c, i): LineSeriesOption => {
       const color = PALETTE[i % PALETTE.length]
       return {
-        name: withUnit(zh(c), '%'), type: 'line', stack: 'total', connectNulls: true, symbol: 'none',
+        name: withUnit(zh(c), '%'), type: 'line', stack: 'total', connectNulls: false, symbol: 'none',
         itemStyle: { color },          // legend marker + area fill use the same color as the line
         areaStyle: { opacity: 0.12 }, // no explicit color → inherits itemStyle.color
         lineStyle: { width: 1.5, color },
@@ -201,7 +221,7 @@ export function buildScatterQuadrant(
   xLabel: string, yLabel: string, hline: number | null = null, vline: number | null = null,
   quadrantLabels?: { tl?: string; tr?: string; bl?: string; br?: string },
 ): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
+  const { colors: COLORS } = chartTheme()
   const byPhase = new Map<string, ([number, number] | [number, number, string])[]>()
   for (const r of cycle) {
     const x = r[xKey] as number | null
@@ -315,9 +335,9 @@ export function buildRadar(assessment: {
           assessment.rate_env_score ?? 0,
         ],
         name: '当前评分',
-        areaStyle: { color: hexA(COLORS.accent, 0.25) },
-        lineStyle: { color: COLORS.accent, width: 2 },
-        itemStyle: { color: COLORS.accent },
+        areaStyle: { color: hexA(PALETTE[0], 0.25) },
+        lineStyle: { color: PALETTE[0], width: 2 },
+        itemStyle: { color: PALETTE[0] },
       }],
     }],
   })
@@ -330,7 +350,7 @@ export function buildBarLineCombo(
   barName: string, lineName: string,
   barUnit = '', lineUnit = '', tooltipNote?: (row: Rec) => string,
 ): EChartsOption {
-  const { colors: COLORS, palette: PALETTE } = chartTheme()
+  const { palette: PALETTE } = chartTheme()
   const rows = trimEmptyEdges(derived, [barCol, lineCol])
   const dates = rows.map((r) => r.date as string)
   const bars = rows.map((r) => r[barCol])
@@ -352,9 +372,9 @@ export function buildBarLineCombo(
     ],
     series: [
       { name: withUnit(barName, barUnit), type: 'bar', yAxisIndex: 0,
-        data: bars, itemStyle: { color: hexA(COLORS.accent, 0.55) } },
+        data: bars, itemStyle: { color: hexA(PALETTE[0], 0.8) } },
       { name: withUnit(lineName, lineUnit), type: 'line', yAxisIndex: 1, connectNulls: false, symbol: 'none',
-        markLine: zeroLine(), data: line, itemStyle: { color: COLORS.warn }, lineStyle: { color: COLORS.warn, width: 2 } },
+        markLine: zeroLine(), data: line, itemStyle: { color: PALETTE[1] }, lineStyle: { color: PALETTE[1], width: 2 } },
     ],
   })
 }
@@ -365,7 +385,6 @@ export function buildBarLineCombo(
  *  markLineName overrides the label (e.g. 零线 for the demographics zero line). */
 export function buildMultiLine(
   derived: Rec[], cols: { col: string; name: string }[], yUnit = '', markLineAt?: number, markLineName = '荣枯线',
-  opts: { connectNulls?: boolean } = {},
 ): EChartsOption {
   const { colors: COLORS, palette: PALETTE } = chartTheme()
   const rows = trimEmptyEdges(derived, cols.map((c) => c.col))
@@ -373,7 +392,7 @@ export function buildMultiLine(
   const series: LineSeriesOption[] = cols.map((c, i): LineSeriesOption => {
     const color = PALETTE[i % PALETTE.length]
     return {
-      name: withUnit(c.name, yUnit), type: 'line', connectNulls: opts.connectNulls ?? false, showSymbol: false,
+      name: withUnit(c.name, yUnit), type: 'line', connectNulls: false, showSymbol: false,
       itemStyle: { color },            // legend marker = line color
       lineStyle: { width: 2, color },
       data: rows.map((r) => r[c.col]),
@@ -417,16 +436,17 @@ export function buildSpreadChart(
   derived: Rec[], col: string, name = '剪刀差', unit = 'pp', markLineValue = 0,
 ): EChartsOption {
   const { colors: COLORS, palette: PALETTE } = chartTheme()
-  const dates = derived.map((r) => r.date as string)
+  const rows = trimEmptyEdges(derived, [col])
+  const dates = rows.map((r) => r.date as string)
   return themed({
     xAxis: { type: 'category', data: dates, ...baseAxis({ boundaryGap: false }) },
     yAxis: { type: 'value', name: unit, scale: true, ...baseAxis({ name: unit }) },
     series: [
       {
-        name: withUnit(name, unit), type: 'line', connectNulls: true, symbol: 'none',
-        data: derived.map((r) => r[col]),
-        itemStyle: { color: COLORS.accent }, lineStyle: { color: COLORS.accent, width: 2 },
-        areaStyle: { color: hexA(COLORS.accent, 0.15) },
+        name: withUnit(name, unit), type: 'line', connectNulls: false, symbol: 'none',
+        data: rows.map((r) => r[col]),
+        itemStyle: { color: PALETTE[0] }, lineStyle: { color: PALETTE[0], width: 2 },
+        areaStyle: { color: hexA(PALETTE[0], 0.15) },
         markLine: {
           silent: true, symbol: ['none', 'none'],
           lineStyle: { color: COLORS.text3, type: 'solid', width: 1 },

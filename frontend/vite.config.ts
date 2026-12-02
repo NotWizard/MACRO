@@ -1,10 +1,8 @@
 import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
 // Dev: proxy /api → FastAPI backend (:8000). Prod: reverse-proxy handles it.
 export default defineConfig({
-  plugins: [vue()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -21,14 +19,19 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
+      onwarn(warning, report) {
+        // Base UI's React Server Components marker has no effect in this client-only SPA.
+        if (warning.code === 'MODULE_LEVEL_DIRECTIVE' && /node_modules\/(?:@base-ui|react-router|lucide-react)/.test(warning.id ?? '')
+          && warning.message.includes('"use client"')) return
+        report(warning)
+      },
       output: {
         // Split echarts into its own vendor chunk (function form preserves
         // tree-shaking — only the modules we actually import end up bundled,
         // unlike the object form which pulls the full package entry).
         manualChunks(id) {
           if (
-            id.includes('node_modules/echarts') ||
-            id.includes('node_modules/vue-echarts')
+            id.includes('node_modules/echarts') || id.includes('node_modules/zrender')
           ) {
             return 'vendor-echarts'
           }

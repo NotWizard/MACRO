@@ -1,10 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import { chartPoints, compareOption, computeOption, formatCompute, preferredSeries } from '@/components/charts/computeOptions'
 import type { ComputeEntity, ComputeSeries, ComputePoint } from '@/api/compute'
+import { commonBase } from '@/components/layout/ResearchLens'
 
 const point = (date: string, value: number) => ({ period_end: date, value }) as ComputePoint
 const series = (changes: Partial<ComputeSeries> = {}): ComputeSeries => ({ id: 's1', entity: 'NVDA', metric: 'revenue', kind: 'actual', basis: 'US-GAAP', scope: 'consolidated', currency: 'USD', unit: 'currency', frequency: 'quarterly', points: [point('2025-03-31', 1e9), point('2025-06-30', 2e9)], ...changes })
 describe('compute chart semantics', () => {
+  it('does not silently omit a selected memory specification when indexing', () => {
+    const seriesAB = [series({entity:'A'}), series({entity:'B'})]
+    expect(commonBase(seriesAB, ['A','B','C'])).toEqual([])
+    expect(commonBase([seriesAB[0],seriesAB[0]], ['A','B'])).toEqual([])
+    expect(commonBase(seriesAB, ['A','B']).map(s => s.points[0].value)).toEqual([100,100])
+  })
+  it('does not connect occasional disclosures into a continuous flow series', () => {
+    expect(computeOption([series({frequency:'event'})], {}).series).toMatchObject([{type:'scatter'}])
+  })
   it('scales native currency only, retaining period end dates', () => {
     expect(chartPoints(series())).toEqual([['2025-03-31', 10], ['2025-06-30', 20]])
     expect(chartPoints(series({ unit: '%', points: [point('2025-03-31', -4)] }))[0][1]).toBe(-4)
@@ -17,12 +27,21 @@ describe('compute chart semantics', () => {
   it('does not backfill rental history; a snapshot remains one observation', () => {
     expect(chartPoints(series({ unit: 'USD/GPU-hour', frequency: 'daily', points: [point('2026-11-17', 2.5)] }))).toEqual([['2026-11-17', 2.5]])
   })
+  it('shows an omitted calendar day in a daily index, but treats sporadic cloud listings as snapshots', () => {
+    const points = [point('2026-11-18', 2), point('2026-11-20', 3)]
+    const daily = series({ metric:'gpu_rental_composite', frequency:'daily', unit:'USD/GPU-hour', points })
+    expect(chartPoints(daily)).toEqual([['2026-11-18',2], ['2026-11-19',null], ['2026-11-20',3]])
+    const listing = {...daily, metric:'gpu_hour_price'}
+    expect(chartPoints(listing)).toHaveLength(2)
+    expect(computeOption([listing], {}).series).toMatchObject([{type:'scatter'}])
+  })
   it('separates units and visually distinguishes guidance', () => {
     const opt = computeOption([series(), series({ id: 's2', unit: '%', kind: 'guidance' })], {})
     expect(opt.yAxis).toHaveLength(2)
     const ss = opt.series as { connectNulls: boolean; yAxisIndex: number; lineStyle: { type: string } }[]
     expect(ss[0].connectNulls).toBe(false)
-    expect(ss[1].lineStyle.type).toBe('dashed')
+    expect(ss[1].lineStyle.type).toBe('solid')
+    expect(ss[1]).toMatchObject({symbol:'diamond', name:expect.stringContaining('指引')})
     expect(ss[1].yAxisIndex).toBe(1)
   })
   it('shows currency and units in every formatted value', () => {
@@ -43,6 +62,11 @@ describe('compute chart semantics', () => {
     const q = series({ metric: 'eps', basis: 'TIFRS' })
     const annual = series({ metric: 'eps', basis: 'IFRS', frequency: 'annual' })
     expect(preferredSeries([q, annual])).toEqual([q])
+  })
+  it('does not give IFRS and TIFRS filings the same legend key', () => {
+    const a = series({entity:'TSM',metric:'inventory_total',basis:'IFRS',currency:'TWD'})
+    const option = computeOption([a, {...a,id:'local-filing',basis:'TIFRS'}], {})
+    expect(option.series).toMatchObject([{name:'inventory_total · IFRS'}, {name:'inventory_total · TIFRS'}])
   })
   it('labels the separate long-term benchmark and keeps dense daily lines legible', () => {
     const opt = computeOption([series({ entity: 'SEMIANALYSIS_H100', metric: 'gpu_rental_composite', unit: 'USD/GPU-hour', frequency: 'daily' })], {})

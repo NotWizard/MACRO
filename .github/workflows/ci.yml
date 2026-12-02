@@ -35,7 +35,7 @@ jobs:
         run: python scripts/_pipeline_test.py
 
   frontend:
-    name: frontend (typecheck + vitest + build)
+    name: frontend (typecheck + vitest + build + browser)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       # npm ci hung ~8min then crashed ("Exit handler never called") on the runner:
-      # a postinstall lifecycle script (esbuild/vue-demi) stalling on a network fetch.
+      # a postinstall lifecycle script (esbuild) stalling on a network fetch.
       # --ignore-scripts skips them; safe here because the esbuild/rollup native
       # binaries come from platform optionalDependencies in the lockfile, not the
       # postinstalls (verified: with all postinstalls blocked, typecheck+vitest+build
@@ -70,3 +70,11 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+
+      - name: Install test browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Test research and settings workflows (isolated API)
+        working-directory: frontend
+        run: npm run test:coss -- --workers=2

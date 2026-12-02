@@ -2,13 +2,15 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)](https://fastapi.tiangolo.com/)
-[![Vue](https://img.shields.io/badge/Vue-3.5-42b883)](https://vuejs.org/)
+[![React](https://img.shields.io/badge/React-19-087ea4)](https://react.dev/)
 [![ECharts](https://img.shields.io/badge/ECharts-5.5-aa344d)](https://echarts.apache.org/)
 [![AKShare](https://img.shields.io/badge/Data-AKShare-green)](https://www.akshare.xyz/)
 
-一个基于 **Python + FastAPI + Vue 3 + ECharts** 构建的**中国宏观经济数据分析平台**，采用 **Obsidian Blue × Paper** 双主题（一键换肤）。通过 [`AKShare`](https://www.akshare.xyz/) 采集国家统计局、中国人民银行等权威数据源，计算四大经典周期分析框架与综合宏观信号，并以高度交互的可视化方式呈现。
+一个基于 **Python + FastAPI + React + coss ui + ECharts** 构建的**中国宏观经济数据分析平台**，采用 **Obsidian Blue × Paper** 双主题（一键换肤）。通过 [`AKShare`](https://www.akshare.xyz/) 采集国家统计局、中国人民银行等权威数据源，计算四大经典周期分析框架与综合宏观信号，并以高度交互的可视化方式呈现。
 
 > 架构升级历史详见 [`docs/architecture-upgrade.md`](docs/architecture-upgrade.md)（Dash+Plotly → FastAPI+Vue 迁移全过程）。
+
+> 前端已统一为 React / coss ui：[Modern Web Guidance 学习练习](docs/design/modern-web-guidance-lab.md) · [全站迁移计划与当前进度](docs/design/coss-migration.md)。
 
 ---
 
@@ -84,8 +86,8 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Frontend  (Vue 3 + Vite + TS + ECharts + Pinia, build)     │
-│  pages/ (10 视图) ─ router ─ stores (filters/refresh/theme)  │
+│  Frontend  (React + coss ui + Vite + TS + ECharts, build)     │
+│  pages/ (12 路由) ─ Router ─ stores (filters/refresh/theme)  │
 │  components/charts/ (EChart + option builders)  design/      │
 │  api/ (typed client ← OpenAPI)                               │
 └─────────────────────────────────────────────────────────────┘
@@ -110,7 +112,7 @@
 ```
 
 - `backend/` — FastAPI：薄包装 `analysis/`，Pydantic schema + OpenAPI 契约 + golden test
-- `frontend/` — Vue 3 SPA：10 页视图、Pinia 全局联动、ECharts 图表组件
+- `frontend/` — React SPA：12 个路由（含报告），coss ui 控件与 ECharts 图表
 - **单进程托管**：`frontend/dist` 由 FastAPI 在 `:8000` 上挂载（`/assets` + 404 回落到 `index.html`），`run_app.sh` 不再起 `vite preview`；`:5173` 只在 `npm run dev` 热重载时存在
 - `analysis/`、`scripts/_pipeline.py`、`scripts/01_fetch_data.py`、`02_compute_derived.py` — **核心保值，原样复用**
 
@@ -140,18 +142,16 @@ MACRO/
 │   └── pyproject.toml           # 后端最小依赖（fastapi/uvicorn/pydantic/httpx）+ pytest 配置
 │                                #   分析依赖不在此重述，以根 requirements.txt/.lock 为准
 │
-├── frontend/                    # Vue 3 SPA
+├── frontend/                    # React SPA
 │   ├── src/
-│   │   ├── pages/               # Overview · 美林 · 信用 · 库存 · 债务 · 房地产 · 人口 · 财政外需 · CrclMonitor · AISettings
-│   │   ├── components/
-│   │   │   ├── charts/          # EChart.vue + options.ts(builder) + utils.ts
-│   │   │   ├── layout/          # Sidebar · GraphCard · MetricTile · RefreshBar · CommentaryCard · SectionCommentary · HealthLight · PageState
-│   │   │   └── controls/        # ChartTip (Teleport 浮窗)
+│   │   ├── pages/               # Overview · 美林 · 信用 · 库存 · 债务 · 房地产 · 人口 · 财政外需 · MacroReport · AiCompute · CrclMonitor · AISettings
+│   │   ├── components/          # 图表构建、读数与算力证据板
+│   │   ├── react/               # 单一导航外壳、加载状态、指标卡与图表
+│   │   ├── coss/                # 官方组件源码与本地主题适配
 │   │   ├── stores/              # filters(全局联动) · refresh(SSE) · theme(亮暗换肤)
 │   │   ├── api/                 # client.ts + types.ts（← OpenAPI）
-│   │   ├── composables/         # useAsyncData · useCommentary · useThemedOption · useCountUp
 │   │   ├── design/              # tokens.css · echarts.theme.ts · phases.ts
-│   │   └── router/
+│   │   └── main.tsx             # 应用入口
 │   ├── public/manifest.webmanifest  # PWA
 │   ├── vite.config.ts           # proxy /api → :8000
 │   └── package.json
@@ -179,7 +179,7 @@ MACRO/
 ├── docs/design/                 # 设计方案（dual-theme-plan.md 双主题色彩体系）
 ├── docs/data-sources-guide.md   # 数据源现状与实测记录
 ├── docs/data-supplement-runbook.md # 宏观经济与 Circle 数据更新手册
-├── run_app.sh                   # 一键启动（单进程 FastAPI:8000，同时托管 API 与 Vue 构建产物）
+├── run_app.sh                   # 一键启动（单进程 FastAPI:8000，同时托管 API 与 React 构建产物）
 ├── 启动面板.command             # macOS 双击入口（委托 run_app.sh）
 ├── requirements.txt             # 直接依赖（人读，akshare 精确锁定）
 ├── requirements.lock            # 逐包精确锁（63 包传递闭包，源自 .venv312 实测）
@@ -293,7 +293,7 @@ cd frontend && npm run dev
 **`derived_quarterly`**（季度主表）
 - GDP 同比 + 4 季平滑、各部门杠杆率及季度变化速度
 
-> 注：`derived_quarterly` 以 leverage 季频为锚、GDP 年频经 `merge_asof` + ffill 填充到各季，各部门杠杆率及季度变化列已填充（旧实现因 GDP 年频 `YYYY-01-01` 与 leverage 季末 `YYYY-{03,06,09,12}` 等值 merge 日期不重叠而全 NULL，已修复）。债务图表仍直读 `leverage` 原始表（见 DebtCycle.vue），`cycle_debt` 也直读 leverage。
+> 注：`derived_quarterly` 以 leverage 季频为锚、GDP 年频经 `merge_asof` + ffill 填充到各季，各部门杠杆率及季度变化列已填充（旧实现因 GDP 年频 `YYYY-01-01` 与 leverage 季末 `YYYY-{03,06,09,12}` 等值 merge 日期不重叠而全 NULL，已修复）。债务图表仍直读 `leverage` 原始表（见 DebtCycle.tsx），`cycle_debt` 也直读 leverage。
 
 ### 定时刷新（可选，launchd）
 
@@ -315,7 +315,7 @@ scripts/schedule/schedule_uninstall.sh  # 卸载
 
 ## 后端 API
 
-FastAPI（`:8000`，同时托管 Vue 构建产物），OpenAPI 文档 `http://localhost:8000/docs`。
+FastAPI（`:8000`，同时托管 React 构建产物），OpenAPI 文档 `http://localhost:8000/docs`。
 
 > `shared/openapi.json` 由 `scripts/gen_openapi.py` 从运行中的应用导出，并有 `test_openapi_drift` 守门（漂移即 CI 红）；改契约后必须重新导出。
 
@@ -348,11 +348,11 @@ FastAPI（`:8000`，同时托管 Vue 构建产物），OpenAPI 文档 `http://lo
 
 ## 前端架构
 
-- **10 页视图**（`pages/`）：Overview / MerrillClock / CreditCycle / InventoryCycle / DebtCycle / RealEstate / Demographics / FiscalExternal（财政与外需）/ CrclMonitor（CRCL 监控）/ AISettings（AI 设置）
-- **Pinia stores**：`filters`（全局日期联动——改一处全图重取）、`refresh`（SSE 进度消费）
+- **12 个路由**：综合概览、完整报告、7 个宏观详情、CRCL、AI 算力、AI 设置；React Router 按页加载。
+- **共享状态**：历史区间、主题与 SSE 采集进度用 React 的 `useSyncExternalStore` 订阅；首页当前评分与历史筛选分别读取。
 - **图表层**（`components/charts/options.ts`）：纯函数 builder——`buildDualAxisLine` / `buildStackedArea` / `buildBarLineCombo` / `buildMultiLine` / `buildScatterQuadrant` / `buildCreditM2Chart` / `buildCreditImpulseChart` / `buildSpreadChart` / `buildRadar`
-- **EChart.vue**：vue-echarts 封装，按需注册（Line/Bar/Scatter/Radar + 组件）
-- **ChartTip**（`controls/`）：Teleport 到 `<body>` + 视口自适应定位，永不裁切
+- **图表和数据表**：`react/charts.tsx` 按需注册 ECharts，图与可键盘读取的数据表共用一份 option。
+- **交互组件**：官方 coss registry 提供弹窗、浮层、表单与选择器。短说明可悬停/聚焦，公式、触屏提示和来源可点击打开。
 - **设计系统**（`design/`）：tokens.css（色板）+ echarts.theme.ts（connectNulls/dataZoom/axisPointer）+ phases.ts
 - **PWA**：`public/manifest.webmanifest`，可"安装"为桌面应用
 
@@ -400,9 +400,9 @@ font-family: -apple-system, BlinkMacSystemFont, Inter, 'SF Pro Display', 'Segoe 
 - **管道自查**（`scripts/_pipeline_test.py`，31 项 check）：闸门全分支 + 暂存继承 + 崩溃安全 + 原子切换 + live 直写表并入。
   ⚠️ 它**不是** pytest 用例——文件里没有 `test_*` 函数，`pytest --collect-only scripts/` 收集为 0，必须手动跑：
   `.venv312/bin/python scripts/_pipeline_test.py`（全通过时打印 `✅ ALL CHECKS PASSED`，失败非零退出）
-- **前端**：`vue-tsc --noEmit` 0 error（`npm run build` 已内置）+ vitest 42 例（`src/__tests__/`）
+- **前端**：`npm run test:run`、`npm run build`；构建后 `npm run test:coss` 在桌面和手机尺寸验证用户路径。
 - **契约守门**：`scripts/gen_openapi.py` 导出 `shared/openapi.json`，`test_openapi_drift` 与 CI 漂移即红；前端手写 `src/api/types.ts` 与其对应
-- **前端类型**：`vue-tsc --noEmit` 0 error（`npm run build` 已内置）
+- **前端类型**：`tsc --noEmit` 0 error（`npm run build` 已内置）
 ---
 
 ## 性能优化
@@ -466,8 +466,8 @@ pytest>=9.1.0,<10
 ### 前端（`frontend/package.json`）
 
 ```text
-vue ^3.5  vue-router ^4  pinia ^2  vue-echarts ^7  echarts ^5.5  @vueuse/core
-vite ^5  typescript ^5.5  vue-tsc  tailwindcss ^3.4  openapi-typescript ^7
+React 19 · React Router · coss ui / Base UI · ECharts 5
+Vite 5 · TypeScript 5 · Tailwind CSS 3 · Vitest · Playwright
 ```
 
 ---

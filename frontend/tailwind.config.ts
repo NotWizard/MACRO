@@ -3,7 +3,7 @@ import type { Config } from 'tailwindcss'
 // 双主题：实体色用 rgb(var(--x-rgb) / <alpha-value>) 接管，支持 /xx 透明修饰符不回退成 currentColor；
 // 半透明边框直接使用 var(--border) / var(--border-subtle) / var(--border-hi)。
 export default {
-  content: ['./index.html', './src/**/*.{vue,ts}'],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================================
 #  中国宏观经济分析平台 — 一键启动（单进程）
-#  FastAPI (:8000) 通过 StaticFiles 同时托管 API 与已构建的 Vue SPA (frontend/dist)。
+#  FastAPI (:8000) 通过 StaticFiles 同时托管 API 与已构建的 React SPA (frontend/dist)。
 #  不再单独运行 vite preview —— 消除了端口竞争、孤儿进程与陈旧包被误托管的问题。
 #  （legacy Dash/Plotly 栈已于 98de136 下线，run_dashboard.sh 不再存在。）
 # ============================================================================
@@ -14,7 +14,7 @@ export DYLD_LIBRARY_PATH="/opt/homebrew/opt/expat/lib${DYLD_LIBRARY_PATH:+:$DYLD
 
 echo ""
 echo "  ┌──────────────────────────────────────┐"
-echo "  │  Macro Platform · FastAPI + Vue 3     │"
+echo "  │  Macro Platform · FastAPI + React     │"
 echo "  └──────────────────────────────────────┘"
 echo ""
 
@@ -64,13 +64,14 @@ echo "  ✔ 解释器: $PY  ($("$PY" -V 2>&1))"
 fingerprint() {
   {
     find frontend/src -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum
-    shasum frontend/package.json frontend/package-lock.json
+    shasum frontend/package.json frontend/package-lock.json frontend/index.html frontend/vite.config.ts frontend/tailwind.config.ts frontend/tsconfig.json
+    find frontend/public -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum
   } | shasum | awk '{print $1}'
 }
 
 FP="$(fingerprint)"
 if [ ! -f frontend/dist/.buildstamp ] || [ "$(cat frontend/dist/.buildstamp 2>/dev/null)" != "$FP" ]; then
-  echo "  📦 构建前端 (Vue) — 首次或源码有变更..."
+  echo "  📦 构建前端 (React / coss) — 首次或源码有变更..."
   (cd frontend && npm ci && npm run build)
   printf '%s\n' "$FP" > frontend/dist/.buildstamp
   echo "  ✔ 前端构建完成"
@@ -149,7 +150,7 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-echo "  ✔ 服务就绪:  http://localhost:$PORT_API   (API + Vue SPA · OpenAPI: /openapi.json)"
+echo "  ✔ 服务就绪:  http://localhost:$PORT_API   (API + React SPA · OpenAPI: /openapi.json)"
 echo ""
 echo "  打开浏览器: http://localhost:$PORT_API"
 echo "  后端日志:   data/logs/api.log   (超 5MB 自动转存 api.log.1)"
